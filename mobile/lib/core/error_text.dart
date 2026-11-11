@@ -35,6 +35,16 @@ String errorText(AppLocalizations l, Object error) {
       return l.errOtpRateLimited;
     case 'registration_closed':
       return l.errRegistrationClosed;
+    case 'google_signup_required':
+      return l.errSignupRequired;
+    case 'signup_expired':
+      return l.errSignupExpired;
+    case 'institution_not_found':
+      return l.errInstitutionNotFound;
+    case 'institution_code_required':
+      return l.chooseInstitutionRequired;
+    case 'new_institution_required':
+      return l.errNewInstitutionRequired;
     case 'duplicate_account':
       return l.errDuplicateAccount;
     case 'weak_password':

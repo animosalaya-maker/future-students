@@ -1143,4 +1143,246 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errGeneric => 'Bir şeyler ters gitti';
+
+  @override
+  String get continueWithGoogle => 'Google ile devam et';
+
+  @override
+  String get googleFirstTimeHint =>
+      'İlk kez mi? Google ile devam et ve bize kim olduğunu söyle.';
+
+  @override
+  String get otherSignInOptions => 'veya e-posta ya da telefonla giriş yap';
+
+  @override
+  String get whoAreYouTitle => 'Sen kimsin?';
+
+  @override
+  String whoAreYouHint(String name) {
+    return 'Hoş geldin $name! Hesabını tamamlamak için seni tanımlayanı seç.';
+  }
+
+  @override
+  String googleAccountLine(String email) {
+    return 'Google hesabı: $email';
+  }
+
+  @override
+  String roleCardTitle(String role) {
+    String _temp0 = intl.Intl.selectLogic(role, {
+      'parent': 'Veliyim',
+      'student': 'Öğrenciyim',
+      'teacher': 'Öğretmen / öğretim üyesiyim',
+      'staff': 'İdari personelim',
+      'principal': 'Okul veya üniversite yöneticisiyim',
+      'other': '$role',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String roleCardHint(String role) {
+    String _temp0 = intl.Intl.selectLogic(role, {
+      'parent': 'Çocuklarının devamını, notlarını ve ödevlerini takip et',
+      'student': 'Ders programın, ödevlerin, sınavların ve notların',
+      'teacher': 'Sınıfların, derslerin, yoklama ve ödevler',
+      'staff': 'Okulunun veya üniversitenin yönetimine yardım et',
+      'principal': 'Kurumunu platforma kaydet ve başla',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String signupFormTitle(String role) {
+    String _temp0 = intl.Intl.selectLogic(role, {
+      'parent': 'Veli kaydı',
+      'student': 'Öğrenci kaydı',
+      'teacher': 'Öğretmen kaydı',
+      'doctor': 'Öğretim üyesi kaydı',
+      'staff': 'Personel kaydı',
+      'principal': 'Okulunu veya üniversiteni kaydet',
+      'other': 'Hesap oluştur',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get yourInstitution => 'Okulun veya üniversiten';
+
+  @override
+  String get institutionSearchLabel => 'Ad veya şehirle ara';
+
+  @override
+  String get institutionSearchHint => 'En az 2 harf yaz';
+
+  @override
+  String get institutionSearchEmpty =>
+      'Sonuç yok. Adı kontrol et veya kurumuna uygulamadan kayıt kabul edip etmediğini sor.';
+
+  @override
+  String institutionType(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'university': 'Üniversite',
+      'other': 'Okul',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get changeInstitution => 'Değiştir';
+
+  @override
+  String get chooseInstitutionRequired =>
+      'Arama sonuçlarından okulunu veya üniversiteni seç';
+
+  @override
+  String get doctorAtUniversity =>
+      'Üniversitede hesabın \"Öğretim üyesi\" olarak görünür.';
+
+  @override
+  String get yourDetails => 'Bilgilerin';
+
+  @override
+  String get fullNameInvalid => 'Tam adını yaz (en az 3 harf)';
+
+  @override
+  String get studentNoHint => 'Biliyorsan doğrulamayı hızlandırır';
+
+  @override
+  String get childrenTitle => 'Çocukların';
+
+  @override
+  String get childrenExplain =>
+      'Her çocuğun öğrenci numarasını ve doğum tarihini ekle. Çocukların okul doğruladıktan sonra uygulamada görünür.';
+
+  @override
+  String get addChild => 'Çocuk ekle';
+
+  @override
+  String childNumber(int n) {
+    return '$n. çocuk';
+  }
+
+  @override
+  String get removeChild => 'Kaldır';
+
+  @override
+  String get dateOfBirth => 'Doğum tarihi';
+
+  @override
+  String get pickDate => 'Tarih seç';
+
+  @override
+  String get relationLabel => 'Yakınlık';
+
+  @override
+  String relationName(String relation) {
+    String _temp0 = intl.Intl.selectLogic(relation, {
+      'father': 'Baba',
+      'mother': 'Anne',
+      'other': 'Vasi',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get noChildrenError => 'En az bir çocuk ekle';
+
+  @override
+  String get tooManyChildren => 'En fazla 10 çocuk ekleyebilirsin';
+
+  @override
+  String get childDobRequired => 'Doğum tarihini seç';
+
+  @override
+  String get childDobFuture => 'Doğum tarihi geçmişte olmalı';
+
+  @override
+  String get childDuplicate => 'Bu öğrenci numarası tekrarlanıyor';
+
+  @override
+  String get newInstitutionInfo =>
+      'Platform ekibi başvurunu inceler ve kurumunu etkinleştirir. Ardından yönetici olarak girip öğretmen ve öğrencileri eklersin.';
+
+  @override
+  String get newInstitutionName => 'Okul veya üniversite adı';
+
+  @override
+  String get newInstitutionNameInvalid => 'Kurum adını yaz (en az 3 harf)';
+
+  @override
+  String get institutionTypeLabel => 'Tür';
+
+  @override
+  String get country => 'Ülke';
+
+  @override
+  String get city => 'Şehir';
+
+  @override
+  String get institutionPhone => 'Kurum telefonu';
+
+  @override
+  String get address => 'Adres';
+
+  @override
+  String get signupSubmit => 'Talebi gönder';
+
+  @override
+  String get pendingTitle => 'Talebin inceleniyor';
+
+  @override
+  String pendingByInstitution(String name) {
+    return '$name yönetimi talebini inceleyecek. Onaylanır onaylanmaz Google ile giriş yapabilirsin.';
+  }
+
+  @override
+  String get pendingGeneric =>
+      'Okulunun veya üniversitenin yönetimi (yeni bir kurumsa platform ekibi) talebini inceleyecek. Onaylanınca giriş yapabilirsin.';
+
+  @override
+  String pendingByPlatform(String name) {
+    return 'Geleceğin Öğrencileri platform ekibi $name başvurusunu inceleyecek. Onaydan sonra yönetici olarak girip ekibini eklemeye başlarsın.';
+  }
+
+  @override
+  String pendingAs(String role) {
+    return 'Kayıt türü: $role';
+  }
+
+  @override
+  String childFound(String no) {
+    return 'No. $no: bulundu — okul doğruladıktan sonra görünür';
+  }
+
+  @override
+  String childNotFound(String no) {
+    return 'No. $no: bulunamadı — numarayı ve doğum tarihini kontrol et veya okula başvur';
+  }
+
+  @override
+  String get checkAgain => 'Tekrar kontrol et';
+
+  @override
+  String get stillPending => 'Talebin hâlâ inceleniyor';
+
+  @override
+  String get errSignupExpired =>
+      'Kayıt süresi doldu. Tekrar Google ile devam et.';
+
+  @override
+  String get errInstitutionNotFound => 'Bu kurum bulunamadı veya etkin değil';
+
+  @override
+  String get errNewInstitutionRequired =>
+      'Okulunun veya üniversitenin bilgilerini gir';
+
+  @override
+  String get errSignupRequired =>
+      'Henüz hesap yok. Oluşturmak için kim olduğunu seç.';
+
+  @override
+  String get studentNoTakenNote =>
+      'Girdiğin öğrenci numarası başka birine ait olduğu için kaydedilmedi. Numaranı okulun verecek.';
 }

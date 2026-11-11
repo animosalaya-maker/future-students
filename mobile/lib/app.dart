@@ -20,6 +20,8 @@ import 'features/home/home_shell.dart';
 import 'features/homework/homework_screens.dart';
 import 'features/messages/message_screens.dart';
 import 'features/notifications/notifications_screen.dart';
+import 'features/onboarding/onboarding_screens.dart';
+import 'features/onboarding/signup_draft.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/teacher/classes_screen.dart';
 import 'features/timetable/timetable_screen.dart';
@@ -27,6 +29,10 @@ import 'l10n/app_localizations.dart';
 import 'state/session.dart';
 
 final scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
+
+/// Screens reachable without a session (sign-in, sign-up and waiting for approval).
+bool isPublicLocation(String loc) =>
+    loc == '/login' || loc == '/register' || loc == '/pending' || loc == '/onboarding' || loc.startsWith('/onboarding/');
 
 GoRouter buildRouter(Session session) {
   String? q(GoRouterState s, String k) => s.uri.queryParameters[k];
@@ -39,10 +45,10 @@ GoRouter buildRouter(Session session) {
         case AuthStatus.unknown:
           return loc == '/splash' ? null : '/splash';
         case AuthStatus.loggedOut:
-          return (loc == '/login' || loc == '/register') ? null : '/login';
+          return isPublicLocation(loc) ? null : '/login';
         case AuthStatus.loggedIn:
           if (session.me?.mustChangePassword ?? false) return loc == '/force-password' ? null : '/force-password';
-          if (loc == '/login' || loc == '/register' || loc == '/splash' || loc == '/force-password') return '/';
+          if (isPublicLocation(loc) || loc == '/splash' || loc == '/force-password') return '/';
           return null;
       }
     },
@@ -50,6 +56,23 @@ GoRouter buildRouter(Session session) {
       GoRoute(path: '/splash', builder: (_, _) => const Scaffold(body: Center(child: CircularProgressIndicator()))),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
+      // Google sign-up: "who are you?" → form for the role → waiting for approval.
+      // The signup token travels in `extra`; without it (e.g. a restored route) start over.
+      GoRoute(
+        path: '/onboarding',
+        redirect: (_, s) => s.extra is GoogleSignup ? null : '/login',
+        builder: (_, s) => RolePickerScreen(signup: s.extra! as GoogleSignup),
+      ),
+      GoRoute(
+        path: '/onboarding/:role',
+        redirect: (_, s) =>
+            s.extra is GoogleSignup && SignupRole.values.any((r) => r.name == s.pathParameters['role']) ? null : '/login',
+        builder: (_, s) => SignupFormScreen(signup: s.extra! as GoogleSignup, role: SignupRole.values.byName(s.pathParameters['role']!)),
+      ),
+      GoRoute(
+        path: '/pending',
+        builder: (_, s) => PendingApprovalScreen(registration: s.extra is PendingRegistration ? s.extra! as PendingRegistration : null),
+      ),
       GoRoute(path: '/force-password', builder: (_, _) => const ChangePasswordScreen(forced: true)),
       GoRoute(path: '/change-password', builder: (_, _) => const ChangePasswordScreen()),
       GoRoute(path: '/', builder: (_, _) => const HomeShell()),

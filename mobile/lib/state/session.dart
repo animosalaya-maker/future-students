@@ -136,6 +136,9 @@ class Session extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Google sign-in. Returns the ID token used (null when the user cancelled the Google dialog).
   /// [idToken] may be passed to retry with an institution code after `choose_institution`.
+  ///
+  /// Throws `google_signup_required` (404, details `{signup_token, email, full_name}`) for a new
+  /// Google identity and `account_pending_approval` (403) while a sign-up waits for approval.
   Future<String?> loginWithGoogle({String? idToken, String? institutionCode}) async {
     final token = idToken ?? await s.google.idToken();
     if (token == null) return null;
@@ -147,7 +150,29 @@ class Session extends ChangeNotifier with WidgetsBindingObserver {
     return token;
   }
 
+  /// Finishes a Google sign-up (`POST /auth/google/register`, body built by `SignupDraft`).
+  /// The account is pending: nothing is signed in. The answer is kept for the waiting screen.
+  Future<Map<String, dynamic>> registerWithGoogle(Map<String, dynamic> payload) async {
+    final r = asMap(await api.post('/auth/google/register', data: payload));
+    await s.store.setPendingSignup(r);
+    return r;
+  }
+
+  /// Public institution search for the sign-up form (`GET /auth/institutions?q=`, 2+ characters).
+  Future<List<Map<String, dynamic>>> searchInstitutions(String q) async {
+    final query = q.trim();
+    if (query.length < 2) return const [];
+    return asList(await api.get('/auth/institutions', query: {'q': query}));
+  }
+
+  /// Leaves the waiting screen: forgets the pending sign-up and the Google account choice.
+  Future<void> abandonPendingSignup() async {
+    await s.store.setPendingSignup(null);
+    await s.google.signOut();
+  }
+
   Future<void> _signedIn(Map<String, dynamic> session) async {
+    await s.store.setPendingSignup(null);
     await api.saveSession(session);
     await _loadMe();
     status = AuthStatus.loggedIn;

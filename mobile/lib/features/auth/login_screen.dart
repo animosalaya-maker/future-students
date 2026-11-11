@@ -4,14 +4,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api_error.dart';
 import '../../core/error_text.dart';
-import '../../core/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../settings/language_menu.dart';
+import 'google_flow.dart';
 
 final _phoneRe = RegExp(r'^\+[1-9]\d{6,14}$');
 
-/// Sign in with email/phone + password, an SMS code, or Google.
+/// Sign in with Google (primary; new Google users continue to the "who are you?" onboarding),
+/// or with email/phone + password or an SMS code.
 /// Handles `choose_institution` (409) by asking which institution and retrying.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -54,7 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
       } on ApiError catch (e) {
         if (e.code != 'choose_institution') rethrow;
         if (!mounted) return;
-        final code = await _chooseInstitution(e.detailsList);
+        final code = await chooseInstitutionDialog(context, e.detailsList);
         if (code == null) return;
         await attempt(code);
       }
@@ -63,25 +64,6 @@ class _LoginScreenState extends State<LoginScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
-  }
-
-  Future<String?> _chooseInstitution(List<Map<String, dynamic>> options) {
-    final l = context.l;
-    return showDialog<String>(
-      context: context,
-      builder: (c) => SimpleDialog(
-        title: Text(l.chooseInstitution),
-        children: [
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 24), child: Text(l.chooseInstitutionHint)),
-          const SizedBox(height: 8),
-          for (final o in options)
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(c, str(o['code'])),
-              child: ListTile(leading: const Icon(Icons.school_outlined), title: Text(str(o['name'])), subtitle: Text(str(o['code']))),
-            ),
-        ],
-      ),
-    );
   }
 
   Future<void> _passwordLogin() async {
@@ -114,11 +96,27 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _google() async {
-    String? token;
-    await _run((code) async {
-      // reuse the same Google ID token when retrying with an institution code
-      token = await context.session.loginWithGoogle(idToken: token, institutionCode: code);
+    setState(() {
+      _busy = true;
+      _error = null;
     });
+    try {
+      final r = await runGoogleSignIn(context);
+      if (!mounted) return;
+      switch (r.outcome) {
+        case GoogleOutcome.signupRequired:
+          context.push('/onboarding', extra: r.signup);
+        case GoogleOutcome.pending:
+          context.push('/pending');
+        case GoogleOutcome.signedIn:
+        case GoogleOutcome.cancelled:
+          break;
+      }
+    } catch (e) {
+      if (mounted) setState(() => _error = errorText(context.l, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
@@ -143,6 +141,37 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 4),
                     Text(l.loginTitle, textAlign: TextAlign.center, style: t.textTheme.titleMedium),
                     const SizedBox(height: 28),
+                    FilledButton.icon(
+                      key: const Key('google-login'),
+                      onPressed: _busy ? null : _google,
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(60),
+                        textStyle: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      ),
+                      icon: CircleAvatar(
+                        radius: 15,
+                        backgroundColor: Colors.white,
+                        child: Text('G', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: t.colorScheme.primary)),
+                      ),
+                      label: Text(l.continueWithGoogle),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(l.googleFirstTimeHint, textAlign: TextAlign.center, style: t.textTheme.bodySmall),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      child: Row(children: [
+                        const Expanded(child: Divider()),
+                        Flexible(
+                          flex: 3,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            child: Text(l.otherSignInOptions, textAlign: TextAlign.center, style: t.textTheme.bodySmall),
+                          ),
+                        ),
+                        const Expanded(child: Divider()),
+                      ]),
+                    ),
                     if (!_smsMode) ..._passwordFields(l) else ..._smsFields(l),
                     if (_error != null) ...[
                       const SizedBox(height: 12),
@@ -163,21 +192,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       icon: Icon(_smsMode ? Icons.password : Icons.sms_outlined),
                       label: Text(_smsMode ? l.loginWithPassword : l.loginWithSms),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Row(children: [
-                        const Expanded(child: Divider()),
-                        Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Text(l.orDivider)),
-                        const Expanded(child: Divider()),
-                      ]),
-                    ),
-                    OutlinedButton.icon(
-                      key: const Key('google-login'),
-                      onPressed: _busy ? null : _google,
-                      icon: const Text('G', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-                      label: Text(l.loginWithGoogle),
-                    ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 16),
                     Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
                       Text(l.noAccount),
                       TextButton(onPressed: () => context.push('/register'), child: Text(l.registerLink)),
@@ -218,7 +233,7 @@ class _LoginScreenState extends State<LoginScreen> {
           validator: (v) => (v == null || v.isEmpty) ? l.fieldRequired : null,
         ),
         const SizedBox(height: 20),
-        FilledButton(
+        FilledButton.tonal(
           key: const Key('login-button'),
           onPressed: _busy ? null : _passwordLogin,
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
@@ -264,7 +279,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ],
         const SizedBox(height: 12),
-        FilledButton(
+        FilledButton.tonal(
           onPressed: _busy ? null : (_codeSent ? _verifyCode : _sendCode),
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
           child: _busy

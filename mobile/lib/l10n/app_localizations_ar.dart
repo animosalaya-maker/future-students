@@ -1124,4 +1124,243 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errGeneric => 'حدث خطأ ما';
+
+  @override
+  String get continueWithGoogle => 'المتابعة بحساب Google';
+
+  @override
+  String get googleFirstTimeHint =>
+      'أول مرة هنا؟ تابع بحساب Google وأخبرنا من أنت.';
+
+  @override
+  String get otherSignInOptions => 'أو ادخل بالبريد أو الهاتف';
+
+  @override
+  String get whoAreYouTitle => 'مين انت؟';
+
+  @override
+  String whoAreYouHint(String name) {
+    return 'أهلاً $name! اختر ما يصفك لنكمل إنشاء حسابك.';
+  }
+
+  @override
+  String googleAccountLine(String email) {
+    return 'حساب Google: $email';
+  }
+
+  @override
+  String roleCardTitle(String role) {
+    String _temp0 = intl.Intl.selectLogic(role, {
+      'parent': 'أنا ولي أمر',
+      'student': 'أنا طالب',
+      'teacher': 'أنا مدرس / دكتور',
+      'staff': 'أنا موظف إداري',
+      'principal': 'أنا مدير مدرسة أو جامعة',
+      'other': '$role',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String roleCardHint(String role) {
+    String _temp0 = intl.Intl.selectLogic(role, {
+      'parent': 'تابع حضور أولادك وعلاماتهم وواجباتهم',
+      'student': 'جدولك وواجباتك وامتحاناتك وعلاماتك',
+      'teacher': 'صفوفك ومحاضراتك والحضور والواجبات',
+      'staff': 'ساعد إدارة مدرستك أو جامعتك',
+      'principal': 'سجّل مؤسستك على المنصة وابدأ',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String signupFormTitle(String role) {
+    String _temp0 = intl.Intl.selectLogic(role, {
+      'parent': 'تسجيل ولي أمر',
+      'student': 'تسجيل طالب',
+      'teacher': 'تسجيل مدرس',
+      'doctor': 'تسجيل دكتور',
+      'staff': 'تسجيل موظف إداري',
+      'principal': 'سجّل مدرستك أو جامعتك',
+      'other': 'إنشاء حساب',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get yourInstitution => 'مدرستك أو جامعتك';
+
+  @override
+  String get institutionSearchLabel => 'ابحث بالاسم أو المدينة';
+
+  @override
+  String get institutionSearchHint => 'اكتب حرفين على الأقل';
+
+  @override
+  String get institutionSearchEmpty =>
+      'لا توجد نتائج. تأكد من الاسم، أو اسأل مؤسستك إن كانت تقبل التسجيل عبر التطبيق.';
+
+  @override
+  String institutionType(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'university': 'جامعة',
+      'other': 'مدرسة',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get changeInstitution => 'تغيير';
+
+  @override
+  String get chooseInstitutionRequired =>
+      'اختر مدرستك أو جامعتك من نتائج البحث';
+
+  @override
+  String get doctorAtUniversity => 'في الجامعة يظهر حسابك بصفة «دكتور».';
+
+  @override
+  String get yourDetails => 'معلوماتك';
+
+  @override
+  String get fullNameInvalid => 'اكتب اسمك الكامل (3 أحرف على الأقل)';
+
+  @override
+  String get studentNoHint => 'إن كنت تعرفه، يسرّع التحقق من حسابك';
+
+  @override
+  String get childrenTitle => 'أولادك';
+
+  @override
+  String get childrenExplain =>
+      'أضف رقم الطالب وتاريخ ميلاد كل ولد. يظهر أولادك في التطبيق بعد أن تتحقق المدرسة من البيانات.';
+
+  @override
+  String get addChild => 'إضافة ولد';
+
+  @override
+  String childNumber(int n) {
+    return 'الولد $n';
+  }
+
+  @override
+  String get removeChild => 'حذف';
+
+  @override
+  String get dateOfBirth => 'تاريخ الميلاد';
+
+  @override
+  String get pickDate => 'اختر التاريخ';
+
+  @override
+  String get relationLabel => 'صلة القرابة';
+
+  @override
+  String relationName(String relation) {
+    String _temp0 = intl.Intl.selectLogic(relation, {
+      'father': 'الأب',
+      'mother': 'الأم',
+      'other': 'وصي',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get noChildrenError => 'أضف ولداً واحداً على الأقل';
+
+  @override
+  String get tooManyChildren => 'يمكن إضافة 10 أولاد كحد أقصى';
+
+  @override
+  String get childDobRequired => 'اختر تاريخ الميلاد';
+
+  @override
+  String get childDobFuture => 'تاريخ الميلاد يجب أن يكون في الماضي';
+
+  @override
+  String get childDuplicate => 'رقم الطالب مكرر';
+
+  @override
+  String get newInstitutionInfo =>
+      'يراجع فريق المنصة طلبك ثم يفعّل مؤسستك. بعدها تدخل كمدير وتضيف المدرسين والطلاب.';
+
+  @override
+  String get newInstitutionName => 'اسم المدرسة أو الجامعة';
+
+  @override
+  String get newInstitutionNameInvalid => 'اكتب اسم المؤسسة (3 أحرف على الأقل)';
+
+  @override
+  String get institutionTypeLabel => 'النوع';
+
+  @override
+  String get country => 'الدولة';
+
+  @override
+  String get city => 'المدينة';
+
+  @override
+  String get institutionPhone => 'هاتف المؤسسة';
+
+  @override
+  String get address => 'العنوان';
+
+  @override
+  String get signupSubmit => 'إرسال الطلب';
+
+  @override
+  String get pendingTitle => 'طلبك قيد المراجعة';
+
+  @override
+  String pendingByInstitution(String name) {
+    return 'ستراجع إدارة $name طلبك. يمكنك الدخول بحساب Google فور الموافقة.';
+  }
+
+  @override
+  String get pendingGeneric =>
+      'ستراجع إدارة مدرستك أو جامعتك طلبك (أو فريق المنصة إن كانت مؤسسة جديدة). يمكنك الدخول فور الموافقة.';
+
+  @override
+  String pendingByPlatform(String name) {
+    return 'سيراجع فريق منصة طلاب المستقبل طلب تسجيل $name. بعد الموافقة تدخل كمدير وتبدأ بإضافة فريقك.';
+  }
+
+  @override
+  String pendingAs(String role) {
+    return 'التسجيل بصفة: $role';
+  }
+
+  @override
+  String childFound(String no) {
+    return 'رقم $no: وجدناه — يظهر بعد تحقق المدرسة';
+  }
+
+  @override
+  String childNotFound(String no) {
+    return 'رقم $no: لم نجده — تأكد من الرقم وتاريخ الميلاد أو راجع المدرسة';
+  }
+
+  @override
+  String get checkAgain => 'تحقق مجدداً';
+
+  @override
+  String get stillPending => 'ما زال طلبك قيد المراجعة';
+
+  @override
+  String get errSignupExpired =>
+      'انتهت مهلة التسجيل. تابع بحساب Google مرة أخرى.';
+
+  @override
+  String get errInstitutionNotFound => 'لم نجد هذه المؤسسة أو أنها غير مفعّلة';
+
+  @override
+  String get errNewInstitutionRequired => 'أدخل بيانات مدرستك أو جامعتك';
+
+  @override
+  String get errSignupRequired => 'لا يوجد حساب بعد. اختر من أنت لإنشاء حساب.';
+
+  @override
+  String get studentNoTakenNote =>
+      'رقم الطالب الذي أدخلته مسجّل لشخص آخر، لذلك لم نحفظه. ستعطيك المدرسة رقمك.';
 }

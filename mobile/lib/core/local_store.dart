@@ -42,6 +42,22 @@ class LocalStore {
     }
   }
 
+  /// The last Google sign-up that is waiting for approval (answer of `/auth/google/register`),
+  /// so the waiting screen can still explain it after the app restarts. Not user-namespaced:
+  /// nobody is signed in yet. Cleared on a successful sign-in or sign-out.
+  Map<String, dynamic>? get pendingSignup {
+    final raw = _prefs.getString('pending_signup');
+    if (raw == null) return null;
+    try {
+      return Map<String, dynamic>.from(jsonDecode(raw) as Map);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> setPendingSignup(Map<String, dynamic>? value) =>
+      value == null ? _prefs.remove('pending_signup') : _prefs.setString('pending_signup', jsonEncode(value));
+
   // ------------------------------------------------------------ response cache
   String _ck(String key) => 'cache.${userId ?? '-'}.$key';
 

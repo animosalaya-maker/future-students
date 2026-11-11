@@ -1146,4 +1146,248 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errGeneric => 'Something went wrong';
+
+  @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get googleFirstTimeHint =>
+      'New here? Continue with Google and tell us who you are.';
+
+  @override
+  String get otherSignInOptions => 'or sign in with email or phone';
+
+  @override
+  String get whoAreYouTitle => 'Who are you?';
+
+  @override
+  String whoAreYouHint(String name) {
+    return 'Welcome, $name! Choose what describes you to finish your account.';
+  }
+
+  @override
+  String googleAccountLine(String email) {
+    return 'Google account: $email';
+  }
+
+  @override
+  String roleCardTitle(String role) {
+    String _temp0 = intl.Intl.selectLogic(role, {
+      'parent': 'I am a parent',
+      'student': 'I am a student',
+      'teacher': 'I am a teacher / lecturer',
+      'staff': 'I am administrative staff',
+      'principal': 'I run a school or university',
+      'other': '$role',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String roleCardHint(String role) {
+    String _temp0 = intl.Intl.selectLogic(role, {
+      'parent': 'Follow your children\'s attendance, grades and homework',
+      'student': 'Your timetable, homework, exams and grades',
+      'teacher': 'Your classes, lectures, attendance and homework',
+      'staff': 'Help run your school or university',
+      'principal': 'Register your institution on the platform',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String signupFormTitle(String role) {
+    String _temp0 = intl.Intl.selectLogic(role, {
+      'parent': 'Parent sign-up',
+      'student': 'Student sign-up',
+      'teacher': 'Teacher sign-up',
+      'doctor': 'Lecturer sign-up',
+      'staff': 'Staff sign-up',
+      'principal': 'Register your school or university',
+      'other': 'Create account',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get yourInstitution => 'Your school or university';
+
+  @override
+  String get institutionSearchLabel => 'Search by name or city';
+
+  @override
+  String get institutionSearchHint => 'Type at least 2 letters';
+
+  @override
+  String get institutionSearchEmpty =>
+      'No results. Check the name, or ask your institution whether it accepts sign-ups in the app.';
+
+  @override
+  String institutionType(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'university': 'University',
+      'other': 'School',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get changeInstitution => 'Change';
+
+  @override
+  String get chooseInstitutionRequired =>
+      'Choose your school or university from the search results';
+
+  @override
+  String get doctorAtUniversity =>
+      'At a university your account is shown as \"Lecturer\".';
+
+  @override
+  String get yourDetails => 'Your details';
+
+  @override
+  String get fullNameInvalid => 'Enter your full name (at least 3 letters)';
+
+  @override
+  String get studentNoHint => 'If you know it, it speeds up verification';
+
+  @override
+  String get childrenTitle => 'Your children';
+
+  @override
+  String get childrenExplain =>
+      'Add each child\'s student number and date of birth. Your children appear in the app after the school verifies them.';
+
+  @override
+  String get addChild => 'Add a child';
+
+  @override
+  String childNumber(int n) {
+    return 'Child $n';
+  }
+
+  @override
+  String get removeChild => 'Remove';
+
+  @override
+  String get dateOfBirth => 'Date of birth';
+
+  @override
+  String get pickDate => 'Pick a date';
+
+  @override
+  String get relationLabel => 'Relation';
+
+  @override
+  String relationName(String relation) {
+    String _temp0 = intl.Intl.selectLogic(relation, {
+      'father': 'Father',
+      'mother': 'Mother',
+      'other': 'Guardian',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get noChildrenError => 'Add at least one child';
+
+  @override
+  String get tooManyChildren => 'You can add up to 10 children';
+
+  @override
+  String get childDobRequired => 'Choose the date of birth';
+
+  @override
+  String get childDobFuture => 'The date of birth must be in the past';
+
+  @override
+  String get childDuplicate => 'This student number is repeated';
+
+  @override
+  String get newInstitutionInfo =>
+      'The platform team reviews your application and activates your institution. You then sign in as its head and add teachers and students.';
+
+  @override
+  String get newInstitutionName => 'School or university name';
+
+  @override
+  String get newInstitutionNameInvalid =>
+      'Enter the institution name (at least 3 letters)';
+
+  @override
+  String get institutionTypeLabel => 'Type';
+
+  @override
+  String get country => 'Country';
+
+  @override
+  String get city => 'City';
+
+  @override
+  String get institutionPhone => 'Institution phone';
+
+  @override
+  String get address => 'Address';
+
+  @override
+  String get signupSubmit => 'Send request';
+
+  @override
+  String get pendingTitle => 'Your request is under review';
+
+  @override
+  String pendingByInstitution(String name) {
+    return 'The administration of $name will review your request. You can sign in with Google as soon as it is approved.';
+  }
+
+  @override
+  String get pendingGeneric =>
+      'Your school or university administration (or the platform team, for a new institution) will review your request. You can sign in as soon as it is approved.';
+
+  @override
+  String pendingByPlatform(String name) {
+    return 'The Future Students platform team will review the application for $name. Once approved you sign in as its head and start adding your team.';
+  }
+
+  @override
+  String pendingAs(String role) {
+    return 'Signing up as: $role';
+  }
+
+  @override
+  String childFound(String no) {
+    return 'No. $no: found — appears after the school verifies it';
+  }
+
+  @override
+  String childNotFound(String no) {
+    return 'No. $no: not found — check the number and date of birth, or contact the school';
+  }
+
+  @override
+  String get checkAgain => 'Check again';
+
+  @override
+  String get stillPending => 'Your request is still under review';
+
+  @override
+  String get errSignupExpired =>
+      'The sign-up timed out. Continue with Google again.';
+
+  @override
+  String get errInstitutionNotFound =>
+      'This institution was not found or is not active';
+
+  @override
+  String get errNewInstitutionRequired =>
+      'Enter your school or university details';
+
+  @override
+  String get errSignupRequired =>
+      'No account yet. Choose who you are to create one.';
+
+  @override
+  String get studentNoTakenNote =>
+      'The student number you entered already belongs to someone else, so it was not saved. Your school will assign your number.';
 }

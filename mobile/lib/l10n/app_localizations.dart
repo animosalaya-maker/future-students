@@ -1995,6 +1995,348 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong'**
   String get errGeneric;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @googleFirstTimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New here? Continue with Google and tell us who you are.'**
+  String get googleFirstTimeHint;
+
+  /// No description provided for @otherSignInOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'or sign in with email or phone'**
+  String get otherSignInOptions;
+
+  /// No description provided for @whoAreYouTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who are you?'**
+  String get whoAreYouTitle;
+
+  /// No description provided for @whoAreYouHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}! Choose what describes you to finish your account.'**
+  String whoAreYouHint(String name);
+
+  /// No description provided for @googleAccountLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Google account: {email}'**
+  String googleAccountLine(String email);
+
+  /// No description provided for @roleCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{role, select, parent{I am a parent} student{I am a student} teacher{I am a teacher / lecturer} staff{I am administrative staff} principal{I run a school or university} other{{role}}}'**
+  String roleCardTitle(String role);
+
+  /// No description provided for @roleCardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{role, select, parent{Follow your children\'s attendance, grades and homework} student{Your timetable, homework, exams and grades} teacher{Your classes, lectures, attendance and homework} staff{Help run your school or university} principal{Register your institution on the platform} other{}}'**
+  String roleCardHint(String role);
+
+  /// No description provided for @signupFormTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{role, select, parent{Parent sign-up} student{Student sign-up} teacher{Teacher sign-up} doctor{Lecturer sign-up} staff{Staff sign-up} principal{Register your school or university} other{Create account}}'**
+  String signupFormTitle(String role);
+
+  /// No description provided for @yourInstitution.
+  ///
+  /// In en, this message translates to:
+  /// **'Your school or university'**
+  String get yourInstitution;
+
+  /// No description provided for @institutionSearchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or city'**
+  String get institutionSearchLabel;
+
+  /// No description provided for @institutionSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least 2 letters'**
+  String get institutionSearchHint;
+
+  /// No description provided for @institutionSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No results. Check the name, or ask your institution whether it accepts sign-ups in the app.'**
+  String get institutionSearchEmpty;
+
+  /// No description provided for @institutionType.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, university{University} other{School}}'**
+  String institutionType(String type);
+
+  /// No description provided for @changeInstitution.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get changeInstitution;
+
+  /// No description provided for @chooseInstitutionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your school or university from the search results'**
+  String get chooseInstitutionRequired;
+
+  /// No description provided for @doctorAtUniversity.
+  ///
+  /// In en, this message translates to:
+  /// **'At a university your account is shown as \"Lecturer\".'**
+  String get doctorAtUniversity;
+
+  /// No description provided for @yourDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details'**
+  String get yourDetails;
+
+  /// No description provided for @fullNameInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your full name (at least 3 letters)'**
+  String get fullNameInvalid;
+
+  /// No description provided for @studentNoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If you know it, it speeds up verification'**
+  String get studentNoHint;
+
+  /// No description provided for @childrenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your children'**
+  String get childrenTitle;
+
+  /// No description provided for @childrenExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Add each child\'s student number and date of birth. Your children appear in the app after the school verifies them.'**
+  String get childrenExplain;
+
+  /// No description provided for @addChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a child'**
+  String get addChild;
+
+  /// No description provided for @childNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Child {n}'**
+  String childNumber(int n);
+
+  /// No description provided for @removeChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeChild;
+
+  /// No description provided for @dateOfBirth.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get dateOfBirth;
+
+  /// No description provided for @pickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get pickDate;
+
+  /// No description provided for @relationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Relation'**
+  String get relationLabel;
+
+  /// No description provided for @relationName.
+  ///
+  /// In en, this message translates to:
+  /// **'{relation, select, father{Father} mother{Mother} other{Guardian}}'**
+  String relationName(String relation);
+
+  /// No description provided for @noChildrenError.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one child'**
+  String get noChildrenError;
+
+  /// No description provided for @tooManyChildren.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add up to 10 children'**
+  String get tooManyChildren;
+
+  /// No description provided for @childDobRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the date of birth'**
+  String get childDobRequired;
+
+  /// No description provided for @childDobFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'The date of birth must be in the past'**
+  String get childDobFuture;
+
+  /// No description provided for @childDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This student number is repeated'**
+  String get childDuplicate;
+
+  /// No description provided for @newInstitutionInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'The platform team reviews your application and activates your institution. You then sign in as its head and add teachers and students.'**
+  String get newInstitutionInfo;
+
+  /// No description provided for @newInstitutionName.
+  ///
+  /// In en, this message translates to:
+  /// **'School or university name'**
+  String get newInstitutionName;
+
+  /// No description provided for @newInstitutionNameInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the institution name (at least 3 letters)'**
+  String get newInstitutionNameInvalid;
+
+  /// No description provided for @institutionTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get institutionTypeLabel;
+
+  /// No description provided for @country.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get country;
+
+  /// No description provided for @city.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get city;
+
+  /// No description provided for @institutionPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Institution phone'**
+  String get institutionPhone;
+
+  /// No description provided for @address.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get address;
+
+  /// No description provided for @signupSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get signupSubmit;
+
+  /// No description provided for @pendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request is under review'**
+  String get pendingTitle;
+
+  /// No description provided for @pendingByInstitution.
+  ///
+  /// In en, this message translates to:
+  /// **'The administration of {name} will review your request. You can sign in with Google as soon as it is approved.'**
+  String pendingByInstitution(String name);
+
+  /// No description provided for @pendingGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Your school or university administration (or the platform team, for a new institution) will review your request. You can sign in as soon as it is approved.'**
+  String get pendingGeneric;
+
+  /// No description provided for @pendingByPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'The Future Students platform team will review the application for {name}. Once approved you sign in as its head and start adding your team.'**
+  String pendingByPlatform(String name);
+
+  /// No description provided for @pendingAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing up as: {role}'**
+  String pendingAs(String role);
+
+  /// No description provided for @childFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No. {no}: found — appears after the school verifies it'**
+  String childFound(String no);
+
+  /// No description provided for @childNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No. {no}: not found — check the number and date of birth, or contact the school'**
+  String childNotFound(String no);
+
+  /// No description provided for @checkAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get checkAgain;
+
+  /// No description provided for @stillPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request is still under review'**
+  String get stillPending;
+
+  /// No description provided for @errSignupExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-up timed out. Continue with Google again.'**
+  String get errSignupExpired;
+
+  /// No description provided for @errInstitutionNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This institution was not found or is not active'**
+  String get errInstitutionNotFound;
+
+  /// No description provided for @errNewInstitutionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your school or university details'**
+  String get errNewInstitutionRequired;
+
+  /// No description provided for @errSignupRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'No account yet. Choose who you are to create one.'**
+  String get errSignupRequired;
+
+  /// No description provided for @studentNoTakenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The student number you entered already belongs to someone else, so it was not saved. Your school will assign your number.'**
+  String get studentNoTakenNote;
 }
 
 class _AppLocalizationsDelegate
