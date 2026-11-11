@@ -100,10 +100,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         key: _view,
         cacheKey: 'notifications',
         load: () async {
+          final session = context.read<Session>();
           final d = await context.services.api.get('/notifications');
           _older.clear();
           _end = asList(d).length < 50;
-          context.read<Session>().refreshUnread();
+          session.refreshUnread();
           return d;
         },
         emptyText: l.noNotifications,
@@ -118,7 +119,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               if (i == all.length) {
                 return Padding(
                   padding: const EdgeInsets.all(12),
-                  child: Center(child: _loadingMore ? const CircularProgressIndicator() : TextButton(onPressed: () => _more(first), child: Text(l.loading))),
+                  child: Center(child: _loadingMore ? const CircularProgressIndicator() : TextButton(onPressed: () => _more(first), child: Text(l.loadMore))),
                 );
               }
               final n = all[i];

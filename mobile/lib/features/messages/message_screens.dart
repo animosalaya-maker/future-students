@@ -101,8 +101,9 @@ class _ThreadScreenState extends State<ThreadScreen> {
 
   Future<void> _load() async {
     try {
-      final d = await context.services.api.get('/messages/with/${widget.userId}');
-      await context.services.store.writeCache('thread.${widget.userId}', d);
+      final s = context.services;
+      final d = await s.api.get('/messages/with/${widget.userId}');
+      await s.store.writeCache('thread.${widget.userId}', d);
       if (mounted) {
         setState(() {
           _messages = asList(d);

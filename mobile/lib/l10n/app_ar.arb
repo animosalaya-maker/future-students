@@ -111,6 +111,7 @@
   "noPeriods": "لا توجد حصص في هذا اليوم",
   "notifications": "الإشعارات",
   "noNotifications": "لا توجد إشعارات",
+  "loadMore": "تحميل المزيد",
   "markAllRead": "تعليم الكل كمقروء",
   "unreadCount": "{count} غير مقروء",
 

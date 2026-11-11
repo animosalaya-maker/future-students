@@ -119,6 +119,7 @@
   "noPeriods": "No classes on this day",
   "notifications": "Notifications",
   "noNotifications": "No notifications",
+  "loadMore": "Load more",
   "markAllRead": "Mark all as read",
   "unreadCount": "{count} unread",
   "@unreadCount": {"placeholders": {"count": {"type": "int"}}},

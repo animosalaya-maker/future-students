@@ -10,7 +10,21 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
-  String get appTitle => 'Eğitim Platformu';
+  String get appTitle => 'Geleceğin Öğrencileri';
+
+  @override
+  String get loginWithGoogle => 'Google ile giriş yap';
+
+  @override
+  String get orDivider => 'veya';
+
+  @override
+  String get errGoogleUnavailable =>
+      'Google ile giriş bu cihazda kullanılamıyor';
+
+  @override
+  String get errNoAccount =>
+      'Bu Google kullanıcısına bağlı bir hesap yok. Kurumunuzdan bir hesap oluşturmasını isteyin.';
 
   @override
   String get ok => 'Tamam';
@@ -350,6 +364,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get noNotifications => 'Bildirim yok';
+
+  @override
+  String get loadMore => 'Daha fazla yükle';
 
   @override
   String get markAllRead => 'Tümünü okundu işaretle';

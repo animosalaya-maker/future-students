@@ -114,7 +114,7 @@ class Session extends ChangeNotifier with WidgetsBindingObserver {
     final r = await api.post('/auth/login', data: {
       'identifier': identifier.trim(),
       'password': password,
-      if (institutionCode != null) 'institution_code': institutionCode,
+      'institution_code': ?institutionCode,
     });
     await _signedIn(asMap(r));
   }
@@ -129,7 +129,7 @@ class Session extends ChangeNotifier with WidgetsBindingObserver {
     final r = await api.post('/auth/otp/verify', data: {
       'phone': phone.trim(),
       'code': code.trim(),
-      if (institutionCode != null) 'institution_code': institutionCode,
+      'institution_code': ?institutionCode,
     });
     await _signedIn(asMap(r));
   }
@@ -141,7 +141,7 @@ class Session extends ChangeNotifier with WidgetsBindingObserver {
     if (token == null) return null;
     final r = await api.post('/auth/google', data: {
       'id_token': token,
-      if (institutionCode != null) 'institution_code': institutionCode,
+      'institution_code': ?institutionCode,
     });
     await _signedIn(asMap(r));
     return token;
@@ -171,7 +171,7 @@ class Session extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> logout() async {
     final token = s.push.token;
     try {
-      await api.post('/auth/logout', data: {if (token != null) 'device_token': token});
+      await api.post('/auth/logout', data: {'device_token': ?token});
     } catch (_) {
       // offline: the server session expires on its own; local sign-out still happens
     }

@@ -96,9 +96,10 @@ class _InlineLoaderState extends State<_InlineLoader> {
   }
 
   Future<void> _load() async {
+    final store = context.services.store;
     try {
       final d = await widget.load();
-      await context.services.store.writeCache(widget.cacheKey, d);
+      await store.writeCache(widget.cacheKey, d);
       if (mounted) setState(() => _data = asList(d));
     } catch (e) {
       if (mounted) setState(() => _error = e);
@@ -108,10 +109,14 @@ class _InlineLoaderState extends State<_InlineLoader> {
   @override
   Widget build(BuildContext context) {
     if (_data != null) return widget.builder(_data!);
-    if (_error != null) return ErrorView(error: _error!, onRetry: () => setState(() {
-          _error = null;
-          _load();
-        }));
+    if (_error != null) {
+      return ErrorView(
+          error: _error!,
+          onRetry: () => setState(() {
+                _error = null;
+                _load();
+              }));
+    }
     return const LoadingView();
   }
 }

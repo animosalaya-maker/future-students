@@ -131,6 +131,7 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
         _attempt = a;
         _exam = e;
       });
+      if (!mounted) return;
       final local = context.services.store.readDraft(_draftKey);
       if (local != null) _answers.addAll(asMap(local['answers']));
       _startTimer();
@@ -187,9 +188,10 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
     if (!auto && !await confirm(context, l.submitExamConfirm, okLabel: l.submitExam)) return;
     if (!mounted) return;
     setState(() => _busy = true);
+    final s = context.services;
     try {
-      final r = asMap(await context.services.api.post('/exams/attempts/${_attempt!['id']}/submit', data: {'answers': _answers}));
-      await context.services.store.deleteDraft(_draftKey);
+      final r = asMap(await s.api.post('/exams/attempts/${_attempt!['id']}/submit', data: {'answers': _answers}));
+      await s.store.deleteDraft(_draftKey);
       _tick?.cancel();
       _debounce?.cancel();
       if (!mounted) return;
@@ -288,7 +290,7 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
         if (_dirty) await _autosave();
-        if (mounted) Navigator.of(this.context).pop();
+        if (mounted) Navigator.of(context).pop();
       },
       child: Scaffold(
         appBar: AppBar(

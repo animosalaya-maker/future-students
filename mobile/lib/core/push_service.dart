@@ -53,9 +53,12 @@ class PushService {
     try {
       final fm = FirebaseMessaging.instance;
       await fm.requestPermission();
+      // Classic FCM registration tokens: the backend sends with HTTP v1 `message.token`.
+      // ignore: deprecated_member_use
       _token = await fm.getToken();
       if (_token != null) await _send(api, _token!);
       await _tokenSub?.cancel();
+      // ignore: deprecated_member_use
       _tokenSub = fm.onTokenRefresh.listen((t) {
         _token = t;
         _send(api, t);
@@ -81,6 +84,7 @@ class PushService {
     _tokenSub = null;
     if (!available) return;
     try {
+      // ignore: deprecated_member_use
       await FirebaseMessaging.instance.deleteToken();
     } catch (_) {}
     _token = null;

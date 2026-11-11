@@ -10,7 +10,21 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appTitle => 'منصة التعليم';
+  String get appTitle => 'طلاب المستقبل';
+
+  @override
+  String get loginWithGoogle => 'الدخول بحساب Google';
+
+  @override
+  String get orDivider => 'أو';
+
+  @override
+  String get errGoogleUnavailable =>
+      'الدخول بحساب Google غير متاح على هذا الجهاز';
+
+  @override
+  String get errNoAccount =>
+      'لا يوجد حساب مرتبط بحساب Google هذا. اطلب من مؤسستك إنشاء حساب.';
 
   @override
   String get ok => 'حسناً';
@@ -347,6 +361,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noNotifications => 'لا توجد إشعارات';
+
+  @override
+  String get loadMore => 'تحميل المزيد';
 
   @override
   String get markAllRead => 'تعليم الكل كمقروء';

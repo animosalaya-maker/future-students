@@ -58,6 +58,7 @@ class ApiError implements Exception {
         case DioExceptionType.connectionTimeout:
         case DioExceptionType.sendTimeout:
         case DioExceptionType.receiveTimeout:
+        case DioExceptionType.transformTimeout:
           return ApiError(code: 'timeout', kind: ApiErrorKind.timeout);
         case DioExceptionType.connectionError:
           return ApiError(code: 'network', kind: ApiErrorKind.network);

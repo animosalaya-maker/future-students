@@ -103,8 +103,32 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Edu Platform'**
+  /// **'Future Students'**
   String get appTitle;
+
+  /// No description provided for @loginWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get loginWithGoogle;
+
+  /// No description provided for @orDivider.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get orDivider;
+
+  /// No description provided for @errGoogleUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in is not available on this device'**
+  String get errGoogleUnavailable;
+
+  /// No description provided for @errNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'No account is linked to this Google user. Ask your institution to create one.'**
+  String get errNoAccount;
 
   /// No description provided for @ok.
   ///
@@ -711,6 +735,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No notifications'**
   String get noNotifications;
+
+  /// No description provided for @loadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get loadMore;
 
   /// No description provided for @markAllRead.
   ///

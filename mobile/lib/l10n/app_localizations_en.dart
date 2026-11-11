@@ -10,7 +10,21 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Edu Platform';
+  String get appTitle => 'Future Students';
+
+  @override
+  String get loginWithGoogle => 'Sign in with Google';
+
+  @override
+  String get orDivider => 'or';
+
+  @override
+  String get errGoogleUnavailable =>
+      'Google sign-in is not available on this device';
+
+  @override
+  String get errNoAccount =>
+      'No account is linked to this Google user. Ask your institution to create one.';
 
   @override
   String get ok => 'OK';
@@ -349,6 +363,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noNotifications => 'No notifications';
+
+  @override
+  String get loadMore => 'Load more';
 
   @override
   String get markAllRead => 'Mark all as read';

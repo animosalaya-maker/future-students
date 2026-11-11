@@ -1,0 +1,174 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import 'core/models.dart';
+import 'features/absence/absence_detail_screen.dart';
+import 'features/absence/absence_form_screen.dart';
+import 'features/absence/absence_list_screen.dart';
+import 'features/announcements/announcement_screens.dart';
+import 'features/attendance/attendance_screens.dart';
+import 'features/auth/change_password_screen.dart';
+import 'features/auth/login_screen.dart';
+import 'features/auth/register_screen.dart';
+import 'features/exams/exam_screens.dart';
+import 'features/grades/grades_screen.dart';
+import 'features/home/home_shell.dart';
+import 'features/homework/homework_screens.dart';
+import 'features/messages/message_screens.dart';
+import 'features/notifications/notifications_screen.dart';
+import 'features/settings/settings_screen.dart';
+import 'features/teacher/classes_screen.dart';
+import 'features/timetable/timetable_screen.dart';
+import 'l10n/app_localizations.dart';
+import 'state/session.dart';
+
+final scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
+
+GoRouter buildRouter(Session session) {
+  String? q(GoRouterState s, String k) => s.uri.queryParameters[k];
+  return GoRouter(
+    initialLocation: '/',
+    refreshListenable: session,
+    redirect: (context, state) {
+      final loc = state.matchedLocation;
+      switch (session.status) {
+        case AuthStatus.unknown:
+          return loc == '/splash' ? null : '/splash';
+        case AuthStatus.loggedOut:
+          return (loc == '/login' || loc == '/register') ? null : '/login';
+        case AuthStatus.loggedIn:
+          if (session.me?.mustChangePassword ?? false) return loc == '/force-password' ? null : '/force-password';
+          if (loc == '/login' || loc == '/register' || loc == '/splash' || loc == '/force-password') return '/';
+          return null;
+      }
+    },
+    routes: [
+      GoRoute(path: '/splash', builder: (_, _) => const Scaffold(body: Center(child: CircularProgressIndicator()))),
+      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
+      GoRoute(path: '/force-password', builder: (_, _) => const ChangePasswordScreen(forced: true)),
+      GoRoute(path: '/change-password', builder: (_, _) => const ChangePasswordScreen()),
+      GoRoute(path: '/', builder: (_, _) => const HomeShell()),
+      GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
+      GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(path: '/timetable', builder: (_, _) => const TimetableScreen()),
+      GoRoute(path: '/grades', builder: (_, _) => const GradesScreen()),
+      GoRoute(path: '/attendance', builder: (_, _) => const AttendanceHistoryScreen()),
+      GoRoute(path: '/attendance/take', builder: (_, s) => TakeAttendanceScreen(sectionId: q(s, 'section_id'), periodId: q(s, 'period_id'))),
+      GoRoute(path: '/homework', builder: (_, _) => const HomeworkListScreen()),
+      GoRoute(path: '/homework/new', builder: (_, s) => HomeworkCreateScreen(sectionId: q(s, 'section_id'))),
+      GoRoute(path: '/homework/:id', builder: (_, s) => HomeworkDetailScreen(id: s.pathParameters['id']!, studentId: q(s, 'student_id'))),
+      GoRoute(path: '/absence', builder: (_, _) => const MyAbsencesScreen()),
+      GoRoute(path: '/absence/new', builder: (_, s) => AbsenceFormScreen(emergency: q(s, 'kind') == 'emergency')),
+      GoRoute(path: '/absence/:id', builder: (_, s) => AbsenceDetailScreen(id: s.pathParameters['id']!)),
+      GoRoute(path: '/reviews', builder: (_, _) => const AbsenceReviewListScreen()),
+      GoRoute(path: '/exams', builder: (_, _) => const ExamsListScreen()),
+      GoRoute(path: '/exams/:id', builder: (_, s) => ExamScreen(id: s.pathParameters['id']!, attemptsUsed: toInt(q(s, 'used')) ?? 0)),
+      GoRoute(path: '/announcements', builder: (_, _) => const AnnouncementsScreen()),
+      GoRoute(path: '/announcements/new', builder: (_, s) => AnnouncementCreateScreen(sectionId: q(s, 'section_id'))),
+      GoRoute(path: '/messages', builder: (_, _) => const ConversationsScreen()),
+      GoRoute(path: '/messages/new', builder: (_, _) => const ContactsScreen()),
+      GoRoute(path: '/messages/:userId', builder: (_, s) => ThreadScreen(userId: s.pathParameters['userId']!, name: q(s, 'name'))),
+      GoRoute(path: '/classes/:id', builder: (_, s) => ClassDetailScreen(id: s.pathParameters['id']!, name: q(s, 'name'))),
+    ],
+  );
+}
+
+ThemeData buildTheme(Brightness b) {
+  final scheme = ColorScheme.fromSeed(seedColor: const Color(0xFF1565C0), brightness: b);
+  return ThemeData(
+    colorScheme: scheme,
+    useMaterial3: true,
+    cardTheme: const CardThemeData(elevation: 0.5, shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12)))),
+    inputDecorationTheme: const InputDecorationTheme(isDense: false),
+  );
+}
+
+class EduApp extends StatefulWidget {
+  const EduApp({super.key});
+  @override
+  State<EduApp> createState() => _EduAppState();
+}
+
+class _EduAppState extends State<EduApp> {
+  late final GoRouter _router;
+  final List<StreamSubscription<dynamic>> _subs = [];
+
+  @override
+  void initState() {
+    super.initState();
+    final session = context.read<Session>();
+    _router = buildRouter(session);
+    final push = context.read<Services>().push;
+    _subs.add(push.opened.listen(_openFromPush));
+    _subs.add(push.foreground.listen((data) {
+      session.refreshUnread();
+      final route = routeForNotification(data);
+      final msg = data['title'];
+      if (msg != null) {
+        scaffoldMessengerKey.currentState?.showSnackBar(SnackBar(
+          content: Text(msg),
+          action: route == null ? null : SnackBarAction(label: '›', onPressed: () => _router.push(route)),
+        ));
+      }
+    }));
+    final initial = push.initialMessage;
+    if (initial != null) {
+      push.initialMessage = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _openFromPush(initial));
+    }
+  }
+
+  void _openFromPush(Map<String, String> data) {
+    final session = context.read<Session>();
+    session.refreshUnread();
+    final route = routeForNotification(data);
+    if (route == null) return;
+    if (session.status == AuthStatus.loggedIn) {
+      _router.push(route);
+    } else {
+      // wait until bootstrap / login finished
+      void listener() {
+        if (session.status == AuthStatus.loggedIn) {
+          session.removeListener(listener);
+          _router.push(route);
+        }
+      }
+
+      session.addListener(listener);
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final s in _subs) {
+      s.cancel();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.select<Session, Locale>((s) => s.locale);
+    return MaterialApp.router(
+      onGenerateTitle: (c) => AppLocalizations.of(c).appTitle,
+      debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: scaffoldMessengerKey,
+      routerConfig: _router,
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      theme: buildTheme(Brightness.light),
+      darkTheme: buildTheme(Brightness.dark),
+    );
+  }
+}

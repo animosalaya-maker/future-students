@@ -178,9 +178,10 @@ class RemoteViewState extends State<RemoteView> {
       _loading = true;
       _error = null;
     });
+    final store = context.services.store;
     try {
       final d = await widget.load();
-      if (widget.cacheKey != null) await context.services.store.writeCache(widget.cacheKey!, d);
+      if (widget.cacheKey != null) await store.writeCache(widget.cacheKey!, d);
       if (!mounted) return;
       setState(() {
         _data = d;

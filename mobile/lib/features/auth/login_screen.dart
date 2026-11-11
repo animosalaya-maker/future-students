@@ -178,7 +178,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       label: Text(l.loginWithGoogle),
                     ),
                     const SizedBox(height: 24),
-                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
                       Text(l.noAccount),
                       TextButton(onPressed: () => context.push('/register'), child: Text(l.registerLink)),
                     ]),
