@@ -1,6 +1,10 @@
 {
   "@@locale": "en",
-  "appTitle": "Edu Platform",
+  "appTitle": "Future Students",
+  "loginWithGoogle": "Sign in with Google",
+  "orDivider": "or",
+  "errGoogleUnavailable": "Google sign-in is not available on this device",
+  "errNoAccount": "No account is linked to this Google user. Ask your institution to create one.",
 
   "ok": "OK",
   "cancel": "Cancel",

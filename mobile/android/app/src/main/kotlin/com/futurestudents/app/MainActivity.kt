@@ -1,4 +1,4 @@
-package com.eduplatform.edu_mobile
+package com.futurestudents.app
 
 import io.flutter.embedding.android.FlutterActivity
 

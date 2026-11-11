@@ -13,6 +13,12 @@ String errorText(AppLocalizations l, Object error) {
       return l.errTimeout;
     case 'invalid_credentials':
       return l.errInvalidCredentials;
+    case 'no_account':
+      return l.errNoAccount;
+    case 'google_not_configured':
+    case 'invalid_google_token':
+    case 'google_unavailable':
+      return l.errGoogleUnavailable;
     case 'login_locked':
       return l.errLoginLocked;
     case 'choose_institution':

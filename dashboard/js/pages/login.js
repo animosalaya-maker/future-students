@@ -1,4 +1,5 @@
-import { afterLogin, changeLang } from '../app.js';
+import config from '../../config.js';
+import { afterLogin } from '../app.js';
 import { api } from '../api.js';
 import { h, icon, mount } from '../dom.js';
 import { getLang, LANGS, setLang, t } from '../i18n.js';
@@ -51,11 +52,12 @@ export function render(el) {
         else mount(err, formError(e));
       }
     });
+    const googleBox = googleButton(err, chooseInstitution);
     return h('form.stack', { onsubmit: (e) => { e.preventDefault(); if (!idIn.value.trim() || !pwIn.value) { mount(err, formError({ code: 'missing_credentials' })); return; } submit(); } },
       err,
       field(t('auth.identifier'), idIn, { hint: t('auth.identifier_hint') }),
       field(t('auth.password'), pwIn),
-      btn);
+      btn, googleBox);
   }
 
   function otpForm() {
@@ -112,4 +114,41 @@ export function render(el) {
   draw();
 }
 
-export { changeLang };
+
+// ------------------------------------------------------------------ optional Google sign-in (Google Identity Services)
+let gsiLoading = null;
+function loadGsi() {
+  if (window.google?.accounts?.id) return Promise.resolve();
+  if (!gsiLoading) {
+    gsiLoading = new Promise((resolve, reject) => {
+      const sc = document.createElement('script');
+      sc.src = 'https://accounts.google.com/gsi/client';
+      sc.async = true;
+      sc.onload = resolve;
+      sc.onerror = () => { gsiLoading = null; reject(new Error('gsi_load_failed')); };
+      document.head.append(sc);
+    });
+  }
+  return gsiLoading;
+}
+
+function googleButton(errBox, chooseInstitution) {
+  if (!config.googleClientId) return null; // not configured → no button
+  const holder = h('div', { style: { display: 'flex', justifyContent: 'center', minHeight: '44px' } });
+  const box = h('div.stack-sm', h('div.row', h('span.grow', { style: { borderTop: '1px solid var(--border)' } }), h('span.small.muted', t('auth.or')), h('span.grow', { style: { borderTop: '1px solid var(--border)' } })), holder);
+  const send = async (idToken, institution_code) => {
+    mount(errBox);
+    try {
+      const s = await api('/auth/google', { method: 'POST', auth: false, body: { id_token: idToken, institution_code } });
+      await afterLogin(s);
+    } catch (e) {
+      if (e.code === 'choose_institution' && Array.isArray(e.details)) chooseInstitution(e.details, (code) => send(idToken, code));
+      else mount(errBox, formError(e));
+    }
+  };
+  loadGsi().then(() => {
+    window.google.accounts.id.initialize({ client_id: config.googleClientId, callback: (resp) => send(resp.credential) });
+    window.google.accounts.id.renderButton(holder, { theme: 'outline', size: 'large', text: 'signin_with', locale: getLang(), width: 320 });
+  }).catch(() => { box.hidden = true; });
+  return box;
+}

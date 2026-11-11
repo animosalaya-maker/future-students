@@ -30,6 +30,18 @@ class LocalStore {
     if (userId != null) await _prefs.setString('child.$userId', id);
   }
 
+  /// Profile of the last signed-in user, so the app can start offline.
+  Future<void> rememberLastUser(Map<String, dynamic> me) => _prefs.setString('last_user', jsonEncode(me));
+  Map<String, dynamic>? readCacheForLastUser() {
+    final raw = _prefs.getString('last_user');
+    if (raw == null) return null;
+    try {
+      return Map<String, dynamic>.from(jsonDecode(raw) as Map);
+    } catch (_) {
+      return null;
+    }
+  }
+
   // ------------------------------------------------------------ response cache
   String _ck(String key) => 'cache.${userId ?? '-'}.$key';
 
@@ -71,6 +83,7 @@ class LocalStore {
   /// Removes cached responses of the current user (on logout). Drafts are kept on purpose:
   /// an unsent absence request must survive an accidental sign-out.
   Future<void> clearUserCache() async {
+    await _prefs.remove('last_user');
     final prefix = 'cache.${userId ?? '-'}.';
     for (final k in _prefs.getKeys().where((k) => k.startsWith(prefix)).toList()) {
       await _prefs.remove(k);

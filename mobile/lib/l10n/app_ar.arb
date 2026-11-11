@@ -1,6 +1,10 @@
 {
   "@@locale": "ar",
-  "appTitle": "منصة التعليم",
+  "appTitle": "طلاب المستقبل",
+  "loginWithGoogle": "الدخول بحساب Google",
+  "orDivider": "أو",
+  "errGoogleUnavailable": "الدخول بحساب Google غير متاح على هذا الجهاز",
+  "errNoAccount": "لا يوجد حساب مرتبط بحساب Google هذا. اطلب من مؤسستك إنشاء حساب.",
 
   "ok": "حسناً",
   "cancel": "إلغاء",

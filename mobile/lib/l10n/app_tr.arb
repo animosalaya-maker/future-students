@@ -1,6 +1,10 @@
 {
   "@@locale": "tr",
-  "appTitle": "Eğitim Platformu",
+  "appTitle": "Geleceğin Öğrencileri",
+  "loginWithGoogle": "Google ile giriş yap",
+  "orDivider": "veya",
+  "errGoogleUnavailable": "Google ile giriş bu cihazda kullanılamıyor",
+  "errNoAccount": "Bu Google kullanıcısına bağlı bir hesap yok. Kurumunuzdan bir hesap oluşturmasını isteyin.",
 
   "ok": "Tamam",
   "cancel": "İptal",
