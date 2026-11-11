@@ -73,8 +73,11 @@ timetablesRouter.get('/section/:sectionId', async (req, res) => {
  * or a teacher's own periods. One-off changes on a specific date replace the weekly period with the same number.
  */
 timetablesRouter.get('/my', async (req, res) => {
-  const date = req.query.date ? parse(dateStr, req.query.date) : new Date().toISOString().slice(0, 10);
+  let date = req.query.date ? parse(dateStr, req.query.date) : null;
   const rows = await req.tx(async (db) => {
+    if (!date) {
+      date = (await db.query('SELECT (now() AT TIME ZONE timezone)::date::text AS d FROM institution_settings')).rows[0].d;
+    }
     const dow = new Date(`${date}T12:00:00Z`).getUTCDay();
     const studentId = req.query.student_id || (req.ctx.roles.includes('student') ? req.ctx.userId : null);
     let where; let params;
