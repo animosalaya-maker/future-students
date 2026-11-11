@@ -1,9 +1,9 @@
-# منصة إدارة المدارس والجامعات الذكية
+# طلاب المستقبل — منصة إدارة المدارس والجامعات الذكية
 
 منصة واحدة لعدة مدارس وجامعات: كل مؤسسة لها مساحة وبيانات مستقلة تماماً، وتطبيق واحد لكل المستخدمين بواجهات وصلاحيات حسب نوع الحساب.
 
 ```
-edu-platform/
+future-students/
 ├── backend/     خادم API (Node.js + PostgreSQL) — منطق العمل، الصلاحيات، عزل البيانات، الإشعارات
 ├── dashboard/   لوحة تحكم الويب (عربي RTL + English + Türkçe) — يخدمها الخادم على /dashboard
 ├── mobile/      تطبيق Flutter (Android + iOS)
@@ -21,7 +21,7 @@ edu-platform/
 sudo -u postgres psql -c "CREATE ROLE edu LOGIN PASSWORD 'edu';" -c "CREATE DATABASE edu OWNER edu;"
 
 # 2) الخادم
-cd edu-platform/backend
+cd backend
 npm install
 npm run seed -- --demo        # ينشئ الجداول + مدرسة وجامعة تجريبيتين مع حسابات اختبار
 npm start                     # http://localhost:4000  — لوحة التحكم: http://localhost:4000/dashboard/
@@ -51,7 +51,7 @@ npm start                     # http://localhost:4000  — لوحة التحكم
 ## الاختبارات
 
 ```bash
-cd edu-platform/backend
+cd backend
 sudo -u postgres psql -c "CREATE DATABASE edu_test OWNER edu;"   # مرة واحدة
 npm test
 ```
@@ -60,7 +60,7 @@ npm test
 ## النشر
 
 - **Docker:** `cp .env.example .env` ثم املأ الأسرار، ثم `docker compose up -d` (قاعدة بيانات + الخادم ولوحة التحكم + نسخ احتياطي يومي). ثم أنشئ مدير المنصة: `docker compose exec api npm run seed` مع `SUPER_ADMIN_EMAIL` و `SUPER_ADMIN_PASSWORD`.
-- **منصات مثل Railway / Render:** خدمة Node من مجلد `edu-platform/backend` + PostgreSQL مُدار + قرص دائم لـ `STORAGE_DIR`.
+- **منصات مثل Railway / Render:** خدمة Node من مجلد `backend` + PostgreSQL مُدار + قرص دائم لـ `STORAGE_DIR`.
 - ضع الخادم خلف HTTPS (load balancer / proxy)، و`PUBLIC_BASE_URL` بعنوان https.
 - النسخ الاحتياطي والاستعادة: [`docs/DATABASE.md`](docs/DATABASE.md#النسخ-الاحتياطي-والاستعادة).
 - التطبيق: [`mobile/README.md`](mobile/README.md).
