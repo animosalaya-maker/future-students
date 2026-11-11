@@ -1,0 +1,1110 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get appTitle => 'منصة التعليم';
+
+  @override
+  String get ok => 'حسناً';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get submit => 'إرسال';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get close => 'إغلاق';
+
+  @override
+  String get send => 'إرسال';
+
+  @override
+  String get remove => 'إزالة';
+
+  @override
+  String get confirm => 'تأكيد';
+
+  @override
+  String get yes => 'نعم';
+
+  @override
+  String get no => 'لا';
+
+  @override
+  String get optional => 'اختياري';
+
+  @override
+  String get fieldRequired => 'هذا الحقل مطلوب';
+
+  @override
+  String get loading => 'جارٍ التحميل…';
+
+  @override
+  String get emptyList => 'لا يوجد شيء بعد';
+
+  @override
+  String get offlineCached => 'لا يوجد اتصال — تُعرض آخر بيانات محفوظة';
+
+  @override
+  String lastUpdated(String time) {
+    return 'آخر تحديث $time';
+  }
+
+  @override
+  String get openFile => 'فتح';
+
+  @override
+  String get attachments => 'المرفقات';
+
+  @override
+  String get addAttachment => 'إضافة مرفق';
+
+  @override
+  String get takePhoto => 'الكاميرا';
+
+  @override
+  String get fromGallery => 'المعرض';
+
+  @override
+  String get pdfFile => 'ملف PDF';
+
+  @override
+  String get date => 'التاريخ';
+
+  @override
+  String get today => 'اليوم';
+
+  @override
+  String get details => 'التفاصيل';
+
+  @override
+  String get status => 'الحالة';
+
+  @override
+  String get note => 'ملاحظة';
+
+  @override
+  String get score => 'الدرجة';
+
+  @override
+  String get feedback => 'ملاحظات المعلم';
+
+  @override
+  String get title => 'العنوان';
+
+  @override
+  String get description => 'الوصف';
+
+  @override
+  String get instructions => 'التعليمات';
+
+  @override
+  String get teacherLabel => 'المعلم';
+
+  @override
+  String get roomLabel => 'القاعة';
+
+  @override
+  String get subjectLabel => 'المادة';
+
+  @override
+  String get classLabel => 'الصف';
+
+  @override
+  String get studentLabel => 'الطالب';
+
+  @override
+  String get institutionLabel => 'المؤسسة';
+
+  @override
+  String periodNo(int no) {
+    return 'الحصة $no';
+  }
+
+  @override
+  String outOf(String score, String max) {
+    return '$score / $max';
+  }
+
+  @override
+  String percentValue(String value) {
+    return '$value٪';
+  }
+
+  @override
+  String get webDashboardHint =>
+      'للإدارة الكاملة استخدم لوحة التحكم على الويب من الحاسوب.';
+
+  @override
+  String get loginTitle => 'تسجيل الدخول';
+
+  @override
+  String get identifierLabel => 'البريد الإلكتروني أو رقم الهاتف';
+
+  @override
+  String get identifierHint => 'name@example.com أو ‎+963912345678';
+
+  @override
+  String get passwordLabel => 'كلمة المرور';
+
+  @override
+  String get loginButton => 'دخول';
+
+  @override
+  String get loginWithSms => 'الدخول برمز عبر الرسائل القصيرة';
+
+  @override
+  String get loginWithPassword => 'الدخول بكلمة المرور';
+
+  @override
+  String get phoneLabel => 'رقم الهاتف';
+
+  @override
+  String get phoneHint => '‎+963912345678';
+
+  @override
+  String get phoneInvalid => 'أدخل الرقم بالصيغة الدولية، مثل ‎+963912345678';
+
+  @override
+  String get sendCode => 'إرسال الرمز';
+
+  @override
+  String get codeLabel => 'الرمز المكوّن من 6 أرقام';
+
+  @override
+  String get verifyCode => 'تحقق وادخل';
+
+  @override
+  String codeSent(String phone) {
+    return 'أرسلنا رمزاً إلى $phone';
+  }
+
+  @override
+  String devCode(String code) {
+    return 'رمز التطوير: $code';
+  }
+
+  @override
+  String get changeNumber => 'تغيير الرقم';
+
+  @override
+  String get chooseInstitution => 'اختر مدرستك أو جامعتك';
+
+  @override
+  String get chooseInstitutionHint => 'لديك حساب في أكثر من مؤسسة.';
+
+  @override
+  String get noAccount => 'ليس لديك حساب؟';
+
+  @override
+  String get registerLink => 'إنشاء حساب';
+
+  @override
+  String get registerTitle => 'إنشاء حساب';
+
+  @override
+  String get registerInfo =>
+      'تحصل على رمز المؤسسة من مدرستك أو جامعتك. بعد التسجيل يجب أن توافق الإدارة على حسابك قبل أن تتمكن من الدخول.';
+
+  @override
+  String get institutionCode => 'رمز المؤسسة';
+
+  @override
+  String get roleLabel => 'أنا';
+
+  @override
+  String get fullName => 'الاسم الكامل';
+
+  @override
+  String get email => 'البريد الإلكتروني';
+
+  @override
+  String get phone => 'الهاتف';
+
+  @override
+  String get studentNo => 'رقم الطالب';
+
+  @override
+  String get confirmPassword => 'تأكيد كلمة المرور';
+
+  @override
+  String get passwordsDontMatch => 'كلمتا المرور غير متطابقتين';
+
+  @override
+  String get passwordRules => '8 أحرف على الأقل وتحتوي على حروف وأرقام';
+
+  @override
+  String get emailOrPhoneRequired => 'أدخل البريد الإلكتروني أو رقم الهاتف';
+
+  @override
+  String get registerSubmit => 'تسجيل';
+
+  @override
+  String get registrationPendingTitle => 'تم استلام طلب التسجيل';
+
+  @override
+  String get registrationPendingBody =>
+      'حسابك بانتظار موافقة الإدارة. ستتمكن من الدخول بعد الموافقة عليه.';
+
+  @override
+  String get backToLogin => 'العودة لتسجيل الدخول';
+
+  @override
+  String get changePassword => 'تغيير كلمة المرور';
+
+  @override
+  String get mustChangePassword =>
+      'حفاظاً على أمانك، اختر كلمة مرور جديدة قبل المتابعة.';
+
+  @override
+  String get currentPassword => 'كلمة المرور الحالية';
+
+  @override
+  String get newPassword => 'كلمة المرور الجديدة';
+
+  @override
+  String get passwordChanged => 'تم تغيير كلمة المرور';
+
+  @override
+  String get logout => 'تسجيل الخروج';
+
+  @override
+  String get logoutConfirm => 'تسجيل الخروج من هذا الجهاز؟';
+
+  @override
+  String roleName(String role) {
+    String _temp0 = intl.Intl.selectLogic(role, {
+      'student': 'طالب',
+      'parent': 'ولي أمر',
+      'teacher': 'معلم',
+      'professor': 'دكتور',
+      'school_principal': 'مدير المدرسة',
+      'university_president': 'رئيس الجامعة',
+      'vice_principal': 'الوكيل',
+      'supervisor': 'مشرف',
+      'staff': 'موظف',
+      'super_admin': 'مدير المنصة',
+      'other': 'مستخدم',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get navHome => 'الرئيسية';
+
+  @override
+  String get navHomework => 'الوظائف';
+
+  @override
+  String get navTimetable => 'الجدول';
+
+  @override
+  String get navAbsence => 'الغياب';
+
+  @override
+  String get navMessages => 'الرسائل';
+
+  @override
+  String get navMore => 'المزيد';
+
+  @override
+  String get navClasses => 'صفوفي';
+
+  @override
+  String get navReviews => 'الطلبات';
+
+  @override
+  String get navOverview => 'نظرة عامة';
+
+  @override
+  String hello(String name) {
+    return 'مرحباً، $name';
+  }
+
+  @override
+  String get todaySchedule => 'جدول اليوم';
+
+  @override
+  String get noPeriods => 'لا توجد حصص في هذا اليوم';
+
+  @override
+  String get notifications => 'الإشعارات';
+
+  @override
+  String get noNotifications => 'لا توجد إشعارات';
+
+  @override
+  String get markAllRead => 'تعليم الكل كمقروء';
+
+  @override
+  String unreadCount(int count) {
+    return '$count غير مقروء';
+  }
+
+  @override
+  String get myChildren => 'أبنائي';
+
+  @override
+  String get selectChild => 'اختر الابن';
+
+  @override
+  String get noChildren =>
+      'لا يوجد أبناء مرتبطون بحسابك بعد. اطلب من المدرسة توثيق الربط.';
+
+  @override
+  String get homework => 'الوظائف';
+
+  @override
+  String get noHomework => 'لا توجد وظائف';
+
+  @override
+  String dueOn(String date) {
+    return 'التسليم $date';
+  }
+
+  @override
+  String get overdue => 'متأخرة';
+
+  @override
+  String submissionStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'submitted': 'تم التسليم',
+      'late': 'سُلّمت متأخرة',
+      'graded': 'تم التصحيح',
+      'none': 'لم تُسلّم',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get mySubmission => 'تسليمي';
+
+  @override
+  String get yourAnswer => 'إجابتك';
+
+  @override
+  String get answerHint => 'اكتب إجابتك هنا';
+
+  @override
+  String get addPhoto => 'إضافة صورة';
+
+  @override
+  String get addPdf => 'إضافة PDF';
+
+  @override
+  String get submitHomework => 'تسليم الوظيفة';
+
+  @override
+  String get resubmit => 'إعادة التسليم';
+
+  @override
+  String get uploading => 'جارٍ رفع الملفات…';
+
+  @override
+  String get submitting => 'جارٍ الإرسال…';
+
+  @override
+  String get homeworkSubmitted => 'تم تسليم الوظيفة';
+
+  @override
+  String get needAnswerOrFile => 'اكتب إجابة أو أرفق ملفاً';
+
+  @override
+  String get maxScoreLabel => 'الدرجة العظمى';
+
+  @override
+  String get newHomework => 'وظيفة جديدة';
+
+  @override
+  String get classAndSubject => 'الصف والمادة';
+
+  @override
+  String get dueDateTime => 'موعد التسليم';
+
+  @override
+  String get publish => 'نشر';
+
+  @override
+  String get homeworkCreated => 'تم نشر الوظيفة وإرسالها للطلاب وأولياء الأمور';
+
+  @override
+  String get submissions => 'التسليمات';
+
+  @override
+  String submittedCount(int n, int total) {
+    return 'سلّم $n من $total';
+  }
+
+  @override
+  String get submittedSection => 'سلّموا';
+
+  @override
+  String get notSubmittedSection => 'لم يسلّموا';
+
+  @override
+  String get gradeAction => 'تصحيح';
+
+  @override
+  String get gradeSubmission => 'تصحيح التسليم';
+
+  @override
+  String scoreInvalid(String max) {
+    return 'أدخل رقماً بين 0 و $max';
+  }
+
+  @override
+  String get graded => 'تم حفظ الدرجة';
+
+  @override
+  String get noAssignedClasses => 'لم يتم إسنادك إلى أي صف بعد';
+
+  @override
+  String get timetable => 'الجدول الدراسي';
+
+  @override
+  String get grades => 'الدرجات';
+
+  @override
+  String get overall => 'المعدل العام';
+
+  @override
+  String get noGrades => 'لا توجد درجات بعد';
+
+  @override
+  String get certificates => 'الشهادات';
+
+  @override
+  String get attendance => 'الحضور';
+
+  @override
+  String attStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'present': 'حاضر',
+      'absent': 'غائب',
+      'late': 'متأخر',
+      'excused': 'غياب بعذر',
+      'unexcused': 'غياب بدون عذر',
+      'excused_approved': 'غياب معتمد',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get noAttendance => 'لا توجد سجلات حضور';
+
+  @override
+  String get takeAttendance => 'تسجيل الحضور';
+
+  @override
+  String get selectClass => 'اختر الصف';
+
+  @override
+  String get wholeDay => 'اليوم كاملاً';
+
+  @override
+  String get allPresent => 'الكل حاضر';
+
+  @override
+  String get saveAttendance => 'حفظ الحضور';
+
+  @override
+  String get attendanceSaved => 'تم حفظ الحضور';
+
+  @override
+  String get lockedApproved => 'غياب معتمد — لا يمكن تغييره';
+
+  @override
+  String get pendingRequestBadge => 'طلب غياب قيد المراجعة';
+
+  @override
+  String get attendanceHint =>
+      'الجميع حاضر افتراضياً. اضغط على الطالب لتسجيل الاستثناء.';
+
+  @override
+  String get absenceRequests => 'طلبات الغياب';
+
+  @override
+  String get newAbsenceRequest => 'طلب غياب جديد';
+
+  @override
+  String get emergencyAbsence => 'غياب طارئ اليوم';
+
+  @override
+  String get emergencyTitle => 'غياب طارئ (اليوم)';
+
+  @override
+  String get emergencyExplanation =>
+      'استخدم هذا فقط لغياب مفاجئ اليوم. يُسجَّل كطلب طارئ وليس كطلب مسبق، وتقرر المدرسة بشأنه.';
+
+  @override
+  String advanceExplanation(int days, String date) {
+    return 'يجب إرسال الطلب المسبق قبل الغياب بـ $days يوم على الأقل. أقرب تاريخ يمكنك اختياره هو $date.';
+  }
+
+  @override
+  String get absenceDate => 'تاريخ الغياب';
+
+  @override
+  String get chooseDate => 'اختر التاريخ';
+
+  @override
+  String get reasonLabel => 'السبب';
+
+  @override
+  String reasonName(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'illness': 'مرض',
+      'doctor_visit': 'مراجعة طبيب',
+      'family': 'ظرف عائلي',
+      'travel': 'سفر',
+      'official_appointment': 'موعد رسمي',
+      'personal': 'ظرف شخصي',
+      'other': 'سبب آخر',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get explanationLabel => 'شرح مفصل';
+
+  @override
+  String get explanationHint => 'اشرح سبب الغياب';
+
+  @override
+  String get documentRequiredHint =>
+      'يجب إرفاق مستند داعم (مثل تقرير طبي) لهذا السبب.';
+
+  @override
+  String get documentOptionalHint =>
+      'يمكنك إرفاق صورة أو تقرير طبي (لا يطّلع عليه إلا المسؤولون في المدرسة).';
+
+  @override
+  String get scopeLabel => 'الغياب عن';
+
+  @override
+  String get fullDay => 'اليوم كاملاً';
+
+  @override
+  String get specificLecture => 'محاضرة محددة';
+
+  @override
+  String get chooseLecture => 'اختر المحاضرة';
+
+  @override
+  String get noLecturesOnDate => 'لا توجد محاضرات في هذا التاريخ';
+
+  @override
+  String lectureLabel(String subject, String time) {
+    return '$subject • $time';
+  }
+
+  @override
+  String get saveDraft => 'حفظ كمسودة';
+
+  @override
+  String get submitRequest => 'إرسال الطلب';
+
+  @override
+  String get requestSubmitted => 'تم إرسال الطلب. سيصلك إشعار بالقرار.';
+
+  @override
+  String get draftSaved => 'تم حفظ المسودة';
+
+  @override
+  String get keptOnDevice =>
+      'تعذّر الإرسال. طلبك محفوظ على هذا الجهاز — أعد المحاولة عند توفر الاتصال.';
+
+  @override
+  String get restoredDraft => 'استعدنا الطلب الذي لم يُرسل بعد.';
+
+  @override
+  String get discardDraft => 'تجاهل';
+
+  @override
+  String absStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'draft': 'مسودة',
+      'submitting': 'جارٍ الإرسال…',
+      'pending': 'قيد المراجعة',
+      'approved': 'مقبول',
+      'rejected': 'مرفوض',
+      'cancelled': 'ملغى',
+      'needs_admin_review': 'بانتظار مراجعة الإدارة',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get emergencyBadge => 'طارئ';
+
+  @override
+  String get decisionNote => 'ملاحظة القرار';
+
+  @override
+  String get history => 'السجل';
+
+  @override
+  String eventAction(String action) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'draft_saved': 'حُفظت المسودة',
+      'submitted': 'أُرسل',
+      'approved': 'قُبل',
+      'rejected': 'رُفض',
+      'cancelled': 'أُلغي',
+      'reopened': 'أُعيد فتحه للمراجعة',
+      'other': '$action',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get cancelRequest => 'إلغاء الطلب';
+
+  @override
+  String get cancelRequestConfirm => 'هل تريد إلغاء طلب الغياب هذا؟';
+
+  @override
+  String get requestCancelled => 'تم إلغاء الطلب';
+
+  @override
+  String get sendDraft => 'إرسال هذه المسودة';
+
+  @override
+  String get noRequests => 'لا توجد طلبات غياب';
+
+  @override
+  String get studentsCannotSubmit =>
+      'في مؤسستك يرسل أولياء الأمور طلبات الغياب.';
+
+  @override
+  String get pendingReviews => 'طلبات بانتظار المراجعة';
+
+  @override
+  String get approve => 'قبول';
+
+  @override
+  String get reject => 'رفض';
+
+  @override
+  String get approveConfirm => 'قبول هذا الغياب؟ سيُسجَّل كغياب معتمد.';
+
+  @override
+  String get rejectReason => 'سبب الرفض';
+
+  @override
+  String get noteOptional => 'ملاحظة (اختياري)';
+
+  @override
+  String get decisionSaved => 'تم حفظ القرار';
+
+  @override
+  String submittedBy(String name) {
+    return 'أرسله $name';
+  }
+
+  @override
+  String decidedBy(String name) {
+    return 'قرّره $name';
+  }
+
+  @override
+  String get filterOpen => 'المفتوحة';
+
+  @override
+  String get filterAll => 'الكل';
+
+  @override
+  String get exams => 'الامتحانات';
+
+  @override
+  String get noExams => 'لا توجد امتحانات';
+
+  @override
+  String examWindow(String start, String end) {
+    return '$start ← $end';
+  }
+
+  @override
+  String durationMinutes(int min) {
+    return '$min دقيقة';
+  }
+
+  @override
+  String attemptsUsed(int used, int max) {
+    return 'المحاولات: $used / $max';
+  }
+
+  @override
+  String get startExam => 'بدء الامتحان';
+
+  @override
+  String get startExamConfirm => 'يبدأ المؤقت فور البدء. هل تريد البدء الآن؟';
+
+  @override
+  String timeLeft(String time) {
+    return 'الوقت المتبقي $time';
+  }
+
+  @override
+  String autosaved(String time) {
+    return 'حُفظ $time';
+  }
+
+  @override
+  String get autosaveFailed => 'لم يُحفظ — ستتم إعادة المحاولة';
+
+  @override
+  String get submitExam => 'تسليم الامتحان';
+
+  @override
+  String get submitExamConfirm => 'تسليم إجاباتك؟ لا يمكنك تعديلها بعد ذلك.';
+
+  @override
+  String get examSubmitted => 'تم تسليم الامتحان';
+
+  @override
+  String get examTimeUp => 'انتهى الوقت. تم تسليم إجاباتك.';
+
+  @override
+  String get trueLabel => 'صح';
+
+  @override
+  String get falseLabel => 'خطأ';
+
+  @override
+  String get uploadAnswerFile => 'رفع ملف';
+
+  @override
+  String get examNotOpen => 'هذا الامتحان غير متاح الآن';
+
+  @override
+  String yourScore(String score, String total) {
+    return 'درجتك: $score / $total';
+  }
+
+  @override
+  String get awaitingResults => 'تم التسليم — سينشر المعلم النتائج';
+
+  @override
+  String questionN(int n, int total) {
+    return 'السؤال $n من $total';
+  }
+
+  @override
+  String pointsN(String points) {
+    return '$points درجة';
+  }
+
+  @override
+  String get announcements => 'الإعلانات';
+
+  @override
+  String get noAnnouncements => 'لا توجد إعلانات';
+
+  @override
+  String get newAnnouncement => 'إعلان جديد';
+
+  @override
+  String get bodyLabel => 'النص';
+
+  @override
+  String get audience => 'إرسال إلى';
+
+  @override
+  String get wholeInstitution => 'المؤسسة كاملة';
+
+  @override
+  String get announcementPublished => 'تم نشر الإعلان';
+
+  @override
+  String get messages => 'الرسائل';
+
+  @override
+  String get noConversations => 'لا توجد محادثات';
+
+  @override
+  String get newMessage => 'رسالة جديدة';
+
+  @override
+  String get typeMessage => 'اكتب رسالة…';
+
+  @override
+  String get reportMessage => 'الإبلاغ عن الرسالة';
+
+  @override
+  String get reportReason => 'لماذا تبلغ عن هذه الرسالة؟';
+
+  @override
+  String get reported => 'شكراً لك. ستراجعها الإدارة.';
+
+  @override
+  String get chooseContact => 'اختر شخصاً';
+
+  @override
+  String get settings => 'الإعدادات';
+
+  @override
+  String get profile => 'الملف الشخصي';
+
+  @override
+  String get language => 'اللغة';
+
+  @override
+  String get notificationSettings => 'الإشعارات';
+
+  @override
+  String get notificationSettingsHint =>
+      'بعض الإشعارات المهمة (القرارات، الغياب، تغيير الجدول) تُرسل دائماً.';
+
+  @override
+  String notifType(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'assignment_created': 'وظيفة جديدة',
+      'assignment_updated': 'تعديل وظيفة',
+      'assignment_due_soon': 'اقتراب موعد التسليم',
+      'assignment_graded': 'تصحيح وظيفة',
+      'submission_received': 'استلام تسليم',
+      'timetable_changed': 'تغييرات الجدول',
+      'announcement': 'الإعلانات',
+      'absence_recorded': 'تسجيل غياب',
+      'absence_request_submitted': 'طلبات غياب جديدة',
+      'absence_request_decided': 'قرارات طلبات الغياب',
+      'absence_request_reopened': 'إعادة فتح طلب غياب',
+      'absence_request_cancelled': 'إلغاء طلب غياب',
+      'absence_approved_info': 'غيابات معتمدة',
+      'exam_scheduled': 'مواعيد الامتحانات',
+      'exam_results': 'نتائج الامتحانات',
+      'exam_needs_grading': 'امتحانات بانتظار التصحيح',
+      'grade_published': 'درجات جديدة',
+      'message': 'الرسائل',
+      'admin_message': 'رسائل الإدارة',
+      'message_reported': 'رسائل مُبلغ عنها',
+      'registration_pending': 'طلبات تسجيل',
+      'account_approved': 'الموافقة على الحساب',
+      'parent_link_verified': 'توثيق ربط الابن',
+      'certificate_issued': 'الشهادات',
+      'other': '$type',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get pushUnavailable =>
+      'الإشعارات الفورية غير مفعّلة في هذه النسخة؛ يتحقق التطبيق من الإشعارات الجديدة أثناء فتحه.';
+
+  @override
+  String get overview => 'نظرة عامة';
+
+  @override
+  String get statStudents => 'الطلاب';
+
+  @override
+  String get statTeachers => 'المعلمون';
+
+  @override
+  String get statParents => 'أولياء الأمور';
+
+  @override
+  String get statSections => 'الشعب';
+
+  @override
+  String get statPendingAccounts => 'حسابات بانتظار الموافقة';
+
+  @override
+  String get statPendingAbsences => 'طلبات الغياب';
+
+  @override
+  String get statUpcomingExams => 'امتحانات قادمة';
+
+  @override
+  String get statAssignments7d => 'وظائف (7 أيام)';
+
+  @override
+  String get statReports => 'رسائل مُبلغ عنها';
+
+  @override
+  String get attendanceToday => 'حضور اليوم';
+
+  @override
+  String attendanceRate(String rate) {
+    return 'نسبة الحضور $rate٪';
+  }
+
+  @override
+  String get errInvalidCredentials => 'البريد/الهاتف أو كلمة المرور غير صحيحة';
+
+  @override
+  String get errLoginLocked => 'محاولات فاشلة كثيرة. حاول مجدداً بعد 15 دقيقة.';
+
+  @override
+  String get errChooseInstitution => 'اختر مؤسستك للمتابعة';
+
+  @override
+  String get errAccountPending => 'حسابك بانتظار موافقة الإدارة';
+
+  @override
+  String get errAccountInactive => 'هذا الحساب غير مفعّل. تواصل مع الإدارة.';
+
+  @override
+  String get errInstitutionSuspended => 'تم إيقاف وصول هذه المؤسسة';
+
+  @override
+  String get errInvalidCode => 'الرمز غير صحيح أو منتهي الصلاحية';
+
+  @override
+  String get errOtpRateLimited => 'طلبت رموزاً كثيرة. انتظر 10 دقائق.';
+
+  @override
+  String get errRegistrationClosed => 'هذه المؤسسة لا تقبل التسجيل الذاتي';
+
+  @override
+  String get errDuplicateAccount => 'يوجد حساب بهذا البريد أو الهاتف';
+
+  @override
+  String get errWeakPassword =>
+      'يجب أن تكون كلمة المرور 8 أحرف على الأقل وتحتوي على حروف وأرقام';
+
+  @override
+  String get errWrongPassword => 'كلمة المرور الحالية غير صحيحة';
+
+  @override
+  String errLeadTimeNotMet(String date) {
+    return 'يجب إرسال الطلب المسبق في وقت أبكر. أقرب تاريخ ممكن هو $date.';
+  }
+
+  @override
+  String get errLeadTimeEmergencyHint =>
+      'للغياب اليوم استخدم «غياب طارئ اليوم».';
+
+  @override
+  String get errDocumentRequired => 'يرجى إرفاق مستند داعم لهذا السبب';
+
+  @override
+  String get errDuplicateRequest => 'يوجد طلب غياب لهذا التاريخ مسبقاً';
+
+  @override
+  String get errAlreadyDecided => 'تم اتخاذ قرار بشأن هذا الطلب من شخص آخر';
+
+  @override
+  String get errNotAssignedToSection => 'أنت غير مُسند إلى هذا الصف';
+
+  @override
+  String get errEmergencyNotAllowed => 'مؤسستك لا تقبل الطلبات الطارئة';
+
+  @override
+  String get errEmergencyTodayOnly => 'الطلبات الطارئة لليوم فقط';
+
+  @override
+  String get errDateInPast => 'التاريخ في الماضي';
+
+  @override
+  String get errStudentsCannotSubmit =>
+      'في هذه المؤسسة يرسل أولياء الأمور فقط طلبات الغياب';
+
+  @override
+  String get errNotYourChild => 'لست ولي أمر موثقاً لهذا الطالب';
+
+  @override
+  String get errRejectionNoteRequired => 'اكتب سبب الرفض';
+
+  @override
+  String get errCannotCancel => 'لم يعد بالإمكان إلغاء هذا الطلب';
+
+  @override
+  String get errPeriodNotOnDate => 'هذه المحاضرة لا تُعقد في التاريخ المختار';
+
+  @override
+  String get errAdminReviewRequired =>
+      'الإدارة فقط يمكنها البت في هذا الطلب الآن';
+
+  @override
+  String get errNotReviewer => 'لست المسؤول عن هذا الطلب';
+
+  @override
+  String get errFileType =>
+      'نوع الملف غير مسموح. استخدم الصور أو PDF أو Word أو Excel.';
+
+  @override
+  String get errFileTooLarge => 'الملف كبير جداً (الحد الأقصى 15 ميغابايت)';
+
+  @override
+  String get errFileAccessDenied => 'غير مسموح لك بفتح هذا الملف';
+
+  @override
+  String get errAlreadyGraded => 'تم تصحيح هذا التسليم مسبقاً';
+
+  @override
+  String get errScoreAboveMax => 'الدرجة أعلى من الحد الأقصى';
+
+  @override
+  String get errDueInPast => 'يجب أن يكون موعد التسليم في المستقبل';
+
+  @override
+  String get errExamNotStarted => 'لم يبدأ الامتحان بعد';
+
+  @override
+  String get errExamEnded => 'انتهى الامتحان';
+
+  @override
+  String get errNoAttemptsLeft => 'لا توجد محاولات متبقية';
+
+  @override
+  String get errAttemptClosed => 'هذه المحاولة مغلقة';
+
+  @override
+  String get errMessagingNotAllowed => 'لا يمكنك مراسلة هذا الشخص';
+
+  @override
+  String get errFutureDate => 'لا يمكن تسجيل الحضور لتاريخ مستقبلي';
+
+  @override
+  String get errStudentNotEnrolled => 'الطالب غير مسجّل في صف';
+
+  @override
+  String get errValidation => 'بعض الحقول غير صحيحة. تحقق من النموذج.';
+
+  @override
+  String get errForbidden => 'ليست لديك صلاحية لهذا الإجراء';
+
+  @override
+  String get errNotFound => 'غير موجود — ربما تم حذفه';
+
+  @override
+  String get errSessionExpired => 'انتهت الجلسة. سجّل الدخول مجدداً.';
+
+  @override
+  String get errTooManyRequests => 'طلبات كثيرة. انتظر قليلاً ثم حاول مجدداً.';
+
+  @override
+  String get errServer => 'حدث خطأ في الخادم. حاول لاحقاً.';
+
+  @override
+  String get errNetwork => 'لا يوجد اتصال. تحقق من الإنترنت وحاول مجدداً.';
+
+  @override
+  String get errTimeout => 'تأخر الخادم في الرد. حاول مجدداً.';
+
+  @override
+  String get errStale => 'تغيّر هذا العنصر في الأثناء. تمت إعادة تحميله.';
+
+  @override
+  String get errGeneric => 'حدث خطأ ما';
+}

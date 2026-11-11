@@ -1,0 +1,79 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// A cached API response with the time it was stored.
+class CachedValue {
+  CachedValue(this.data, this.savedAt);
+  final dynamic data;
+  final DateTime savedAt;
+}
+
+/// Non-secret local storage: UI preferences, the last loaded lists (so the app shows something
+/// offline) and unsent drafts. Tokens are NOT stored here (see [SecureTokenStore]).
+///
+/// Cache keys are namespaced by user id so a shared phone never shows another account's data.
+class LocalStore {
+  LocalStore(this._prefs);
+  final SharedPreferences _prefs;
+
+  static Future<LocalStore> open() async => LocalStore(await SharedPreferences.getInstance());
+
+  String? userId;
+
+  // ------------------------------------------------------------ preferences
+  String? get locale => _prefs.getString('locale');
+  Future<void> setLocale(String code) => _prefs.setString('locale', code);
+
+  String? get selectedChildId => userId == null ? null : _prefs.getString('child.$userId');
+  Future<void> setSelectedChildId(String id) async {
+    if (userId != null) await _prefs.setString('child.$userId', id);
+  }
+
+  // ------------------------------------------------------------ response cache
+  String _ck(String key) => 'cache.${userId ?? '-'}.$key';
+
+  CachedValue? readCache(String key) {
+    final raw = _prefs.getString(_ck(key));
+    if (raw == null) return null;
+    try {
+      final m = jsonDecode(raw) as Map<String, dynamic>;
+      return CachedValue(m['d'], DateTime.parse(m['t'] as String));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> writeCache(String key, dynamic data) async {
+    try {
+      await _prefs.setString(_ck(key), jsonEncode({'t': DateTime.now().toIso8601String(), 'd': data}));
+    } catch (_) {
+      // not JSON-encodable or storage full: caching is best effort
+    }
+  }
+
+  // ------------------------------------------------------------ drafts (kept until sent)
+  String _dk(String key) => 'draft.${userId ?? '-'}.$key';
+
+  Map<String, dynamic>? readDraft(String key) {
+    final raw = _prefs.getString(_dk(key));
+    if (raw == null) return null;
+    try {
+      return Map<String, dynamic>.from(jsonDecode(raw) as Map);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> writeDraft(String key, Map<String, dynamic> value) => _prefs.setString(_dk(key), jsonEncode(value));
+  Future<void> deleteDraft(String key) => _prefs.remove(_dk(key));
+
+  /// Removes cached responses of the current user (on logout). Drafts are kept on purpose:
+  /// an unsent absence request must survive an accidental sign-out.
+  Future<void> clearUserCache() async {
+    final prefix = 'cache.${userId ?? '-'}.';
+    for (final k in _prefs.getKeys().where((k) => k.startsWith(prefix)).toList()) {
+      await _prefs.remove(k);
+    }
+  }
+}
