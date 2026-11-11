@@ -34,11 +34,17 @@ monitoringRouter.get('/teachers', async (req, res) => {
           WHERE a.teacher_user_id = t.id AND s.status IN ('submitted','late'))::int AS ungraded_submissions,
        (SELECT count(*) FROM audit_logs l WHERE l.actor_user_id = t.id AND l.created_at > now() - make_interval(days => $1))::int AS actions_recent,
        (SELECT coalesce(sum(planned_assignments),0) FROM teacher_assignments WHERE teacher_user_id = t.id)::int AS planned_assignments,
-       (SELECT coalesce(sum(planned_exams),0) FROM teacher_assignments WHERE teacher_user_id = t.id)::int AS planned_exams
+       (SELECT coalesce(sum(planned_exams),0) FROM teacher_assignments WHERE teacher_user_id = t.id)::int AS planned_exams,
+       -- work counted toward the plan: only in planned class/subject pairs, at most the planned amount per pair
+       (SELECT coalesce(sum(least(coalesce(ta.planned_assignments,0),
+                 (SELECT count(*) FROM assignments a WHERE a.teacher_user_id = t.id AND a.section_id = ta.section_id AND a.subject_id = ta.subject_id AND NOT a.is_deleted)))
+              + sum(least(coalesce(ta.planned_exams,0),
+                 (SELECT count(*) FROM exams e WHERE e.teacher_user_id = t.id AND e.section_id = ta.section_id AND e.subject_id = ta.subject_id))),0)
+          FROM teacher_assignments ta WHERE ta.teacher_user_id = t.id)::int AS plan_done
      FROM t ORDER BY t.full_name`, [days])).rows);
   for (const r of rows) {
     const planned = r.planned_assignments + r.planned_exams;
-    r.plan_completion = planned ? Math.min(100, Math.round(((r.assignments_total + r.exams_total) / planned) * 100)) : null;
+    r.plan_completion = planned ? Math.round((r.plan_done / planned) * 100) : null;
   }
   res.json(rows);
 });

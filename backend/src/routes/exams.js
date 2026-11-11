@@ -16,7 +16,7 @@ const questionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('file'), prompt: z.string().min(1), points: z.number().positive().default(1), image_file_id: uuid.optional() }),
 ]);
 
-const examSchema = z.object({
+const examBase = z.object({
   section_id: uuid,
   subject_id: uuid,
   title: z.string().min(2).max(200),
@@ -27,7 +27,8 @@ const examSchema = z.object({
   max_attempts: z.number().int().min(1).max(10).default(1),
   results_visibility: z.enum(['immediate', 'after_publish']).default('after_publish'),
   questions: z.array(questionSchema).min(1).max(200),
-}).refine((e) => new Date(e.ends_at) > new Date(e.starts_at), 'ends_at must be after starts_at');
+});
+const examSchema = examBase.refine((e) => new Date(e.ends_at) > new Date(e.starts_at), 'ends_at must be after starts_at');
 
 const isStaffFor = (ctx, exam) => ctx.isAdmin || exam.teacher_user_id === ctx.userId || ctx.perms.has('exams.view_all');
 
@@ -101,6 +102,36 @@ examsRouter.get('/:id', async (req, res) => {
       e.questions = qs;
     }
     return e;
+  });
+  res.json(out);
+});
+
+/** Edit a draft exam; sending questions replaces them all. */
+examsRouter.patch('/:id', requirePerm('exams.create'), async (req, res) => {
+  const id = parse(uuid, req.params.id);
+  const b = parse(examBase.partial().omit({ section_id: true, subject_id: true }), req.body);
+  const out = await req.tx(async (db) => {
+    const e = await loadExam(db, req.ctx, id);
+    if (e.teacher_user_id !== req.ctx.userId && !req.ctx.isAdmin) throw forbidden('not_owner');
+    if (e.status !== 'draft') throw badRequest('only_drafts_editable');
+    const { questions, ...fields } = b;
+    const keys = Object.keys(fields);
+    if (keys.length) await db.query(`UPDATE exams SET ${keys.map((k, n) => `${k} = $${n + 2}`).join(', ')} WHERE id = $1`, [id, ...keys.map((k) => fields[k])]);
+    const cur = (await db.query('SELECT starts_at, ends_at FROM exams WHERE id = $1', [id])).rows[0];
+    if (new Date(cur.ends_at) <= new Date(cur.starts_at)) throw badRequest('ends_before_start');
+    if (questions) {
+      await db.query('DELETE FROM exam_questions WHERE exam_id = $1', [id]);
+      let n = 0;
+      for (const q of questions) {
+        await db.query(
+          `INSERT INTO exam_questions (institution_id, exam_id, type, prompt, image_file_id, options, correct_answer, points, sort)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+          [req.ctx.institutionId, id, q.type, q.prompt, q.image_file_id || null, q.options ? JSON.stringify(q.options) : null,
+            q.correct_answer === undefined ? null : JSON.stringify(q.correct_answer), q.points, n++]);
+      }
+    }
+    await audit(db, req.ctx, 'exam.updated', 'exam', id, { fields: keys, questions: questions?.length });
+    return loadExam(db, req.ctx, id);
   });
   res.json(out);
 });

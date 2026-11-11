@@ -135,6 +135,21 @@ platformRouter.post('/plans', async (req, res) => {
   res.status(201).json(plan);
 });
 
+platformRouter.patch('/plans/:id', async (req, res) => {
+  const id = parse(uuid, req.params.id);
+  const b = parse(z.object({ name: z.string().min(2).optional(), max_students: z.number().int().positive().nullable().optional(), price_monthly: z.number().nonnegative().optional(), currency: z.string().length(3).optional(), features: z.record(z.any()).optional(), is_active: z.boolean().optional() }), req.body);
+  const keys = Object.keys(b);
+  const plan = await system(async (db) => {
+    const p = keys.length
+      ? (await db.query(`UPDATE plans SET ${keys.map((k, n) => `${k} = $${n + 2}`).join(', ')} WHERE id = $1 RETURNING *`, [id, ...keys.map((k) => b[k])])).rows[0]
+      : (await db.query('SELECT * FROM plans WHERE id = $1', [id])).rows[0];
+    if (!p) throw notFound();
+    await audit(db, req.ctx, 'plan.updated', 'plan', id, b);
+    return p;
+  });
+  res.json(plan);
+});
+
 platformRouter.get('/subscriptions', async (_req, res) => {
   res.json(await system(async (db) => (await db.query(
     `SELECT s.*, i.name AS institution_name, p.name AS plan_name FROM subscriptions s
@@ -151,6 +166,12 @@ platformRouter.post('/subscriptions', async (req, res) => {
     return s;
   });
   res.status(201).json(sub);
+});
+
+platformRouter.get('/payments', async (req, res) => {
+  res.json(await system(async (db) => (await db.query(
+    `SELECT p.*, i.name AS institution_name FROM payments p JOIN institutions i ON i.id = p.institution_id
+      WHERE ($1::uuid IS NULL OR p.institution_id = $1) ORDER BY p.paid_at DESC LIMIT 500`, [req.query.institution_id || null])).rows));
 });
 
 platformRouter.post('/payments', async (req, res) => {
@@ -199,8 +220,9 @@ platformRouter.get('/audit', async (req, res) => {
   const rows = await system(async (db) => (await db.query(
     `SELECT a.*, i.name AS institution_name FROM audit_logs a LEFT JOIN institutions i ON i.id = a.institution_id
       WHERE ($1::uuid IS NULL OR a.institution_id = $1) AND ($2::text IS NULL OR a.action LIKE $2 || '%')
-      ORDER BY a.id DESC LIMIT 500`,
-    [req.query.institution_id || null, req.query.action || null],
+        AND ($3::bigint IS NULL OR a.id < $3)
+      ORDER BY a.id DESC LIMIT 200`,
+    [req.query.institution_id || null, req.query.action || null, req.query.before_id ? Number(req.query.before_id) : null],
   )).rows);
   res.json(rows);
 });

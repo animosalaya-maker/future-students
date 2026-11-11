@@ -48,7 +48,7 @@ Types: `assignment_created, assignment_updated, assignment_due_soon, assignment_
 ## Platform (super admin) — `/api/platform`
 `GET /stats` (schools, universities, teachers, students, parents, active_users_7d, open_errors) · `GET /usage` (per institution)
 `GET/POST /institutions` · `PATCH /institutions/:id` (`is_active:false` suspends; `subscription_status`) · `POST /institutions/:id/principal` `{full_name, email|phone, password?}` → `{user, temporary_password}`
-`GET/POST /plans` · `GET/POST /subscriptions` · `POST /payments` · `GET /languages` · `PUT /languages/:code` · `GET /settings` · `PUT /settings/:key {value}` · `GET /errors` · `POST /errors/:id/resolve` · `GET /audit?institution_id&action`
+`GET/POST /plans` · `PATCH /plans/:id` · `GET/POST /subscriptions` · `GET/POST /payments` · `GET /languages` · `PUT /languages/:code` · `GET /settings` · `PUT /settings/:key {value}` · `GET /errors` · `POST /errors/:id/resolve` · `GET /audit?institution_id&action&before_id` (200 per page)
 
 Institution body: `{name, code (a-z0-9-), type: school|university, country?, city?, address?, phone?, email?, subscription_status?, timezone?, default_locale?}`
 
@@ -63,7 +63,7 @@ Sections (class groups, e.g. "الصف الأول – A"): `GET /sections` (only
 ## Users — `/api/users`
 - `GET /?role=&q=&status=&section_id=` → `[{id, full_name, email, phone, status, roles[], student_no, section_id, section_name, last_active_at}]`
 - `POST /` `{full_name, email?, phone?, password?, roles[], student_no?, section_id?, date_of_birth?, employee_no?, specialization?, children?[], relation?}` → `{user, temporary_password}`. 409 `duplicate_account`.
-- `GET /:id` (profile, student info, parents, children, teaching) · `PATCH /:id` `{full_name?, email?, phone?, status: active|suspended, roles?}` (activating a `pending` user approves the registration) · `POST /:id/reset-password` → `{temporary_password}`
+- `GET /:id` (profile, student info, parents, children, teaching) · `PATCH /:id` `{full_name?, email?, phone?, status: active|suspended, roles?, student_no?, date_of_birth?, employee_no?, specialization?}` (activating a `pending` user approves the registration) · `POST /:id/reset-password` → `{temporary_password}`
 - `POST /import` multipart `file` (.xlsx/.csv), `?dry_run=true`. Columns (Arabic or English headers): `full_name|الاسم, email|البريد, phone|الهاتف, role|الدور (طالب/مدرس/دكتور/ولي أمر/موظف), student_no|رقم الطالب, section|الشعبة ("الصف الأول – A"), password, parent_of|رقم الابن`. → `{total, created, failed, results:[{row, ok, error?, temporary_password?}]}`
 - `POST /:id/enroll {section_id}` · `POST /:id/parental-consent`
 
@@ -72,7 +72,7 @@ Teacher assignments `/api/teacher-assignments`: `GET /?teacher_id=` · `POST / {
 
 ## Files — `/api/files`
 `POST /` multipart `files` (max 10, 15 MB each; images, PDF, Word, Excel; `?sensitive=true`) → `[{id, original_name, mime_type, size_bytes}]`
-`GET /:id/link` → `{url, expires_at, name, mime_type}` — a 5-minute signed link (after a permission check). Download with a plain GET of `url` (no auth header).
+`GET /:id/link` → `{url, expires_at, name, mime_type}` — a 5-minute signed link (after a permission check). Download with a plain GET of `url` (no auth header). Add `&inline=1` to preview images/PDFs in the browser.
 
 ## Homework — `/api/assignments`
 - `POST /` `{section_id, subject_id, title, description?, instructions?, due_at, max_score?, file_ids?}` — teacher must be assigned to the section+subject (403 `not_assigned_to_section`). Notifies students + parents.
@@ -91,7 +91,7 @@ Teacher assignments `/api/teacher-assignments`: `GET /?teacher_id=` · `POST / {
 
 ## Exams — `/api/exams`
 - `POST /` `{section_id, subject_id, title, instructions?, duration_minutes, starts_at, ends_at, max_attempts, results_visibility: immediate|after_publish, questions:[{type: mcq, prompt, options[], correct_answer: index, points} | {type: true_false, correct_answer: bool} | {type: text} | {type: file}]}` (draft)
-- `POST /:id/publish` · `GET /` · `GET /:id` (students see questions only during an open attempt, never answers)
+- `PATCH /:id` (draft only; sending `questions` replaces them) · `POST /:id/publish` · `GET /` · `GET /:id` (students see questions only during an open attempt, never answers)
 - Student: `POST /:id/start` → attempt `{id, deadline_at}` · `PUT /attempts/:aid/answers {answers:{question_id: value | {file_id}}}` (autosave) · `POST /attempts/:aid/submit {answers?}` (objective questions auto-graded)
 - Teacher: `GET /:id/attempts` · `POST /attempts/:aid/grade {scores:{question_id: points}}` (written/file questions) · `POST /:id/publish-results` (best attempt → grade; notifies)
 - `GET /attempts/:aid` (scores hidden until results are visible) · `GET /:id/my-attempts` (student's own attempts); the list `GET /` includes `my_last_attempt_id`, `my_last_attempt_status`
@@ -114,7 +114,7 @@ Statuses: `draft, submitting (client-side only), pending, approved, rejected, ca
   - students may submit only if `allow_student_absence_requests`; parents only for verified children
   - notifies the responsible teacher(s) (lecture: its professor) and the principal / vice
 - `PATCH /:id` `{kind?, absence_date?, reason?, details?, file_ids?}` (edit a draft) · `POST /:id/submit` (draft → pending)
-- `GET /?status=pending,needs_admin_review&student_id=&section_id=&from=&to=&q=&kind=` — scoped: parent → own children, student → self, teacher → their classes, admin → all
+- `GET /?status=pending,needs_admin_review&student_id=&section_id=&from=&to=&q=&kind=&limit=200&offset=0` — scoped: parent → own children, student → self, teacher → their classes, admin → all
 - `GET /:id` → + `attachments[]`, `events[]` (full history), `can_review`, `can_reopen`
 - `POST /:id/approve {note?}` · `POST /:id/reject {note}` (note required) — by the responsible teacher or admin. Approve writes `excused_approved` attendance for that date (or lecture), notifies parent + student + teachers. Already decided → 409 `already_decided` (a teacher cannot override another's rejection).
 - `POST /:id/reopen {note}` (admin, if `admin_can_override_decision`) → `needs_admin_review` (removes the approved excuse); then only admins can approve/reject

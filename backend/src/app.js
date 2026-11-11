@@ -64,7 +64,9 @@ export function createApp() {
 
   const api = express.Router();
   if (!config.isTest) api.use(rateLimit({ windowMs: 60_000, max: 600 }));
-  api.use('/auth', config.isTest ? (_q, _s, n) => n() : rateLimit({ windowMs: 60_000, max: 30 }), authRouter);
+  // per-IP cap on credential endpoints (per-account lockout is separate); token refresh is exempt so a school behind one NAT isn't throttled
+  const authLimit = config.isTest ? (_q, _s, n) => n() : rateLimit({ windowMs: 60_000, max: Number(process.env.AUTH_RATE_PER_MIN || 120) });
+  api.use('/auth', (req, res, next) => (req.path === '/refresh' ? next() : authLimit(req, res, next)), authRouter);
   api.use('/files', fileDownloadRouter); // signed links, no bearer token
 
   // client error reports (mobile / dashboard crash reports)

@@ -112,6 +112,8 @@ usersRouter.patch('/:id', requirePerm('users.manage'), async (req, res) => {
     roles: z.array(z.string()).min(1).optional(),
     student_no: z.string().nullable().optional(),
     date_of_birth: dateStr.nullable().optional(),
+    employee_no: z.string().max(50).nullable().optional(),
+    specialization: z.string().max(100).nullable().optional(),
   }), req.body);
   const out = await req.tx(async (db) => {
     const target = (await db.query('SELECT u.*, array(SELECT role FROM user_roles WHERE user_id = u.id) AS roles FROM users u WHERE id = $1', [id])).rows[0];
@@ -137,6 +139,12 @@ usersRouter.patch('/:id', requirePerm('users.manage'), async (req, res) => {
     }
     if (b.student_no !== undefined || b.date_of_birth !== undefined) {
       await db.query('UPDATE students SET student_no = coalesce($2, student_no), date_of_birth = coalesce($3, date_of_birth) WHERE user_id = $1', [id, b.student_no, b.date_of_birth]);
+    }
+    if (b.employee_no !== undefined || b.specialization !== undefined) {
+      await db.query(
+        `UPDATE teachers SET employee_no = CASE WHEN $2 THEN $3 ELSE employee_no END,
+                specialization = CASE WHEN $4 THEN $5 ELSE specialization END WHERE user_id = $1`,
+        [id, b.employee_no !== undefined, b.employee_no ?? null, b.specialization !== undefined, b.specialization ?? null]);
     }
     if (b.status === 'suspended') await db.query('UPDATE sessions SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL', [id]);
     if (b.status === 'active' && target.status === 'pending') {
@@ -246,11 +254,11 @@ usersRouter.post('/import', requirePerm('users.manage'), upload.single('file'), 
         return created;
       });
       report.created++;
-      report.results.push({ row: r._row, ok: true, user_id: out.user.id, temporary_password: out.temporary_password });
+      report.results.push({ row: r._row, ok: true, user_id: out.user.id, full_name: out.user.full_name, email: out.user.email, phone: out.user.phone, temporary_password: out.temporary_password });
     } catch (e) {
       if (e.dryRun) { report.created++; report.results.push({ row: r._row, ok: true, dry_run: true }); continue; }
       report.failed++;
-      report.results.push({ row: r._row, ok: false, error: e.code || 'error', message: e.message, details: e.details });
+      report.results.push({ row: r._row, ok: false, full_name: r.full_name, email: r.email || null, error: e.code || 'error', message: e.message, details: e.details });
     }
   }
   if (!dryRun) await req.tx((db) => audit(db, req.ctx, 'users.import_finished', 'import', null, { total: report.total, created: report.created, failed: report.failed }));

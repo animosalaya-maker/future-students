@@ -116,19 +116,17 @@ export async function uploadFiles(files, { sensitive = false } = {}) {
   return api('/files', { method: 'POST', form: fd, query: { sensitive: sensitive || undefined } });
 }
 
-/** Ask for a 5-minute signed link and open it. */
+/** Ask for a 5-minute signed link and download it (the server sends files as attachments). */
 export async function openFile(fileId) {
-  // open the window synchronously (popup blockers), then point it at the signed URL
-  const w = window.open('', '_blank');
-  if (w) w.opener = null;
-  try {
-    const link = await api(`/files/${fileId}/link`);
-    if (w) w.location.href = link.url; else window.location.href = link.url;
-    return link;
-  } catch (e) {
-    if (w) w.close();
-    throw e;
-  }
+  const link = await api(`/files/${fileId}/link`);
+  const a = document.createElement('a');
+  a.href = link.url;
+  a.rel = 'noopener noreferrer';
+  if (link.name) a.download = link.name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  return link;
 }
 
 // crash reports (no auth); throttled so a render loop can't flood the server

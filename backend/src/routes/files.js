@@ -116,7 +116,9 @@ fileDownloadRouter.get('/download/:id', async (req, res) => {
   const f = await system(async (db) => (await db.query('SELECT * FROM files WHERE id = $1', [id])).rows[0]);
   if (!f) throw notFound();
   res.setHeader('content-type', f.mime_type);
-  res.setHeader('content-disposition', `attachment; filename*=UTF-8''${encodeURIComponent(f.original_name)}`);
+  const inline = req.query.inline === '1' && (f.mime_type.startsWith('image/') || f.mime_type === 'application/pdf');
+  res.setHeader('content-disposition', `${inline ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(f.original_name)}`);
+  if (inline) res.setHeader('content-security-policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox");
   res.setHeader('cache-control', 'private, no-store');
   res.setHeader('x-content-type-options', 'nosniff');
   readStream(f.storage_key).on('error', () => res.status(404).end()).pipe(res);

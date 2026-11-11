@@ -231,6 +231,7 @@ absenceRouter.get('/', async (req, res) => {
   const f = parse(z.object({
     status: z.string().optional(), student_id: uuid.optional(), section_id: uuid.optional(),
     from: dateStr.optional(), to: dateStr.optional(), q: z.string().max(100).optional(), kind: z.enum(['advance', 'emergency']).optional(),
+    limit: z.coerce.number().int().min(1).max(500).default(200), offset: z.coerce.number().int().min(0).default(0),
   }), req.query);
   const rows = await req.tx(async (db) => {
     const c = req.ctx;
@@ -255,7 +256,7 @@ absenceRouter.get('/', async (req, res) => {
         AND ($4::uuid IS NULL OR r.section_id = $4) AND ($5::date IS NULL OR r.absence_date >= $5)
         AND ($6::date IS NULL OR r.absence_date <= $6) AND ($7::text IS NULL OR su.full_name ILIKE $7)
         AND ($8::text IS NULL OR r.kind = $8)
-        ORDER BY (r.status = 'pending') DESC, r.absence_date DESC, r.created_at DESC LIMIT 500`, params)).rows;
+        ORDER BY (r.status = 'pending') DESC, r.absence_date DESC, r.created_at DESC, r.id LIMIT $9 OFFSET $10`, [...params, f.limit, f.offset])).rows;
   });
   res.json(rows);
 });
