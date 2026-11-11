@@ -292,3 +292,20 @@ describe('university absence: full day or a specific lecture', () => {
     assert.equal(r.body.error.code, 'period_not_on_date');
   });
 });
+
+describe('follow-ups from the mobile app', () => {
+  it('duplicate_request points to the existing request; drafts can be edited; /me returns today', async () => {
+    const parent = await as('parent@demo-school.test');
+    const kid = await id('student3@demo-school.test');
+    const d = await dateIn(6);
+    const first = (await parent.post('/api/absence-requests', { student_user_id: kid, absence_date: d, reason: 'family' })).body;
+    const dup = await parent.post('/api/absence-requests', { student_user_id: kid, absence_date: d, reason: 'family' });
+    assert.equal(dup.body.error.details.existing_id, first.id);
+    const draft = (await parent.post('/api/absence-requests', { student_user_id: kid, absence_date: await dateIn(8), reason: 'other', save_as_draft: true })).body;
+    const edited = await parent.patch(`/api/absence-requests/${draft.id}`, { reason: 'travel', details: 'سفر' });
+    assert.equal(edited.body.reason, 'travel');
+    assert.equal((await parent.patch(`/api/absence-requests/${first.id}`, { reason: 'travel' })).body.error.code, 'not_a_draft');
+    const me = (await parent.get('/api/me')).body;
+    assert.equal(me.institution.today, await dateIn(0));
+  });
+});

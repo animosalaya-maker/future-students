@@ -33,7 +33,7 @@ Session response:
 ```
 
 ## Me — `/api/me`
-- `GET /me` → user + `roles`, `permissions[]`, `institution{ name, type, timezone, absence_lead_days, allow_emergency_absence, allow_student_absence_requests, document_required_reasons[] ... }`, `student{section_id, section_name}` (students).
+- `GET /me` → user + `roles`, `permissions[]`, `institution{ name, type, timezone, absence_lead_days, allow_emergency_absence, allow_student_absence_requests, document_required_reasons[] ... }`, `student{section_id, section_name}` (students). `institution.today` = today's date in the institution's time zone.
 - `PATCH /me` `{locale?, notification_prefs?: {"assignment_created": false}}`
 - `GET /me/children` → parent's verified children `[{id, full_name, relation, student_no, section_id, section_name}]`
 - `POST /me/devices` `{token, platform: android|ios|web}` — FCM token
@@ -81,6 +81,7 @@ Teacher assignments `/api/teacher-assignments`: `GET /?teacher_id=` · `POST / {
 - `PATCH /:id`, `DELETE /:id` (soft)
 - `POST /:id/submit` (student) `{answer_text?, file_ids?}` → status `submitted` or `late`
 - `POST /:id/submissions/:sid/grade` `{score, feedback?}` → also creates a grade, notifies student + parents
+- `POST /:id/students/:studentId/grade` `{score, feedback?}` — grade a student who did not submit (paper work, or zero)
 
 ## Timetable — `/api/timetables`
 - `GET /section/:sectionId` → periods `[{id, day_of_week (0=Sun), specific_date, period_no, subject_name, teacher_name, room_name, starts_at, ends_at}]`
@@ -93,7 +94,7 @@ Teacher assignments `/api/teacher-assignments`: `GET /?teacher_id=` · `POST / {
 - `POST /:id/publish` · `GET /` · `GET /:id` (students see questions only during an open attempt, never answers)
 - Student: `POST /:id/start` → attempt `{id, deadline_at}` · `PUT /attempts/:aid/answers {answers:{question_id: value | {file_id}}}` (autosave) · `POST /attempts/:aid/submit {answers?}` (objective questions auto-graded)
 - Teacher: `GET /:id/attempts` · `POST /attempts/:aid/grade {scores:{question_id: points}}` (written/file questions) · `POST /:id/publish-results` (best attempt → grade; notifies)
-- `GET /attempts/:aid` (scores hidden until results are visible)
+- `GET /attempts/:aid` (scores hidden until results are visible) · `GET /:id/my-attempts` (student's own attempts); the list `GET /` includes `my_last_attempt_id`, `my_last_attempt_status`
 
 ## Grades — `/api/grades`
 `GET /student/:id` → `{subjects:[{subject_name, items[], score, max, percent}], overall_percent, certificates[]}` (parents see only `visible_to_parent`)
@@ -109,10 +110,10 @@ Statuses: `draft, submitting (client-side only), pending, approved, rejected, ca
 - `POST /` `{student_user_id (parents), kind: advance|emergency, scope: full_day|lecture, absence_date, timetable_period_id (lecture), reason, details?, file_ids?, save_as_draft?}`
   - advance: `absence_date >= today + absence_lead_days` (institution time zone) else 400 `lead_time_not_met` with `details.earliest_date`
   - emergency: only for today, only if `allow_emergency_absence`; marked as emergency (not an advance request)
-  - 400 `document_required` if the reason is in `document_required_reasons` and no file; 409 `duplicate_request`
+  - 400 `document_required` if the reason is in `document_required_reasons` and no file; 409 `duplicate_request` (with `details.existing_id`)
   - students may submit only if `allow_student_absence_requests`; parents only for verified children
   - notifies the responsible teacher(s) (lecture: its professor) and the principal / vice
-- `POST /:id/submit` (draft → pending)
+- `PATCH /:id` `{kind?, absence_date?, reason?, details?, file_ids?}` (edit a draft) · `POST /:id/submit` (draft → pending)
 - `GET /?status=pending,needs_admin_review&student_id=&section_id=&from=&to=&q=&kind=` — scoped: parent → own children, student → self, teacher → their classes, admin → all
 - `GET /:id` → + `attachments[]`, `events[]` (full history), `can_review`, `can_reopen`
 - `POST /:id/approve {note?}` · `POST /:id/reject {note}` (note required) — by the responsible teacher or admin. Approve writes `excused_approved` attendance for that date (or lecture), notifies parent + student + teachers. Already decided → 409 `already_decided` (a teacher cannot override another's rejection).

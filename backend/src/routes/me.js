@@ -15,7 +15,8 @@ meRouter.get('/', async (req, res) => {
       [req.ctx.userId])).rows[0];
     const institution = req.ctx.institutionId ? (await db.query(
       `SELECT i.id, i.name, i.code, i.type, i.logo_file_id, s.timezone, s.default_locale, s.absence_lead_days,
-              s.allow_emergency_absence, s.allow_student_absence_requests, s.document_required_reasons, s.mandatory_notification_types
+              s.allow_emergency_absence, s.allow_student_absence_requests, s.document_required_reasons, s.mandatory_notification_types,
+              (now() AT TIME ZONE s.timezone)::date::text AS today
          FROM institutions i JOIN institution_settings s ON s.institution_id = i.id WHERE i.id = $1`, [req.ctx.institutionId])).rows[0] : null;
     let student = null;
     if (req.ctx.roles.includes('student')) {

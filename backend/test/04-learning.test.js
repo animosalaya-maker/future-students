@@ -313,3 +313,22 @@ describe('excel import', () => {
     assert.ok(list.some((u) => u.full_name === 'طالب مستورد'));
   });
 });
+
+describe('follow-ups from the mobile app', () => {
+  it('teacher grades a student who never submitted; student lists own exam attempts', async () => {
+    const t = await as('teacher.math@demo-school.test');
+    const sec = await section('الصف الأول', 'A');
+    const a = (await t.post('/api/assignments', { section_id: sec, subject_id: await subject('رياضيات'), title: 'ورقة صفية', due_at: new Date(Date.now() + 86400000).toISOString() })).body;
+    const maryam = await id('student2@demo-school.test');
+    const g = await t.post(`/api/assignments/${a.id}/students/${maryam}/grade`, { score: 0, feedback: 'لم يسلم' });
+    assert.equal(g.status, 200, JSON.stringify(g.body));
+    assert.equal(g.body.status, 'graded');
+    const s = await as('student1@demo-school.test');
+    const exams = (await s.get('/api/exams')).body;
+    const done = exams.find((e) => e.my_last_attempt_id);
+    assert.ok(done);
+    const mine = (await s.get(`/api/exams/${done.id}/my-attempts`)).body;
+    assert.equal(mine.length, 1);
+    assert.equal(mine[0].total_score, 4.5);
+  });
+});

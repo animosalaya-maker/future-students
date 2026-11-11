@@ -194,6 +194,38 @@ absenceRouter.post('/:id/submit', requirePerm('absence.submit'), async (req, res
   res.json(out);
 });
 
+/** Edit a draft before sending it (only the submitter). */
+absenceRouter.patch('/:id', requirePerm('absence.submit'), async (req, res) => {
+  const id = parse(uuid, req.params.id);
+  const b = parse(z.object({
+    kind: z.enum(['advance', 'emergency']).optional(),
+    absence_date: dateStr.optional(),
+    reason: z.enum(REASONS).optional(),
+    details: z.string().max(3000).nullable().optional(),
+    file_ids: z.array(uuid).max(5).optional(),
+  }), req.body);
+  const out = await req.tx(async (db) => {
+    const r = (await db.query('SELECT * FROM absence_requests WHERE id = $1 FOR UPDATE', [id])).rows[0];
+    if (!r || r.submitted_by !== req.ctx.userId) throw notFound();
+    if (r.status !== 'draft') throw badRequest('not_a_draft', 'Only drafts can be edited');
+    if (r.scope === 'lecture' && b.absence_date && b.absence_date !== r.absence_date) throw badRequest('cannot_change_lecture_date');
+    const u = (await db.query(
+      `UPDATE absence_requests SET kind = coalesce($2, kind), absence_date = coalesce($3, absence_date), reason = coalesce($4, reason),
+              details = CASE WHEN $5 THEN $6 ELSE details END, version = version + 1 WHERE id = $1 RETURNING *`,
+      [id, b.kind || null, b.absence_date || null, b.reason || null, b.details !== undefined, b.details ?? null])).rows[0];
+    if (b.file_ids) {
+      const own = await db.query('SELECT id FROM files WHERE id = ANY($1::uuid[]) AND uploaded_by = $2', [b.file_ids, req.ctx.userId]);
+      if (own.rows.length !== new Set(b.file_ids).size) throw badRequest('invalid_files');
+      await db.query('DELETE FROM absence_attachments WHERE absence_request_id = $1', [id]);
+      await db.query('UPDATE files SET is_sensitive = true WHERE id = ANY($1::uuid[])', [b.file_ids]);
+      for (const f of own.rows) await db.query('INSERT INTO absence_attachments (absence_request_id, file_id, institution_id) VALUES ($1,$2,$3)', [id, f.id, req.ctx.institutionId]);
+    }
+    await logEvent(db, req.ctx, u, 'draft_edited', 'draft', 'draft');
+    return u;
+  });
+  res.json(out);
+});
+
 // ------------------------------------------------------------ list & detail
 absenceRouter.get('/', async (req, res) => {
   const f = parse(z.object({

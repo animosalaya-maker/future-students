@@ -183,7 +183,7 @@ assignmentsRouter.post('/:id/submit', async (req, res) => {
   res.status(201).json(out);
 });
 
-assignmentsRouter.post('/:id/submissions/:sid/grade', requirePerm('grades.enter'), async (req, res) => {
+async function gradeSubmission(req, res) {
   const id = parse(uuid, req.params.id);
   const sid = parse(uuid, req.params.sid);
   const b = parse(z.object({ score: z.number().nonnegative(), feedback: z.string().max(5000).optional() }), req.body);
@@ -209,4 +209,25 @@ assignmentsRouter.post('/:id/submissions/:sid/grade', requirePerm('grades.enter'
     return s;
   });
   res.json(out);
+}
+assignmentsRouter.post('/:id/submissions/:sid/grade', requirePerm('grades.enter'), gradeSubmission);
+
+/** Grade a student directly (e.g. work handed in on paper, or zero for no submission). */
+assignmentsRouter.post('/:id/students/:studentId/grade', requirePerm('grades.enter'), async (req, res) => {
+  const id = parse(uuid, req.params.id);
+  const studentId = parse(uuid, req.params.studentId);
+  const b = parse(z.object({ score: z.number().nonnegative(), feedback: z.string().max(5000).optional() }), req.body);
+  const out = await req.tx(async (db) => {
+    const a = await loadAssignment(db, req.ctx, id);
+    await assertCanTeach(db, req.ctx, a.section_id, a.subject_id);
+    const sec = await studentSection(db, studentId);
+    if (sec?.section_id !== a.section_id) throw badRequest('student_not_in_section');
+    const s = (await db.query(
+      `INSERT INTO assignment_submissions (institution_id, assignment_id, student_user_id, status, submitted_at)
+       VALUES ($1,$2,$3,'returned', now()) ON CONFLICT (assignment_id, student_user_id) DO UPDATE SET assignment_id = EXCLUDED.assignment_id
+       RETURNING id`, [req.ctx.institutionId, id, studentId])).rows[0];
+    return s.id;
+  });
+  req.params.sid = out; // then grade it like any submission
+  return gradeSubmission(req, res);
 });

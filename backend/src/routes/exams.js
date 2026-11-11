@@ -75,7 +75,9 @@ examsRouter.get('/', async (req, res) => {
     return (await db.query(
       `SELECT e.id, e.title, e.section_id, e.subject_id, e.teacher_user_id, e.duration_minutes, e.starts_at, e.ends_at, e.status,
               e.max_attempts, e.results_published_at, sb.name AS subject_name, (c.name || ' – ' || s.name) AS section_name,
-              (SELECT count(*) FROM exam_attempts a WHERE a.exam_id = e.id AND a.student_user_id = $2)::int AS my_attempts
+              (SELECT count(*) FROM exam_attempts a WHERE a.exam_id = e.id AND a.student_user_id = $2)::int AS my_attempts,
+              (SELECT a.id FROM exam_attempts a WHERE a.exam_id = e.id AND a.student_user_id = $2 ORDER BY a.attempt_no DESC LIMIT 1) AS my_last_attempt_id,
+              (SELECT a.status FROM exam_attempts a WHERE a.exam_id = e.id AND a.student_user_id = $2 ORDER BY a.attempt_no DESC LIMIT 1) AS my_last_attempt_status
          FROM exams e JOIN subjects sb ON sb.id = e.subject_id JOIN sections s ON s.id = e.section_id JOIN classes c ON c.id = s.class_id
         WHERE ($1::uuid[] IS NULL OR e.section_id = ANY($1)) AND (e.status <> 'draft' OR e.teacher_user_id = $3 OR $4)
         ORDER BY e.starts_at DESC LIMIT 200`,
@@ -285,4 +287,18 @@ examsRouter.post('/:id/publish-results', requirePerm('exams.create'), async (req
     return { published: students.length };
   });
   res.json(out);
+});
+
+/** A student's own attempts for an exam (scores only once results are visible). */
+examsRouter.get('/:id/my-attempts', async (req, res) => {
+  const id = parse(uuid, req.params.id);
+  const rows = await req.tx(async (db) => {
+    const e = await loadExam(db, req.ctx, id);
+    const visible = e.results_visibility === 'immediate' || e.results_published_at;
+    const list = (await db.query(
+      'SELECT id, attempt_no, started_at, deadline_at, submitted_at, status, auto_score, manual_score, total_score FROM exam_attempts WHERE exam_id = $1 AND student_user_id = $2 ORDER BY attempt_no',
+      [id, req.ctx.userId])).rows;
+    return list.map((a) => (visible ? a : { ...a, auto_score: null, manual_score: null, total_score: null }));
+  });
+  res.json(rows);
 });
