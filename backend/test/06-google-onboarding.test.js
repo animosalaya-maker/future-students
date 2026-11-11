@@ -124,3 +124,23 @@ describe('Google sign-in → "who are you?" → approval', () => {
     assert.equal(forged.body.error.code, 'signup_expired');
   });
 });
+
+describe('onboarding follow-ups', () => {
+  it('taken student number is reported; refused parent loses pending links; rejected apps cannot be switched on', async () => {
+    const t1 = await startSignup('g-s9', 's9@gmail.com');
+    const r = await request('POST', '/api/auth/google/register', { body: { signup_token: t1, role: 'student', institution_code: 'demo-school', student_no: 'S-1001' } });
+    assert.equal(r.body.student_no_taken, true);
+
+    const t2 = await startSignup('g-p9', 'p9@gmail.com');
+    await request('POST', '/api/auth/google/register', { body: { signup_token: t2, role: 'parent', institution_code: 'demo-school', children: [{ student_no: 'S-1002', date_of_birth: '2019-07-22' }] } });
+    const principal = await as('principal@demo-school.test');
+    const p = (await principal.get('/api/users?status=pending')).body.find((u) => u.email === 'p9@gmail.com');
+    await principal.patch(`/api/users/${p.id}`, { status: 'suspended' });
+    assert.equal((await q('SELECT count(*)::int AS n FROM parent_student_relations WHERE parent_user_id = $1', [p.id]))[0].n, 0);
+
+    const admin = await as('admin@platform.test');
+    const rejected = (await admin.get('/api/platform/institutions?approval_status=rejected')).body[0];
+    const on = await admin.patch(`/api/platform/institutions/${rejected.id}`, { is_active: true });
+    assert.equal(on.body.error.code, 'not_approved');
+  });
+});

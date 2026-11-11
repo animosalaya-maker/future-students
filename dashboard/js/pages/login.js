@@ -13,6 +13,7 @@ export function render(el) {
 
   const formBox = h('div');
   const tabBox = h('div');
+  const googleOn = Boolean(config.googleClientId) && !gsiFailed;
 
   const langs = () => h('div.lang-switch', Object.entries(LANGS).map(([code, d]) => h('button', {
     type: 'button', class: code === getLang() ? 'on' : null, title: d.name,
@@ -41,7 +42,8 @@ export function render(el) {
     const err = h('div');
     const idIn = input({ name: 'identifier', autocomplete: 'username', required: true, placeholder: 'name@school.edu / +963…', autofocus: true, dir: 'ltr' });
     const pwIn = input({ name: 'password', type: 'password', autocomplete: 'current-password', required: true, dir: 'ltr' });
-    const btn = h('button.btn.btn-primary.btn-lg.btn-block', { type: 'submit' }, t('auth.sign_in'));
+    // with Google configured, Google is the primary way in and the password button is secondary
+    const btn = h(`button.btn.btn-lg.btn-block${googleOn ? '' : '.btn-primary'}`, { type: 'submit' }, t('auth.sign_in'));
     const submit = (institution_code) => busy(btn, async () => {
       mount(err);
       try {
@@ -49,15 +51,14 @@ export function render(el) {
         await afterLogin(s);
       } catch (e) {
         if (e.code === 'choose_institution' && Array.isArray(e.details)) chooseInstitution(e.details, (code) => submit(code));
-        else mount(err, formError(e));
+        else mount(err, loginError(e));
       }
     });
-    const googleBox = googleButton(err, chooseInstitution);
     return h('form.stack', { onsubmit: (e) => { e.preventDefault(); if (!idIn.value.trim() || !pwIn.value) { mount(err, formError({ code: 'missing_credentials' })); return; } submit(); } },
       err,
       field(t('auth.identifier'), idIn, { hint: t('auth.identifier_hint') }),
       field(t('auth.password'), pwIn),
-      btn, googleBox);
+      btn);
   }
 
   function otpForm() {
@@ -87,7 +88,7 @@ export function render(el) {
         await afterLogin(s);
       } catch (e) {
         if (e.code === 'choose_institution' && Array.isArray(e.details)) chooseInstitution(e.details, (code) => verify(code));
-        else mount(err, formError(e));
+        else mount(err, loginError(e));
       }
     });
     return h('form.stack', { onsubmit: (e) => { e.preventDefault(); verify(); } },
@@ -109,6 +110,7 @@ export function render(el) {
         h('div.card-body.stack',
           h('div.row', h('div', h('h1', t('auth.welcome')), h('div.muted', t('auth.welcome_sub'))), h('span.spacer'), h('div', { class: 'mobile-langs' }, langs())),
           notice ? alertBox('warning', t(`err.${notice}`) === `err.${notice}` ? t('err.session_expired') : t(`err.${notice}`)) : null,
+          googleOn ? googleButton(chooseInstitution) : null,
           tabBox,
           formBox)))));
   draw();
@@ -117,6 +119,7 @@ export function render(el) {
 
 // ------------------------------------------------------------------ optional Google sign-in (Google Identity Services)
 let gsiLoading = null;
+let gsiFailed = false; // Google script blocked/offline → the password form becomes primary again
 function loadGsi() {
   if (window.google?.accounts?.id) return Promise.resolve();
   if (!gsiLoading) {
@@ -132,10 +135,25 @@ function loadGsi() {
   return gsiLoading;
 }
 
-function googleButton(errBox, chooseInstitution) {
-  if (!config.googleClientId) return null; // not configured → no button
-  const holder = h('div', { style: { display: 'flex', justifyContent: 'center', minHeight: '44px' } });
-  const box = h('div.stack-sm', h('div.row', h('span.grow', { style: { borderTop: '1px solid var(--border)' } }), h('span.small.muted', t('auth.or')), h('span.grow', { style: { borderTop: '1px solid var(--border)' } })), holder);
+/** Friendly messages for the sign-in errors people actually hit. */
+function loginError(e) {
+  if (e?.code === 'google_signup_required') {
+    return h('div.auth-notice', { role: 'alert' }, alertBox('info',
+      h('strong', t('auth.signup_in_app_title')),
+      h('div', t('auth.signup_in_app_text')),
+      e.details?.email ? h('div.small.mt', t('auth.google_account'), ' ', h('span.ltr', e.details.email)) : null));
+  }
+  if (e?.code === 'account_pending_approval') {
+    return h('div.auth-notice', { role: 'alert' }, alertBox('warning', h('strong', t('auth.pending_title')), h('div', t('auth.pending_text'))));
+  }
+  return formError(e);
+}
+
+function googleButton(chooseInstitution) {
+  const errBox = h('div');
+  const holder = h('div.google-btn', { style: { display: 'flex', justifyContent: 'center', minHeight: '44px' } });
+  const divider = h('div.row', h('span.grow', { style: { borderTop: '1px solid var(--border)' } }), h('span.small.muted', t('auth.or_password')), h('span.grow', { style: { borderTop: '1px solid var(--border)' } }));
+  const box = h('div.stack-sm.google-box', errBox, holder, h('div.small.muted', { style: { textAlign: 'center' } }, t('auth.google_hint')), divider);
   const send = async (idToken, institution_code) => {
     mount(errBox);
     try {
@@ -143,12 +161,16 @@ function googleButton(errBox, chooseInstitution) {
       await afterLogin(s);
     } catch (e) {
       if (e.code === 'choose_institution' && Array.isArray(e.details)) chooseInstitution(e.details, (code) => send(idToken, code));
-      else mount(errBox, formError(e));
+      else mount(errBox, loginError(e));
     }
   };
   loadGsi().then(() => {
     window.google.accounts.id.initialize({ client_id: config.googleClientId, callback: (resp) => send(resp.credential) });
-    window.google.accounts.id.renderButton(holder, { theme: 'outline', size: 'large', text: 'signin_with', locale: getLang(), width: 320 });
-  }).catch(() => { box.hidden = true; });
+    window.google.accounts.id.renderButton(holder, { theme: 'filled_blue', size: 'large', shape: 'pill', text: 'signin_with', locale: getLang(), width: 320 });
+  }).catch(() => {
+    gsiFailed = true;
+    box.hidden = true;
+    for (const b of document.querySelectorAll('.auth-card form button.btn-lg.btn-block[type=submit]')) b.classList.add('btn-primary');
+  });
   return box;
 }

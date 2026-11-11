@@ -459,3 +459,10 @@ pre.json { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .78
   .sidebar, .topbar, .page-actions, .filters { display: none !important; }
   .layout { display: block; }
 }
+
+/* ---------------------------------------------------------------- sign-up requests / applications */
+.field-error { color: var(--danger); font-size: .82rem; font-weight: 600; }
+.signup-child { border-inline-start: 3px solid var(--border); padding-inline-start: .5rem; display: flex; flex-direction: column; gap: .2rem; }
+.signup-link { padding: .45rem .6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.google-box { padding-bottom: .2rem; }
+.auth-notice .alert { margin: 0; }

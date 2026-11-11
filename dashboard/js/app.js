@@ -19,6 +19,7 @@ import * as notifications from './pages/notifications.js';
 import * as overview from './pages/overview.js';
 import * as platform from './pages/platform.js';
 import * as settings from './pages/settings.js';
+import * as signups from './pages/signups.js';
 import * as structure from './pages/structure.js';
 import * as timetable from './pages/timetable.js';
 import * as users from './pages/users.js';
@@ -58,6 +59,7 @@ const ROUTES = [
   ['account', account.render, 'any'],
   ['platform', platform.stats, 'platform'],
   ['platform/institutions', platform.institutions, 'platform'],
+  ['platform/applications', signups.applications, 'platform'],
   ['platform/plans', platform.plans, 'platform'],
   ['platform/subscriptions', platform.subscriptions, 'platform'],
   ['platform/languages', platform.languages, 'platform'],
@@ -67,6 +69,7 @@ const ROUTES = [
   ['overview', overview.render, 'overview'],
   ['users', users.list, 'users'],
   ['users/import', users.importPage, 'usersManage'],
+  ['signup-requests', signups.signupRequests, 'usersManage'],
   ['users/:id', users.detail, 'users'],
   ['parent-links', users.parentLinks, 'parentLinks'],
   ['structure', structure.render, 'structure'],
@@ -97,6 +100,7 @@ const NAV = [
   {
     group: 'nav.g_platform', when: () => isSuper() && !supportMode(), items: [
       ['#/platform', 'nav.platform_stats', 'chart', 'platform'],
+      ['#/platform/applications', 'nav.applications', 'inbox', 'platform', 'pendingInstitutions'],
       ['#/platform/institutions', 'nav.institutions', 'building', 'platform'],
       ['#/platform/plans', 'nav.plans', 'package', 'platform'],
       ['#/platform/subscriptions', 'nav.subscriptions', 'creditCard', 'platform'],
@@ -109,7 +113,8 @@ const NAV = [
   { group: 'nav.g_main', items: [['#/overview', 'nav.overview', 'home', 'overview']] },
   {
     group: 'nav.g_people', items: [
-      ['#/users', 'nav.users', 'users', 'users', 'pendingUsers'],
+      ['#/signup-requests', 'nav.signup_requests', 'inbox', 'usersManage', 'pendingUsers'],
+      ['#/users', 'nav.users', 'users', 'users'],
       ['#/parent-links', 'nav.parent_links', 'link', 'parentLinks'],
     ],
   },
@@ -242,7 +247,9 @@ async function route() {
 }
 
 // ------------------------------------------------------------------ layout
-const badgeCounts = { pendingAbsence: 0, pendingUsers: 0, unreadMessages: 0, openReports: 0 };
+const badgeCounts = { pendingAbsence: 0, pendingUsers: 0, pendingInstitutions: 0, unreadMessages: 0, openReports: 0 };
+/** The bell is shown inside an institution and to the platform admin (institution applications). */
+const hasBell = () => Boolean(state.me?.institution) || (isSuper() && !supportMode());
 
 function ensureLayout() {
   if (layout && app.contains(layout.root)) return;
@@ -279,7 +286,7 @@ function ensureLayout() {
     h('div.inst-name', instName),
     h('div.spacer'),
     langSwitch(),
-    me.institution ? bellWrap : null,
+    hasBell() ? bellWrap : null,
     userWrap);
 
   const banner = supportMode() ? h('div.banner-support', icon('alert'),
@@ -363,11 +370,12 @@ async function toggleBell(wrap) {
 
 /** Unread notifications + sidebar counters (pending absence requests, pending accounts, ...). */
 export async function refreshBadges() {
-  if (!layout || !state.me?.institution) return;
+  if (!layout || !hasBell()) return;
   const jobs = [
     api('/notifications/unread-count').then((r) => { state.unread = r.count; }),
   ];
   if (RULES.absence()) jobs.push(api('/absence-requests', { query: { status: isTeacher() && !can('absence.reopen') ? 'pending' : 'pending,needs_admin_review' } }).then((r) => { badgeCounts.pendingAbsence = r.filter((x) => x.status === 'pending' || can('absence.reopen')).length; }));
+  if (isSuper() && !supportMode() && RULES.platform()) jobs.push(api('/platform/institutions', { query: { approval_status: 'pending' } }).then((r) => { badgeCounts.pendingInstitutions = r.length; }));
   if (RULES.usersManage()) jobs.push(api('/users', { query: { status: 'pending' } }).then((r) => { badgeCounts.pendingUsers = r.length; }));
   if (RULES.moderation()) jobs.push(api('/messages/reports', { query: { status: 'open' } }).then((r) => { badgeCounts.openReports = r.length; }));
   if (RULES.messages()) jobs.push(api('/messages/conversations').then((r) => { badgeCounts.unreadMessages = r.reduce((a, c) => a + (c.unread || 0), 0); }));

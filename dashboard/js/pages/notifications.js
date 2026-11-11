@@ -14,7 +14,15 @@ export function targetOf(n) {
   if (n.type === 'exam_needs_grading') return 'exams';
   if (n.type === 'message' || n.type === 'admin_message') return d.from ? `messages/${d.from}` : 'messages';
   if (n.type === 'message_reported') return 'moderation';
-  if (n.type === 'registration_pending') return 'users?status=pending';
+  if (n.type === 'registration_pending') {
+    if (can('users.manage')) return d.user_id ? `signup-requests?user=${encodeURIComponent(d.user_id)}` : 'signup-requests';
+    return can('users.view') ? 'users?status=pending' : null;
+  }
+  if (n.type === 'institution_application') {
+    if (!can('platform.manage')) return null;
+    return d.institution_id ? `platform/applications?id=${encodeURIComponent(d.institution_id)}` : 'platform/applications';
+  }
+  if (n.type === 'institution_approved') return can('institution.settings') ? 'settings' : 'overview';
   if (n.type === 'announcement') return 'announcements';
   if (n.type === 'timetable_changed') return 'timetable';
   return null;

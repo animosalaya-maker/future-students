@@ -169,6 +169,7 @@ export async function list(el, ctx) {
     pageHead(t('nav.users'), {
       sub: countEl,
       actions: manage ? [
+        h('a.btn', { href: '#/signup-requests' }, icon('inbox'), t('nav.signup_requests')),
         h('a.btn', { href: '#/users/import' }, icon('upload'), t('users.import')),
         h('button.btn.btn-primary', { type: 'button', onclick: () => createUserDialog(reload, { role: f.role }) }, icon('plus'), t('users.create')),
       ] : null,

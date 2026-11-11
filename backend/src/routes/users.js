@@ -146,6 +146,9 @@ usersRouter.patch('/:id', requirePerm('users.manage'), async (req, res) => {
                 specialization = CASE WHEN $4 THEN $5 ELSE specialization END WHERE user_id = $1`,
         [id, b.employee_no !== undefined, b.employee_no ?? null, b.specialization !== undefined, b.specialization ?? null]);
     }
+    if (b.status === 'suspended' && target.status === 'pending') {
+      await db.query('DELETE FROM parent_student_relations WHERE parent_user_id = $1 AND verified_at IS NULL', [id]);
+    }
     if (b.status === 'suspended') await db.query('UPDATE sessions SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL', [id]);
     if (b.status === 'active' && target.status === 'pending') {
       await notify(db, req.ctx.institutionId, [id], { type: 'account_approved', title: 'تم تفعيل حسابك', body: 'يمكنك الآن تسجيل الدخول', data: {} });

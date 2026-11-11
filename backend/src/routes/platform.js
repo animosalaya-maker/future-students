@@ -85,6 +85,10 @@ platformRouter.patch('/institutions/:id', async (req, res) => {
   const b = parse(institutionSchema.partial().extend({ is_active: z.boolean().optional() }).omit({ timezone: true, default_locale: true }), req.body);
   const inst = await system(async (db) => {
     const keys = Object.keys(b);
+    if (b.is_active) {
+      const cur = (await db.query('SELECT approval_status FROM institutions WHERE id = $1', [id])).rows[0];
+      if (cur && cur.approval_status !== 'approved') throw conflict('not_approved', 'Approve the application first');
+    }
     if (!keys.length) return (await db.query('SELECT * FROM institutions WHERE id = $1', [id])).rows[0];
     const sets = keys.map((k, n) => `${k} = $${n + 2}`).join(', ');
     const i = (await db.query(`UPDATE institutions SET ${sets} WHERE id = $1 RETURNING *`, [id, ...keys.map((k) => b[k])])).rows[0];

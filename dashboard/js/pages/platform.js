@@ -8,6 +8,7 @@ import {
   modal, pageHead, searchInput, secretBox, select, statCard, statusBadge, table, textarea, toast, toastError, today,
 } from '../ui.js';
 import { auditTable } from './audit.js';
+import { approvalBadge, approveInstitutionDialog, rejectInstitutionDialog } from './signups.js';
 
 const SUB_STATUSES = ['trial', 'active', 'past_due', 'suspended', 'expired'];
 
@@ -101,28 +102,32 @@ export async function institutions(el) {
   const box = h('div');
   const reload = () => load(box, async () => {
     const rows = await api('/platform/institutions', { query: { q } });
-    return table([
+    const pending = rows.filter((i) => i.approval_status === 'pending').length;
+    return [pending ? h('div.card-body', alertBox('warning', t('plat.pending_banner', { n: fmtNum(pending) }), ' ', h('a', { href: '#/platform/applications' }, t('plat.review_applications')))) : null, table([
       { label: t('plat.institution'), render: (i) => cellTitle(i.name, h('span.code', i.code)) },
       { label: t('plat.type'), render: (i) => badge(tv('inst_type', i.type), i.type === 'university' ? 'violet plain' : 'info plain') },
       { label: t('plat.location'), render: (i) => [i.city, i.country].filter(Boolean).join('، ') || '—' },
       { label: t('plat.principal'), render: (i) => i.principal_name || h('button.btn.btn-sm', { type: 'button', onclick: () => principalDialog(i, reload) }, icon('plus'), t('plat.add_principal')) },
       { label: t('plat.subscription'), render: (i) => statusBadge(i.subscription_status) },
-      { label: t('users.status'), render: (i) => (i.is_active ? badge(tv('status', 'active'), 'success') : badge(t('plat.suspended'), 'danger')) },
+      { label: t('users.status'), render: (i) => approvalBadge(i) },
       { label: t('users.created_at'), render: (i) => fmtDate(i.created_at) },
       {
-        label: '', class: 'actions', render: (i) => h('div.row.nowrap-row', { style: { justifyContent: 'flex-end' } },
-          h('button.btn.btn-sm.btn-primary', { type: 'button', title: t('plat.enter_hint'), onclick: () => enterInstitution(i) }, icon('enter', 'flip-rtl'), t('plat.enter')),
+        label: '', class: 'actions', render: (i) => (i.approval_status === 'pending' ? h('div.row.nowrap-row', { style: { justifyContent: 'flex-end' } },
+          h('button.btn.btn-sm.btn-success', { type: 'button', onclick: () => approveInstitutionDialog(i, reload) }, icon('check'), t('plat.approve')),
+          h('button.btn.btn-sm.btn-danger', { type: 'button', onclick: () => rejectInstitutionDialog(i, reload) }, icon('x'), t('plat.reject')),
+          h('button.btn.btn-sm', { type: 'button', title: t('common.edit'), onclick: () => institutionDialog(i, reload) }, icon('edit'))) : h('div.row.nowrap-row', { style: { justifyContent: 'flex-end' } },
+          i.approval_status === 'rejected' ? null : h('button.btn.btn-sm.btn-primary', { type: 'button', title: t('plat.enter_hint'), onclick: () => enterInstitution(i) }, icon('enter', 'flip-rtl'), t('plat.enter')),
           h('button.btn.btn-sm', { type: 'button', title: t('common.edit'), onclick: () => institutionDialog(i, reload) }, icon('edit')),
           i.principal_name ? h('button.btn.btn-sm', { type: 'button', title: t('plat.add_principal'), onclick: () => principalDialog(i, reload) }, icon('user')) : null,
-          h('button.btn.btn-sm', {
+          i.approval_status === 'rejected' ? null : h('button.btn.btn-sm', {
             type: 'button', class: i.is_active ? null : 'btn-success', title: i.is_active ? t('plat.suspend') : t('plat.activate'),
             onclick: async () => {
               if (!(await confirmDialog(i.is_active ? t('plat.suspend_confirm', { name: i.name }) : t('plat.activate_confirm', { name: i.name }), { danger: i.is_active }))) return;
               try { await api(`/platform/institutions/${i.id}`, { method: 'PATCH', body: { is_active: !i.is_active } }); reload(); } catch (e) { toastError(e); }
             },
-          }, icon(i.is_active ? 'ban' : 'check'))),
+          }, icon(i.is_active ? 'ban' : 'check')))),
       },
-    ], rows, { empty: emptyState(t('plat.no_institutions'), { iconName: 'building' }) });
+    ], rows, { empty: emptyState(t('plat.no_institutions'), { iconName: 'building' }) })];
   });
   mount(el,
     pageHead(t('nav.institutions'), { sub: t('plat.institutions_sub'), actions: h('button.btn.btn-primary', { type: 'button', onclick: () => institutionDialog(null, reload) }, icon('plus'), t('plat.create_institution')) }),

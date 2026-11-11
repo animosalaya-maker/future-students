@@ -243,8 +243,10 @@ authRouter.post('/google/register', async (req, res) => {
        VALUES ($1,$2,$3,$4,$5,'pending',$6,$7) RETURNING *`,
       [inst.id, fullName, g.email, b.phone || null, g.sub, b.locale || 'ar', { role: b.role, student_no: b.student_no || null, children: b.children || [] }])).rows[0];
     await db.query('INSERT INTO user_roles (user_id, role, institution_id) VALUES ($1,$2,$3)', [u.id, role, inst.id]);
+    let studentNoTaken = false;
     if (role === 'student') {
-      const taken = b.student_no && (await db.query('SELECT 1 FROM students WHERE institution_id = $1 AND student_no = $2', [inst.id, b.student_no])).rows.length;
+      const taken = Boolean(b.student_no && (await db.query('SELECT 1 FROM students WHERE institution_id = $1 AND student_no = $2', [inst.id, b.student_no])).rows.length);
+      studentNoTaken = taken;
       await db.query('INSERT INTO students (user_id, institution_id, student_no, is_minor) VALUES ($1,$2,$3,$4)', [u.id, inst.id, taken ? null : b.student_no || null, inst.type !== 'university']);
     }
     if (role === 'teacher' || role === 'professor') await db.query('INSERT INTO teachers (user_id, institution_id) VALUES ($1,$2)', [u.id, inst.id]);
@@ -280,6 +282,7 @@ authRouter.post('/google/register', async (req, res) => {
       role,
       institution: { name: inst.name, code: inst.code, type: inst.type },
       child_links: childLinks,
+      student_no_taken: studentNoTaken, // number kept off the account; the school assigns it
     };
   });
   res.status(201).json(out);
