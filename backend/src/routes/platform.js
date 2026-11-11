@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { system } from '../db.js';
 import { audit } from '../lib/audit.js';
+import { notify } from '../lib/notify.js';
 import { conflict, notFound } from '../lib/errors.js';
 import { hashPassword, randomToken } from '../lib/password.js';
 import { parse, phone, uuid, z } from '../lib/validate.js';
@@ -55,8 +56,9 @@ platformRouter.get('/institutions', async (req, res) => {
   const q = req.query.q ? `%${req.query.q}%` : null;
   const rows = await system(async (db) => (await db.query(
     `SELECT i.*, u.full_name AS principal_name FROM institutions i LEFT JOIN users u ON u.id = i.principal_user_id
-      WHERE ($1::text IS NULL OR i.name ILIKE $1 OR i.code ILIKE $1) ORDER BY i.created_at DESC`,
-    [q],
+      WHERE ($1::text IS NULL OR i.name ILIKE $1 OR i.code ILIKE $1) AND ($2::text IS NULL OR i.approval_status = $2)
+      ORDER BY (i.approval_status = 'pending') DESC, i.created_at DESC`,
+    [q, req.query.approval_status || null],
   )).rows);
   res.json(rows);
 });
@@ -91,6 +93,40 @@ platformRouter.patch('/institutions/:id', async (req, res) => {
     return i;
   });
   res.json(inst);
+});
+
+/** Approve a school/university that a principal applied for with Google sign-up: activates it and its principal. */
+platformRouter.post('/institutions/:id/approve', async (req, res) => {
+  const id = parse(uuid, req.params.id);
+  const b = parse(z.object({ code: z.string().regex(/^[a-z0-9-]{2,40}$/).optional(), note: z.string().max(1000).optional() }), req.body);
+  const inst = await system(async (db) => {
+    const cur = (await db.query('SELECT * FROM institutions WHERE id = $1 FOR UPDATE', [id])).rows[0];
+    if (!cur) throw notFound();
+    if (cur.approval_status !== 'pending') throw conflict('not_pending', `Institution is ${cur.approval_status}`);
+    if (b.code && (await db.query('SELECT 1 FROM institutions WHERE code = $1 AND id <> $2', [b.code, id])).rows.length) throw conflict('duplicate_code');
+    const i = (await db.query(
+      `UPDATE institutions SET approval_status = 'approved', approved_at = now(), approved_by = $2, approval_note = $3,
+              is_active = true, code = coalesce($4, code) WHERE id = $1 RETURNING *`, [id, req.ctx.userId, b.note || null, b.code || null])).rows[0];
+    if (i.principal_user_id) {
+      await db.query("UPDATE users SET status = 'active' WHERE id = $1 AND status = 'pending'", [i.principal_user_id]);
+      await notify(db, id, [i.principal_user_id], { type: 'institution_approved', title: 'تمت الموافقة على مؤسستك', body: `${i.name} – رمز المؤسسة: ${i.code}`, data: { institution_id: id, code: i.code } });
+    }
+    await audit(db, { ...req.ctx, institutionId: id }, 'institution.approved', 'institution', id, b);
+    return i;
+  });
+  res.json(inst);
+});
+
+platformRouter.post('/institutions/:id/reject', async (req, res) => {
+  const id = parse(uuid, req.params.id);
+  const { note } = parse(z.object({ note: z.string().min(3).max(1000) }), req.body);
+  await system(async (db) => {
+    const cur = (await db.query("UPDATE institutions SET approval_status = 'rejected', approval_note = $2, is_active = false WHERE id = $1 AND approval_status = 'pending' RETURNING *", [id, note])).rows[0];
+    if (!cur) throw notFound();
+    if (cur.principal_user_id) await db.query("UPDATE users SET status = 'suspended' WHERE id = $1", [cur.principal_user_id]);
+    await audit(db, { ...req.ctx, institutionId: id }, 'institution.rejected', 'institution', id, { note });
+  });
+  res.json({ ok: true });
 });
 
 // Create the principal / president account of an institution.

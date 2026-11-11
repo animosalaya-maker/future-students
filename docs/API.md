@@ -19,7 +19,9 @@ Roles: `super_admin, school_principal, university_president, vice_principal, sup
 | POST | `/login` | `{identifier, password, institution_code?}` | identifier = email or E.164 phone. 409 `choose_institution` with `details:[{code,name}]` when the person has accounts in several institutions → resend with `institution_code`. 429 `login_locked` after 5 failures / 15 min |
 | POST | `/otp/request` | `{phone}` | Sends a 6-digit SMS code (5 min). In development the response includes `dev_code` |
 | POST | `/otp/verify` | `{phone, code, institution_code?}` | → session |
-| POST | `/google` | `{id_token, institution_code?}` | Google ID token (Google Sign-In / Firebase). Needs `GOOGLE_CLIENT_IDS` |
+| POST | `/google` | `{id_token, institution_code?}` | Google ID token (Google Sign-In / Firebase). Needs `GOOGLE_CLIENT_IDS`. No account yet → 404 `google_signup_required` with `details: {signup_token (30 min), email, full_name}` |
+| GET | `/institutions?q=` | – | Public search (2+ chars) of approved institutions that accept sign-ups → `[{code, name, type, city, country}]` |
+| POST | `/google/register` | `{signup_token, role: parent/student/teacher/staff/principal, full_name?, phone?, locale?, institution_code (not principal), student_no? (student), children?: [{student_no, date_of_birth, relation}] (parent), new_institution?: {name, type: school/university, country?, city?, phone?, address?} (principal)}` | Creates a **pending** account. `teacher` becomes `professor` at a university. A principal applies for a NEW institution (pending until the platform admin approves). → `{status:'pending', waiting_for: institution/platform, role, institution{name, code, type}, child_links[{student_no, found}]}`. Errors: `signup_expired`, `institution_not_found`, `registration_closed`, `duplicate_account`, `new_institution_required` |
 | POST | `/refresh` | `{refresh_token}` | → new session (old refresh token is revoked; reuse revokes all sessions) |
 | POST | `/logout` | `{device_token?}` | auth required |
 | POST | `/logout-all` | – | |
@@ -47,7 +49,7 @@ Types: `assignment_created, assignment_updated, assignment_due_soon, assignment_
 
 ## Platform (super admin) — `/api/platform`
 `GET /stats` (schools, universities, teachers, students, parents, active_users_7d, open_errors) · `GET /usage` (per institution)
-`GET/POST /institutions` · `PATCH /institutions/:id` (`is_active:false` suspends; `subscription_status`) · `POST /institutions/:id/principal` `{full_name, email|phone, password?}` → `{user, temporary_password}`
+`GET/POST /institutions` (`?approval_status=pending` for applications) · `POST /institutions/:id/approve {code?, note?}` (activates the institution and its principal) · `POST /institutions/:id/reject {note}` · `PATCH /institutions/:id` (`is_active:false` suspends; `subscription_status`) · `POST /institutions/:id/principal` `{full_name, email|phone, password?}` → `{user, temporary_password}`
 `GET/POST /plans` · `PATCH /plans/:id` · `GET/POST /subscriptions` · `GET/POST /payments` · `GET /languages` · `PUT /languages/:code` · `GET /settings` · `PUT /settings/:key {value}` · `GET /errors` · `POST /errors/:id/resolve` · `GET /audit?institution_id&action&before_id` (200 per page)
 
 Institution body: `{name, code (a-z0-9-), type: school|university, country?, city?, address?, phone?, email?, subscription_status?, timezone?, default_locale?}`
@@ -63,7 +65,7 @@ Sections (class groups, e.g. "الصف الأول – A"): `GET /sections` (only
 ## Users — `/api/users`
 - `GET /?role=&q=&status=&section_id=` → `[{id, full_name, email, phone, status, roles[], student_no, section_id, section_name, last_active_at}]`
 - `POST /` `{full_name, email?, phone?, password?, roles[], student_no?, section_id?, date_of_birth?, employee_no?, specialization?, children?[], relation?}` → `{user, temporary_password}`. 409 `duplicate_account`.
-- `GET /:id` (profile, student info, parents, children, teaching) · `PATCH /:id` `{full_name?, email?, phone?, status: active|suspended, roles?, student_no?, date_of_birth?, employee_no?, specialization?}` (activating a `pending` user approves the registration) · `POST /:id/reset-password` → `{temporary_password}`
+- `GET /:id` (profile, student info, parents, children, teaching) · `PATCH /:id` `{full_name?, email?, phone?, status: active|suspended, roles?, student_no?, date_of_birth?, employee_no?, specialization?}` (activating a `pending` user approves the registration; pending users carry `signup_note {role, student_no, children}`) · `POST /:id/reset-password` → `{temporary_password}`
 - `POST /import` multipart `file` (.xlsx/.csv), `?dry_run=true`. Columns (Arabic or English headers): `full_name|الاسم, email|البريد, phone|الهاتف, role|الدور (طالب/مدرس/دكتور/ولي أمر/موظف), student_no|رقم الطالب, section|الشعبة ("الصف الأول – A"), password, parent_of|رقم الابن`. → `{total, created, failed, results:[{row, ok, error?, temporary_password?}]}`
 - `POST /:id/enroll {section_id}` · `POST /:id/parental-consent`
 

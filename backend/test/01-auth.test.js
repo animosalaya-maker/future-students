@@ -76,6 +76,7 @@ describe('authentication', () => {
 
   it('self registration stays pending until an admin approves it', async () => {
     const school = await as('principal@demo-school.test');
+    await school.patch('/api/institution', { settings: { allow_self_registration: false } });
     const closed = await request('POST', '/api/auth/register', { body: { institution_code: 'demo-school', role: 'parent', full_name: 'New Parent', email: 'newparent@test.example', password: 'Parent123' } });
     assert.equal(closed.status, 403);
     await school.patch('/api/institution', { settings: { allow_self_registration: true } });

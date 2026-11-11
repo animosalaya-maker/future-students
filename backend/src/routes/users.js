@@ -39,7 +39,7 @@ usersRouter.get('/', requirePerm('users.view', 'users.manage'), async (req, res)
   const status = req.query.status || null;
   const sectionId = req.query.section_id || null;
   const rows = await req.tx(async (db) => (await db.query(
-    `SELECT u.id, u.full_name, u.email, u.phone, u.status, u.last_active_at, u.created_at,
+    `SELECT u.id, u.full_name, u.email, u.phone, u.status, u.last_active_at, u.created_at, u.signup_note,
             array_agg(DISTINCT r.role) AS roles,
             st.student_no, e.section_id, (c.name || ' – ' || s.name) AS section_name
        FROM users u JOIN user_roles r ON r.user_id = u.id
