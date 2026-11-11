@@ -1,0 +1,48 @@
+# Local / single-server deployment: PostgreSQL + API (which also serves the web dashboard) + daily backups.
+# Usage:  cp .env.example .env  (fill secrets)  &&  docker compose up -d
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres                       # superuser: only for init and backups
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?set DB_ADMIN_PASSWORD in .env}
+      APP_DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./deploy/init-db.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://edu:${DB_PASSWORD}@db:5432/edu
+      STORAGE_DIR: /data/storage
+    volumes:
+      - files:/data/storage
+    ports:
+      - "4000:4000"
+
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on: [db]
+    environment:
+      PGPASSWORD: ${DB_ADMIN_PASSWORD}
+      RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+    volumes:
+      - backups:/backups
+      - files:/data/storage:ro
+      - ./backend/scripts/backup.sh:/backup.sh:ro
+    entrypoint: ["/bin/sh", "-c", "while true; do DATABASE_URL=postgres://postgres@db:5432/edu BACKUP_DIR=/backups STORAGE_DIR=/data/storage sh /backup.sh; sleep 86400; done"]
+
+volumes:
+  dbdata:
+  files:
+  backups:
