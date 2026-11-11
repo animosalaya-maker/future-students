@@ -4,7 +4,7 @@ import { pool } from './db.js';
 import { startScheduler } from './scheduler.js';
 import { migrate } from '../scripts/migrate.js';
 
-await migrate();
+if (process.env.SKIP_MIGRATE !== 'true') await migrate();
 
 // Institution isolation relies on row-level security; superusers and BYPASSRLS roles skip it.
 const role = (await pool.query('SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user')).rows[0];

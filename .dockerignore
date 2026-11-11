@@ -1,0 +1,7 @@
+node_modules
+**/node_modules
+mobile
+.git
+backend/storage
+backend/.test-storage
+docs/screenshots

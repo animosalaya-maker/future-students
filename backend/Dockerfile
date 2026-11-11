@@ -10,4 +10,4 @@ USER node
 ENV STORAGE_DIR=/data/storage PORT=4000
 EXPOSE 4000
 HEALTHCHECK --interval=30s --timeout=5s CMD wget -qO- http://localhost:4000/health || exit 1
-CMD ["node", "src/server.js"]
+CMD ["node", "scripts/start.js"]
