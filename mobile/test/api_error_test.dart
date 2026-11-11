@@ -4,8 +4,11 @@ import 'package:edu_mobile/core/error_text.dart';
 import 'package:edu_mobile/l10n/app_localizations_ar.dart';
 import 'package:edu_mobile/l10n/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 void main() {
+  setUpAll(() => initializeDateFormatting('en'));
+
   group('ApiError.fromBody', () {
     test('parses code, message and object details', () {
       final e = ApiError.fromBody({

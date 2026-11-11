@@ -45,8 +45,8 @@ void main() {
     final field = tester.getRect(find.byKey(const Key('identifier')));
     final screen = tester.getRect(find.byType(LoginScreen));
     expect((screen.right - field.right) - (field.left - screen.left), closeTo(0, 1), reason: 'centered column');
-    final label = tester.getRect(find.text('البريد الإلكتروني أو رقم الهاتف'));
-    expect(label.center.dx, greaterThan(field.center.dx), reason: 'label starts on the right in RTL');
+    final icon = tester.getRect(find.descendant(of: find.byKey(const Key('identifier')), matching: find.byIcon(Icons.person_outline)));
+    expect(icon.center.dx, greaterThan(field.center.dx), reason: 'leading icon sits on the right in RTL');
   });
 
   testWidgets('login screen is left-to-right in English and Turkish', (tester) async {
