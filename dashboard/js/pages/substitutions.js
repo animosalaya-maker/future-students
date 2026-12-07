@@ -66,7 +66,7 @@ async function dayView(el, { manage, getDate, setDate }) {
       statCard({ label: tv('sub.status', 'open'), value: count('open'), iconName: 'alert', tone: count('open') ? 'warning' : 'success' }),
       statCard({ label: tv('sub.status', 'free_period'), value: count('free_period'), iconName: 'clock', tone: 'info' })));
     mount(listBox, table([
-      { label: t('tt.period'), render: (r) => h('div', h('strong', fmtNum(r.period_no)), h('div.cell-sub.ltr', `${fmtTime(r.starts_at)}–${fmtTime(r.ends_at)}`)) },
+      { label: t('tt.period'), render: (r) => h('div', h('strong', fmtNum(r.period_no)), h('div.cell-sub', h('span.ltr', `${fmtTime(r.starts_at)}–${fmtTime(r.ends_at)}`))) },
       { label: t('struct.section'), render: (r) => cellTitle(r.section_name, r.subject_name) },
       { label: t('sub.absent_teacher'), render: (r) => r.original_teacher_name },
       { label: t('sub.substitute'), render: (r) => (r.status === 'assigned' ? h('strong', r.substitute_name) : r.status === 'free_period' ? h('span.muted', r.note || t('sub.free_note_none')) : h('span.muted', '—')) },
@@ -261,7 +261,7 @@ export async function myCoversCard() {
   const rows = await api('/substitutions/mine').catch(() => []);
   return card(cardHead(t('sub.my_covers'), rows.length ? badge(fmtNum(rows.length), 'violet') : null), table([
     { label: t('tt.date'), render: (r) => h('div', h('strong', fmtDate(r.date, { weekday: 'short', day: 'numeric', month: 'short' }))) },
-    { label: t('tt.period'), render: (r) => h('div', fmtNum(r.period_no), h('div.cell-sub.ltr', `${fmtTime(r.starts_at)}–${fmtTime(r.ends_at)}`)) },
+    { label: t('tt.period'), render: (r) => h('div', fmtNum(r.period_no), h('div.cell-sub', h('span.ltr', `${fmtTime(r.starts_at)}–${fmtTime(r.ends_at)}`))) },
     { label: t('tt.subject'), render: (r) => cellTitle(r.subject_name, r.section_name) },
     { label: t('sub.instead'), render: (r) => r.original_teacher_name },
   ], rows, { empty: emptyState(t('sub.no_covers'), { iconName: 'calendar' }) }));

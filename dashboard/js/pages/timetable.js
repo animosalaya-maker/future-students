@@ -1,7 +1,7 @@
 // Weekly timetable grid per section + one-off date changes. Clashes (409) are shown in the dialog.
 import { api } from '../api.js';
 import { h, icon, mount } from '../dom.js';
-import { dayName, fmtDateLong, fmtNum, fmtTime, t } from '../i18n.js';
+import { dayName, fmtDate, fmtDateLong, fmtNum, fmtTime, t } from '../i18n.js';
 import { can, isTeacher, lookups } from '../state.js';
 import { hue } from './autoschedule.js';
 import { periodMarks, subBadge } from './substitutions.js';
@@ -97,7 +97,7 @@ export async function render(el, ctx) {
     const days = weekend || weekly.some((p) => p.day_of_week > 4) ? [0, 1, 2, 3, 4, 5, 6] : [0, 1, 2, 3, 4];
     const maxNo = Math.max(7, ...weekly.map((p) => p.period_no));
     const grid = h('div.tt', { style: { gridTemplateColumns: `56px repeat(${days.length}, minmax(120px, 1fr))` } },
-      h('div'), days.map((d) => h('div.tt-h', { class: d === onDow ? 'on-date' : null }, dayName(d), d === onDow ? h('div.small', fmtDateLong(onDate)) : null)));
+      h('div'), days.map((d) => h('div.tt-h', { class: d === onDow ? 'on-date' : null }, dayName(d), d === onDow ? h('div.small', fmtDate(onDate)) : null)));
     for (let n = 1; n <= maxNo; n++) {
       grid.append(h('div.tt-p', n));
       for (const d of days) {
@@ -161,7 +161,7 @@ export function myDayCard(el, date) {
   const draw = () => load(box, async () => {
     const my = await api('/timetables/my', { query: { date: dateIn.value || today() } });
     return table([
-      { label: t('tt.period'), render: (p) => h('div', h('strong', p.period_no), h('div.cell-sub.ltr', `${fmtTime(p.starts_at)}–${fmtTime(p.ends_at)}`)) },
+      { label: t('tt.period'), render: (p) => h('div', h('strong', p.period_no), h('div.cell-sub', h('span.ltr', `${fmtTime(p.starts_at)}–${fmtTime(p.ends_at)}`))) },
       { label: t('tt.subject'), render: (p) => cellTitle(p.subject_name, p.section_name) },
       { label: t('tt.room'), render: (p) => p.room_name || '—' },
       { label: '', render: (p) => periodMarks(p) },
