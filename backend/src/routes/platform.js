@@ -6,10 +6,12 @@ import { conflict, notFound } from '../lib/errors.js';
 import { hashPassword, randomToken } from '../lib/password.js';
 import { parse, phone, uuid, z } from '../lib/validate.js';
 import { requirePerm } from '../middleware/auth.js';
+import { platformInsightsRouter } from './platform-insights.js';
 
 // Super-admin only. These run with RLS bypass because they span institutions.
 export const platformRouter = Router();
 platformRouter.use(requirePerm('platform.manage'));
+platformRouter.use(platformInsightsRouter);
 
 platformRouter.get('/stats', async (_req, res) => {
   const stats = await system(async (db) => (await db.query(`

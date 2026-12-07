@@ -23,6 +23,7 @@ import * as monitoring from './pages/monitoring.js';
 import * as notifications from './pages/notifications.js';
 import * as overview from './pages/overview.js';
 import * as platform from './pages/platform.js';
+import * as owner from './pages/owner.js';
 import * as settings from './pages/settings.js';
 import * as signups from './pages/signups.js';
 import * as staff from './pages/staff.js';
@@ -75,6 +76,9 @@ const ROUTES = [
   ['change-password', account.changePassword, 'any', { bare: true }],
   ['account', account.render, 'any'],
   ['platform', platform.stats, 'platform'],
+  ['platform/owner', owner.overview, 'platform'],
+  ['platform/teachers', owner.teachers, 'platform'],
+  ['platform/teachers/:id', owner.teacher, 'platform'],
   ['platform/institutions', platform.institutions, 'platform'],
   ['platform/applications', signups.applications, 'platform'],
   ['platform/plans', platform.plans, 'platform'],
@@ -126,6 +130,8 @@ const ROUTES = [
 const NAV = [
   {
     group: 'nav.g_platform', when: () => isSuper() && !supportMode(), items: [
+      ['#/platform/owner', 'nav.owner', 'home', 'platform'],
+      ['#/platform/teachers', 'nav.all_teachers', 'user', 'platform'],
       ['#/platform', 'nav.platform_stats', 'chart', 'platform'],
       ['#/platform/applications', 'nav.applications', 'inbox', 'platform', 'pendingInstitutions'],
       ['#/platform/institutions', 'nav.institutions', 'building', 'platform'],
@@ -219,7 +225,7 @@ function match(path) {
 }
 
 function homePath() {
-  if (isSuper() && !supportMode()) return 'platform';
+  if (isSuper() && !supportMode()) return 'platform/owner';
   return 'overview';
 }
 

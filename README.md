@@ -55,7 +55,7 @@ cd backend
 sudo -u postgres psql -c "CREATE DATABASE edu_test OWNER edu;"   # مرة واحدة
 npm test
 ```
-137 اختباراً للخادم (+ 86 اختباراً لتطبيق Flutter: `cd mobile && flutter test`) تعمل على قاعدة بيانات حقيقية (تُمسح وتُبنى من جديد في كل تشغيل)، وتعمل تلقائياً على GitHub Actions. التفاصيل وربطها بشرط التسليم النهائي في [`docs/TESTING.md`](docs/TESTING.md).
+142 اختباراً للخادم (+ 86 اختباراً لتطبيق Flutter: `cd mobile && flutter test`) تعمل على قاعدة بيانات حقيقية (تُمسح وتُبنى من جديد في كل تشغيل)، وتعمل تلقائياً على GitHub Actions. التفاصيل وربطها بشرط التسليم النهائي في [`docs/TESTING.md`](docs/TESTING.md).
 
 ## النشر على السيرفر (Hetzner)
 

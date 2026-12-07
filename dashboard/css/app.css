@@ -630,3 +630,7 @@ ol.stops li::before { content: ""; background: #fff; }
 .rt-hour:first-child { transform: none; }
 .rt-hour:last-child { transform: translateX(-100%); }
 .table td.num { white-space: nowrap; }
+
+/* paging under long tables */
+.pager { display: flex; gap: .6rem; align-items: center; justify-content: flex-end; padding: .8rem 1.2rem; border-top: 1px solid var(--border); flex-wrap: wrap; }
+.pager .muted { margin-inline-end: auto; }
