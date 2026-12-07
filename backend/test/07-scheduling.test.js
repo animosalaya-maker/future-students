@@ -292,3 +292,20 @@ describe('university GPA', () => {
     assert.deepEqual(r.subjects.map((x) => x.letter).sort(), ['A', 'C']);
   });
 });
+
+describe('leave approved → teacher absence with substitutes', () => {
+  it('approving a teacher leave records the absence and plans covers', async () => {
+    const lang = await as('teacher.lang@demo-school.test');
+    const d = await dateIn(30);
+    const leave = await lang.post('/api/staff/leaves', { kind: 'sick', starts_on: d, ends_on: d, reason: 'عملية' });
+    assert.equal(leave.status, 201, JSON.stringify(leave.body));
+    const principal = await as('principal@demo-school.test');
+    const ok = await principal.post(`/api/staff/leaves/${leave.body.id}/approve`, {});
+    assert.equal(ok.status, 200, JSON.stringify(ok.body));
+    const abs = (await principal.get(`/api/teacher-absences?from=${d}&to=${d}`)).body.find((a) => a.source === 'leave');
+    assert.ok(abs, 'absence created from the leave');
+    assert.equal(abs.teacher_name, 'الآنسة هدى (عربي وإنجليزي)');
+    const lessons = (await lang.get(`/api/timetables/my?date=${d}`)).body.periods.length;
+    assert.equal(abs.lessons, lessons);
+  });
+});

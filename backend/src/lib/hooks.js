@@ -2,15 +2,18 @@
  * Cross-module integration hooks. Each hook runs inside the caller's tenant transaction (db),
  * so whatever it writes commits or rolls back together with the triggering change.
  */
+import { createTeacherAbsence } from './substitutions.js';
 
 /**
- * Called when a teacher's / professor's leave request is approved (routes/staff.js).
- * Stub: the scheduling module (teacher absences & substitutions) replaces this body.
- * @param {import('pg').PoolClient} db tenant-scoped transaction client
- * @param {object} ctx request context of the approver
- * @param {{teacherUserId: string, startsOn: string, endsOn: string, reason: string|null, leaveId: string}} leave
+ * Called when a teacher's / professor's leave request is approved (routes/staff.js):
+ * records the absence and assigns substitute teachers to every lesson in those days.
+ * An existing overlapping absence (e.g. entered by hand) is kept as is.
  */
-// eslint-disable-next-line no-unused-vars
 export async function onTeacherLeaveApproved(db, ctx, { teacherUserId, startsOn, endsOn, reason, leaveId }) {
-  // no-op
+  try {
+    return await createTeacherAbsence(db, ctx, { teacherId: teacherUserId, startsOn, endsOn, reason, source: 'leave', leaveId, autoAssign: true });
+  } catch (e) {
+    if (e.code === 'absence_overlaps' || e.code === 'not_a_teacher') return null;
+    throw e;
+  }
 }

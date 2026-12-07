@@ -29,6 +29,15 @@
 | `messages.send` | Send direct messages |  | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |  | ✅ | ✅ |
 | `messages.moderate` | Handle message reports, hide messages |  | ✅ | ✅ | ✅ |  |  |  |  |  |  |
 | `certificates.issue` | Issue certificates |  | ✅ | ✅ | ✅ |  |  |  |  |  |  |
+| `fees.manage` | Fee plans, invoices, payments, receipts and refunds (accountant work) |  | ✅ | ✅ | ✅ |  |  |  |  |  | ✅ |
+| `fees.view` | View invoices, balances and fee reports of all students |  | ✅ | ✅ | ✅ |  |  |  |  |  | ✅ |
+| `transport.manage` | Buses, routes, stops, riders and trip records |  | ✅ | ✅ | ✅ |  |  |  |  |  | ✅ |
+| `library.manage` | Library catalog, loans, returns and reservations |  | ✅ | ✅ | ✅ |  |  |  |  |  | ✅ |
+| `admissions.manage` | Review admission applications and enroll accepted applicants |  | ✅ | ✅ | ✅ |  |  |  |  |  | ✅ |
+| `staff.manage` | Staff profiles and approval of leave requests |  | ✅ | ✅ | ✅ |  |  |  |  |  |  |
+| `leave.request` | Submit own leave requests |  | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |  |  | ✅ |
+| `bookings.create` | Book rooms and labs |  | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |  |  | ✅ |
+| `bookings.manage` | Approve, reject and cancel room bookings |  | ✅ | ✅ | ✅ |  |  |  |  |  | ✅ |
 
 ## قيود إضافية على مستوى البيانات (فوق الجدول)
 
