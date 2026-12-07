@@ -1,5 +1,6 @@
 import { system, withTx } from './db.js';
 import { notify, parentsOf } from './lib/notify.js';
+import { runFeeReminders } from './routes/fees.js';
 
 /**
  * Background jobs. Safe with several API instances: each run takes a Postgres advisory lock.
@@ -53,6 +54,7 @@ export function startScheduler() {
   const tick = () => {
     locked(424201, runDueReminders).catch((e) => console.error('reminders failed', e));
     locked(424202, runCleanup).catch((e) => console.error('cleanup failed', e));
+    locked(424261, runFeeReminders).catch((e) => console.error('fee reminders failed', e));
   };
   setTimeout(tick, 5_000).unref();
   setInterval(tick, 10 * 60_000).unref();

@@ -28,7 +28,20 @@ gradesRouter.get('/student/:id', async (req, res) => {
     const subjects = Object.values(bySubject).map((s) => ({ ...s, percent: s.max ? Math.round((s.score / s.max) * 1000) / 10 : null }));
     const overall = subjects.length ? Math.round((subjects.reduce((a, s) => a + (s.percent || 0), 0) / subjects.length) * 10) / 10 : null;
     const certificates = (await db.query('SELECT id, title, file_id, issued_at FROM certificates WHERE student_user_id = $1 ORDER BY issued_at DESC', [id])).rows;
-    return { student_id: id, subjects, overall_percent: overall, certificates };
+    // universities: GPA on a 4.0 scale, weighted by course credits
+    let gpa = null;
+    if (req.ctx.institutionType === 'university') {
+      const credits = Object.fromEntries((await db.query('SELECT id, coalesce(credits, 1)::float AS c FROM subjects WHERE id = ANY($1)', [subjects.map((x) => x.subject_id)])).rows.map((r) => [r.id, r.c]));
+      let pts = 0; let total = 0;
+      for (const x of subjects) {
+        if (x.percent == null) continue;
+        const c = credits[x.subject_id] || 1;
+        x.credits = c; x.grade_points = gradePoints(x.percent); x.letter = letter(x.percent);
+        pts += x.grade_points * c; total += c;
+      }
+      gpa = total ? Math.round((pts / total) * 100) / 100 : null;
+    }
+    return { student_id: id, subjects, overall_percent: overall, gpa, certificates };
   });
   res.json(out);
 });
@@ -118,3 +131,7 @@ gradesRouter.post('/certificates', requirePerm('certificates.issue'), async (req
   });
   res.status(201).json(out);
 });
+
+const SCALE = [[90, 4.0, 'A'], [85, 3.5, 'B+'], [80, 3.0, 'B'], [75, 2.5, 'C+'], [70, 2.0, 'C'], [65, 1.5, 'D+'], [60, 1.0, 'D'], [0, 0, 'F']];
+export const gradePoints = (percent) => SCALE.find(([min]) => percent >= min)[1];
+export const letter = (percent) => SCALE.find(([min]) => percent >= min)[2];

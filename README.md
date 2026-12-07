@@ -57,13 +57,15 @@ npm test
 ```
 72 اختباراً للخادم (+ 34 اختباراً لتطبيق Flutter: `cd mobile && flutter test`) تعمل على قاعدة بيانات حقيقية (تُمسح وتُبنى من جديد في كل تشغيل)، وتعمل تلقائياً على GitHub Actions. التفاصيل وربطها بشرط التسليم النهائي في [`docs/TESTING.md`](docs/TESTING.md).
 
-## النشر
+## النشر على السيرفر (Hetzner)
 
-- **Docker:** `cp .env.example .env` ثم املأ الأسرار، ثم `docker compose up -d` (قاعدة بيانات + الخادم ولوحة التحكم + نسخ احتياطي يومي). ثم أنشئ مدير المنصة: `docker compose exec api npm run seed` مع `SUPER_ADMIN_EMAIL` و `SUPER_ADMIN_PASSWORD`.
-- **منصات مثل Railway / Render:** خدمة Node من مجلد `backend` + PostgreSQL مُدار + قرص دائم لـ `STORAGE_DIR`.
-- ضع الخادم خلف HTTPS (load balancer / proxy)، و`PUBLIC_BASE_URL` بعنوان https.
-- النسخ الاحتياطي والاستعادة: [`docs/DATABASE.md`](docs/DATABASE.md#النسخ-الاحتياطي-والاستعادة).
-- التطبيق: [`mobile/README.md`](mobile/README.md).
+خطوات كاملة بالعربي في [`deploy/HETZNER.md`](deploy/HETZNER.md). باختصار:
+```bash
+git clone https://github.com/animosalaya-maker/future-students.git && cd future-students
+sudo ./deploy/install.sh      # أول مرة: Docker + جدار ناري + أسرار عشوائية + HTTPS تلقائي
+./deploy/update.sh            # كل تحديث
+```
+- التطبيق: [`mobile/README.md`](mobile/README.md) — عنوان الخادم هو `https://الدومين`.
 
 ## الوثائق
 - [API](docs/API.md) · [الصلاحيات](docs/PERMISSIONS.md) · [قاعدة البيانات والعزل](docs/DATABASE.md) · [الأمان](docs/SECURITY.md) · [الاختبارات](docs/TESTING.md)

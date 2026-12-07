@@ -92,6 +92,10 @@ export async function canAccessFile(db, ctx, fileId) {
 
   const logo = (await db.query('SELECT 1 FROM institutions WHERE logo_file_id = $1', [fileId])).rows[0];
   if (logo) return f;
+
+  // e-book of the institution library: readable by every member of the institution (RLS scopes the lookup)
+  const book = (await db.query('SELECT 1 FROM library_books WHERE digital_file_id = $1 AND is_active', [fileId])).rows[0];
+  if (book) return f;
   return false;
 }
 

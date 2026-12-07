@@ -82,3 +82,11 @@ export async function getOr404(client, sql, params, code = 'not_found') {
   if (!rows[0]) throw notFound(code);
   return rows[0];
 }
+
+/** The teacher is the assigned substitute for this class on this date. */
+export async function coversSection(client, teacherId, sectionId, date) {
+  const { rows } = await client.query(
+    "SELECT 1 FROM substitutions WHERE substitute_teacher_id = $1 AND section_id = $2 AND date = $3 AND status = 'assigned' LIMIT 1",
+    [teacherId, sectionId, date]);
+  return rows.length > 0;
+}

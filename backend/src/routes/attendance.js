@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { audit } from '../lib/audit.js';
 import { badRequest, forbidden } from '../lib/errors.js';
 import { notify, parentsOf } from '../lib/notify.js';
-import { assertCanTeach, assertCanViewStudent } from '../lib/scope.js';
+import { assertCanTeach, assertCanViewStudent, coversSection } from '../lib/scope.js';
 import { dateStr, parse, uuid, z } from '../lib/validate.js';
 import { requirePerm } from '../middleware/auth.js';
 
@@ -32,7 +32,9 @@ attendanceRouter.post('/', requirePerm('attendance.record'), async (req, res) =>
       if (!p || p.section_id !== b.section_id) throw badRequest('period_not_in_section');
       subjectId = p.subject_id;
     }
-    if (!req.ctx.perms.has('attendance.view_all')) await assertCanTeach(db, req.ctx, b.section_id, subjectId);
+    if (!req.ctx.perms.has('attendance.view_all') && !(await coversSection(db, req.ctx.userId, b.section_id, b.date))) {
+      await assertCanTeach(db, req.ctx, b.section_id, subjectId);
+    }
     const tz = (await db.query('SELECT timezone, notify_parents_on_absence, notify_parents_on_late FROM institution_settings')).rows[0];
     const today = (await db.query('SELECT (now() AT TIME ZONE $1)::date::text AS d', [tz.timezone])).rows[0].d;
     if (b.date > today) throw badRequest('future_date', 'Attendance cannot be recorded for a future date');
@@ -83,7 +85,9 @@ attendanceRouter.get('/section/:sectionId', requirePerm('attendance.record', 'at
   const date = parse(dateStr, req.query.date);
   const periodId = req.query.timetable_period_id || null;
   const rows = await req.tx(async (db) => {
-    if (!req.ctx.perms.has('attendance.view_all')) await assertCanTeach(db, req.ctx, sectionId);
+    if (!req.ctx.perms.has('attendance.view_all') && !(await coversSection(db, req.ctx.userId, sectionId, date))) {
+      await assertCanTeach(db, req.ctx, sectionId);
+    }
     return (await db.query(
       `SELECT u.id AS student_user_id, u.full_name, a.id AS attendance_id, a.status, a.note, a.recorded_at, rb.full_name AS recorded_by_name,
               ar.id AS absence_request_id, ar.status AS absence_request_status, ar.reason AS absence_reason

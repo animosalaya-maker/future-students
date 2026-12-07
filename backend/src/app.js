@@ -16,8 +16,16 @@ import { institutionRouter, meRouter } from './routes/me.js';
 import { auditRouter, monitoringRouter, reportsRouter } from './routes/monitoring.js';
 import { platformRouter } from './routes/platform.js';
 import { structureRouter } from './routes/structure.js';
+import { schedulingRouter } from './routes/scheduling.js';
+import { substitutionsRouter, teacherAbsencesRouter } from './routes/substitutions.js';
 import { timetablesRouter } from './routes/timetables.js';
 import { parentLinksRouter, teacherAssignmentsRouter, usersRouter } from './routes/users.js';
+import { admissionsRouter, publicAdmissionsRouter } from './routes/admissions.js';
+import { bookingsRouter } from './routes/bookings.js';
+import { feesRouter } from './routes/fees.js';
+import { libraryRouter } from './routes/library.js';
+import { staffRouter } from './routes/staff.js';
+import { transportRouter } from './routes/transport.js';
 
 /** Small in-memory rate limiter (per IP). Put a shared limiter (e.g. at the proxy) in front for multi-instance setups. */
 function rateLimit({ windowMs, max }) {
@@ -76,6 +84,7 @@ export function createApp() {
     res.status(202).json({ ok: true });
   });
 
+  api.use('/public', publicAdmissionsRouter); // anonymous admission form (own per-IP limit)
   api.use(authenticate);
   api.use('/platform', platformRouter);
   api.use('/me', meRouter);
@@ -91,6 +100,9 @@ export function createApp() {
   inst.use('/files', filesRouter);
   inst.use('/assignments', assignmentsRouter);
   inst.use('/timetables', timetablesRouter);
+  inst.use('/scheduling', schedulingRouter);
+  inst.use('/teacher-absences', teacherAbsencesRouter);
+  inst.use('/substitutions', substitutionsRouter);
   inst.use('/exams', examsRouter);
   inst.use('/grades', gradesRouter);
   inst.use('/attendance', attendanceRouter);
@@ -100,6 +112,12 @@ export function createApp() {
   inst.use('/audit', auditRouter);
   inst.use('/announcements', announcementsRouter);
   inst.use('/messages', messagesRouter);
+  inst.use('/fees', feesRouter);
+  inst.use('/transport', transportRouter);
+  inst.use('/library', libraryRouter);
+  inst.use('/admissions', admissionsRouter);
+  inst.use('/staff', staffRouter);
+  inst.use('/bookings', bookingsRouter);
   api.use(inst);
 
   app.use('/api', api);

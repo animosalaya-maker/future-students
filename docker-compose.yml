@@ -1,20 +1,20 @@
-# Local / single-server deployment: PostgreSQL + API (which also serves the web dashboard) + daily backups.
-# Usage:  cp .env.example .env  (fill secrets)  &&  docker compose up -d
+# One-server deployment (e.g. a Hetzner Cloud server): PostgreSQL + API & web dashboard + HTTPS (Caddy) + daily backups.
+# First time:  sudo ./deploy/install.sh        Updates:  ./deploy/update.sh
+# Secrets live in .env (created by install.sh, never committed).
 services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres                       # superuser: only for init and backups
+      POSTGRES_DB: edu
+      POSTGRES_USER: postgres                        # admin account: migrations and backups only
       POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?set DB_ADMIN_PASSWORD in .env}
-      APP_DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
     volumes:
       - dbdata:/var/lib/postgresql/data
-      - ./deploy/init-db.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d edu"]
       interval: 5s
-      retries: 10
+      retries: 20
 
   api:
     build: { context: ., dockerfile: backend/Dockerfile }
@@ -22,27 +22,49 @@ services:
     depends_on: { db: { condition: service_healthy } }
     env_file: .env
     environment:
-      DATABASE_URL: postgres://edu:${DB_PASSWORD}@db:5432/edu
+      # start.js migrates with the admin account, creates the restricted role "edu_app",
+      # then runs the API as edu_app so row-level security (school data isolation) always applies
+      DATABASE_URL: postgres://postgres:${DB_ADMIN_PASSWORD}@db:5432/edu
+      APP_DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      PUBLIC_BASE_URL: https://${DOMAIN:?set DOMAIN in .env}
       STORAGE_DIR: /data/storage
+      NODE_ENV: production
     volumes:
       - files:/data/storage
+    expose:
+      - "4000"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:-}
     ports:
-      - "4000:4000"
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
 
   backup:
     image: postgres:16-alpine
     restart: unless-stopped
-    depends_on: [db]
+    depends_on: { db: { condition: service_healthy } }
     environment:
       PGPASSWORD: ${DB_ADMIN_PASSWORD}
       RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
     volumes:
-      - backups:/backups
+      - ./backups:/backups
       - files:/data/storage:ro
       - ./backend/scripts/backup.sh:/backup.sh:ro
-    entrypoint: ["/bin/sh", "-c", "while true; do DATABASE_URL=postgres://postgres@db:5432/edu BACKUP_DIR=/backups STORAGE_DIR=/data/storage sh /backup.sh; sleep 86400; done"]
+    entrypoint: ["/bin/sh", "-c", "sleep 60; while true; do DATABASE_URL=postgres://postgres@db:5432/edu BACKUP_DIR=/backups STORAGE_DIR=/data/storage sh /backup.sh; sleep 86400; done"]
 
 volumes:
   dbdata:
   files:
-  backups:
+  caddy_data:
+  caddy_config:

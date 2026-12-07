@@ -89,11 +89,36 @@ timetablesRouter.get('/my', async (req, res) => {
     } else {
       where = 'p.teacher_user_id = $3'; params = [dow, date, req.ctx.userId];
     }
-    return (await db.query(
+    // a dated period replaces the weekly one with the same number; replaces_day replaces the whole weekly day
+    const periods = (await db.query(
       `${PERIOD_SELECT}
         WHERE ${where} AND (p.specific_date = $2 OR (p.day_of_week = $1 AND p.specific_date IS NULL AND NOT EXISTS (
-          SELECT 1 FROM timetable_periods o WHERE o.timetable_id = p.timetable_id AND o.specific_date = $2 AND o.period_no = p.period_no)))
+          SELECT 1 FROM timetable_periods o WHERE o.timetable_id = p.timetable_id AND o.specific_date = $2
+             AND (o.period_no = p.period_no OR o.replaces_day))))
         ORDER BY p.starts_at`, params)).rows;
+    // substitute teachers / free periods for that date
+    const subs = periods.length ? (await db.query(
+      `SELECT s.timetable_period_id, s.status, s.note, u.full_name AS substitute_name, s.substitute_teacher_id
+         FROM substitutions s LEFT JOIN users u ON u.id = s.substitute_teacher_id
+        WHERE s.date = $1 AND s.status <> 'cancelled' AND s.timetable_period_id = ANY($2)`, [date, periods.map((p) => p.id)])).rows : [];
+    for (const p of periods) {
+      const s = subs.find((x) => x.timetable_period_id === p.id);
+      if (s) p.substitution = { status: s.status, substitute_name: s.substitute_name, substitute_teacher_id: s.substitute_teacher_id, note: s.note };
+      if (!studentId && s) p.teacher_absent = true; // the teacher's own lesson is covered by someone else
+    }
+    if (!studentId) {
+      // lessons this teacher covers for an absent colleague
+      const covers = (await db.query(
+        `SELECT s.timetable_period_id AS id, s.period_no, s.starts_at, s.ends_at, s.subject_id, s.section_id, sb.name AS subject_name,
+                (c.name || ' – ' || sec.name) AS section_name, ot.full_name AS original_teacher_name, r.name AS room_name, s.id AS substitution_id
+           FROM substitutions s JOIN subjects sb ON sb.id = s.subject_id JOIN sections sec ON sec.id = s.section_id
+           JOIN classes c ON c.id = sec.class_id JOIN users ot ON ot.id = s.original_teacher_id
+           JOIN timetable_periods tp ON tp.id = s.timetable_period_id LEFT JOIN rooms r ON r.id = tp.room_id
+          WHERE s.date = $1 AND s.substitute_teacher_id = $2 AND s.status = 'assigned'`, [date, req.ctx.userId])).rows;
+      for (const c of covers) periods.push({ ...c, is_substitution: true });
+      periods.sort((a, b) => String(a.starts_at).localeCompare(String(b.starts_at)));
+    }
+    return periods;
   });
   res.json({ date, periods: rows });
 });

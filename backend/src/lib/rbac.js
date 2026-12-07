@@ -71,3 +71,31 @@ export function permissionsFor(roles) {
 export const isAdmin = (ctx) => ctx.roles.some((r) => ADMIN_ROLES.includes(r));
 export const isTeaching = (ctx) => ctx.roles.some((r) => TEACHING_ROLES.includes(r));
 export const hasRole = (ctx, ...roles) => ctx.roles.some((r) => roles.includes(r));
+
+// ---- phase 6 service modules: fees, transport, library, admissions, staff/HR, room bookings
+Object.assign(PERMISSIONS, {
+  'fees.manage': 'Fee plans, invoices, payments, receipts and refunds (accountant work)',
+  'fees.view': 'View invoices, balances and fee reports of all students',
+  'transport.manage': 'Buses, routes, stops, riders and trip records',
+  'library.manage': 'Library catalog, loans, returns and reservations',
+  'admissions.manage': 'Review admission applications and enroll accepted applicants',
+  'staff.manage': 'Staff profiles and approval of leave requests',
+  'leave.request': 'Submit own leave requests',
+  'bookings.create': 'Book rooms and labs',
+  'bookings.manage': 'Approve, reject and cancel room bookings',
+});
+const SERVICE_ADMIN = ['fees.manage', 'fees.view', 'transport.manage', 'library.manage', 'admissions.manage', 'staff.manage',
+  'leave.request', 'bookings.create', 'bookings.manage'];
+const SERVICE_ROLE_PERMISSIONS = {
+  school_principal: SERVICE_ADMIN,
+  university_president: SERVICE_ADMIN,
+  vice_principal: SERVICE_ADMIN,
+  // administrative staff act as accountant, transport officer, librarian and registrar
+  staff: ['fees.manage', 'fees.view', 'transport.manage', 'library.manage', 'admissions.manage', 'leave.request', 'bookings.create', 'bookings.manage'],
+  supervisor: ['leave.request', 'bookings.create'],
+  teacher: ['leave.request', 'bookings.create'],
+  professor: ['leave.request', 'bookings.create'],
+};
+for (const [role, perms] of Object.entries(SERVICE_ROLE_PERMISSIONS)) {
+  ROLE_PERMISSIONS[role] = [...ROLE_PERMISSIONS[role], ...perms.filter((p) => !ROLE_PERMISSIONS[role].includes(p))];
+}

@@ -15,10 +15,10 @@ const ENTITIES = {
   'academic-years': { table: 'academic_years', order: 'starts_on DESC', schema: z.object({ name: z.string().min(2), starts_on: dateStr, ends_on: dateStr, is_current: z.boolean().optional() }) },
   semesters: { table: 'semesters', order: 'starts_on', schema: z.object({ academic_year_id: uuid, name: z.string().min(1), starts_on: dateStr, ends_on: dateStr }) },
   holidays: { table: 'holidays', order: 'starts_on', schema: z.object({ name: z.string().min(2), starts_on: dateStr, ends_on: dateStr }) },
-  stages: { table: 'stages', order: 'sort, name', schema: z.object({ name: z.string().min(1), sort: z.number().int().optional() }) },
+  stages: { table: 'stages', order: 'sort, name', schema: z.object({ name: z.string().min(1), sort: z.number().int().optional(), kind: z.enum(['kindergarten', 'primary', 'basic', 'middle', 'secondary', 'baccalaureate', 'other']).optional() }) },
   colleges: { table: 'colleges', order: 'name', schema: z.object({ name: z.string().min(2) }) },
   departments: { table: 'departments', order: 'name', schema: z.object({ name: z.string().min(2), college_id: optUuid }) },
-  classes: { table: 'classes', order: 'level, name', schema: z.object({ name: z.string().min(1), level: z.number().int().min(1).default(1), stage_id: optUuid, department_id: optUuid }) },
+  classes: { table: 'classes', order: 'level, name', schema: z.object({ name: z.string().min(1), level: z.number().int().min(0).default(1), stage_id: optUuid, department_id: optUuid, track: z.enum(['general', 'scientific', 'literary', 'vocational', 'technical']).nullable().optional() }) },
   rooms: { table: 'rooms', order: 'name', schema: z.object({ name: z.string().min(1), kind: z.enum(['classroom', 'hall', 'lab', 'other']).default('classroom'), capacity: z.number().int().positive().nullable().optional() }) },
   subjects: { table: 'subjects', order: 'name', schema: z.object({ name: z.string().min(1), code: z.string().max(30).nullable().optional(), department_id: optUuid, credits: z.number().nonnegative().nullable().optional() }) },
   courses: { table: 'courses', order: 'title', schema: z.object({ subject_id: uuid, class_id: optUuid, semester_id: optUuid, title: z.string().nullable().optional() }) },
@@ -151,6 +151,37 @@ structureRouter.get('/sections/:id', async (req, res) => {
          FROM teacher_assignments ta JOIN users u ON u.id = ta.teacher_user_id JOIN subjects sb ON sb.id = ta.subject_id
         WHERE ta.section_id = $1 ORDER BY sb.name`, [id])).rows;
     return { ...section, students, teachers };
+  });
+  res.json(out);
+});
+
+/**
+ * End-of-year promotion: move students of one section to another (e.g. 9-A -> 10-A).
+ * Students listed in `hold_back` stay; graduated: true marks the whole section as graduated instead.
+ */
+structureRouter.post('/promote', requirePerm('enrollment.manage'), async (req, res) => {
+  const b = parse(z.object({
+    from_section_id: uuid,
+    to_section_id: uuid.optional(),
+    graduate: z.boolean().default(false),
+    hold_back: z.array(uuid).default([]),
+  }).refine((x) => x.graduate || x.to_section_id, 'to_section_id or graduate required'), req.body);
+  const out = await req.tx(async (db) => {
+    const students = (await db.query("SELECT student_user_id FROM enrollments WHERE section_id = $1 AND status = 'active'", [b.from_section_id])).rows
+      .map((r) => r.student_user_id).filter((id) => !b.hold_back.includes(id));
+    if (b.to_section_id && !(await db.query('SELECT 1 FROM sections WHERE id = $1', [b.to_section_id])).rows.length) throw notFound('section_not_found');
+    for (const sid of students) {
+      await db.query(`UPDATE enrollments SET status = $3 WHERE student_user_id = $1 AND section_id = $2 AND status = 'active'`,
+        [sid, b.from_section_id, b.graduate ? 'graduated' : 'transferred']);
+      if (!b.graduate) {
+        await db.query(
+          `INSERT INTO enrollments (institution_id, student_user_id, section_id) VALUES ($1,$2,$3)
+           ON CONFLICT (student_user_id, section_id) DO UPDATE SET status = 'active', enrolled_at = now()`,
+          [req.ctx.institutionId, sid, b.to_section_id]);
+      }
+    }
+    await audit(db, req.ctx, b.graduate ? 'students.graduated' : 'students.promoted', 'section', b.from_section_id, { to: b.to_section_id || null, count: students.length, held_back: b.hold_back.length });
+    return { moved: students.length, held_back: b.hold_back.length };
   });
   res.json(out);
 });
