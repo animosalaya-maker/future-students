@@ -274,6 +274,18 @@ class Session extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  // ------------------------------------------------------------------ timetable changes
+  /// Bumped when the timetable changed (push / notification); open timetables reload.
+  int timetableVersion = 0;
+
+  /// Clears the cached timetables (and cover lists) so they are fetched again.
+  Future<void> timetableChanged() async {
+    await s.store.removeCacheWithPrefix('timetable.');
+    await s.store.removeCacheWithPrefix('substitutions.');
+    timetableVersion++;
+    notifyListeners();
+  }
+
   // ------------------------------------------------------------------ notifications badge
   Future<void> refreshUnread() async {
     if (status != AuthStatus.loggedIn) return;

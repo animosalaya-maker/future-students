@@ -137,6 +137,9 @@ lib/
   state/session.dart        user, roles, children, locale, unread badge (provider ChangeNotifier)
   widgets/common.dart       RemoteView (cache + loading/empty/error + pull-to-refresh), chips, pickers
   features/…                screens per area (auth, home, absence, homework, exams, attendance, …)
+    substitutions/          cover lessons in the timetable, "my cover lessons", admin teacher absence + day list
+    fees/ transport/ library/ staff/ bookings/   phase-6 services (instalments, bus, library, leave, room booking);
+                            each has a *_model.dart / *_draft.dart with the pure parsing + validation (unit tested)
   l10n/app_{ar,en,tr}.arb   translations (generated Dart files next to them)
 test/                       unit + widget tests
 ```

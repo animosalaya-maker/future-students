@@ -109,11 +109,12 @@ class _HomeShellState extends State<HomeShell> {
 }
 
 class _Action {
-  const _Action(this.label, this.icon, this.route, [this.color]);
+  const _Action(this.label, this.icon, this.route, [this.color, this.badge = 0]);
   final String label;
   final IconData icon;
   final String route;
   final Color? color;
+  final int badge;
 }
 
 class _ActionGrid extends StatelessWidget {
@@ -133,7 +134,11 @@ class _ActionGrid extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 onTap: () => context.push(a.route),
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Icon(a.icon, size: 30, color: a.color ?? Theme.of(context).colorScheme.primary),
+                  Badge(
+                    isLabelVisible: a.badge > 0,
+                    label: Text('${a.badge}'),
+                    child: Icon(a.icon, size: 30, color: a.color ?? Theme.of(context).colorScheme.primary),
+                  ),
                   const SizedBox(height: 6),
                   Text(a.label, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
                 ]),
@@ -163,6 +168,9 @@ class _StudentHome extends StatelessWidget {
       if (me.canRequestAbsence) _Action(l.absenceRequests, Icons.list_alt, '/absence'),
       _Action(l.announcements, Icons.campaign_outlined, '/announcements'),
       if (me.isStudent) _Action(l.exams, Icons.quiz_outlined, '/exams'),
+      _Action(l.fees, Icons.receipt_long_outlined, '/fees'),
+      if (me.isParent) _Action(l.bus, Icons.directions_bus_outlined, '/bus'),
+      _Action(l.library, Icons.local_library_outlined, '/library'),
     ];
     return RefreshIndicator(
       onRefresh: () async {
@@ -182,32 +190,89 @@ class _StudentHome extends StatelessWidget {
   }
 }
 
-/// Teacher / professor home: today's periods (tap → attendance for that period) and shortcuts.
-class _TeacherHome extends StatelessWidget {
+/// Teacher / professor home: today's periods (tap → attendance for that period), cover duties and shortcuts.
+class _TeacherHome extends StatefulWidget {
   const _TeacherHome();
+  @override
+  State<_TeacherHome> createState() => _TeacherHomeState();
+}
+
+class _TeacherHomeState extends State<_TeacherHome> {
+  int _covers = 0;
+  int _seenVersion = -1;
+
+  @override
+  void initState() {
+    super.initState();
+    final c = context.services.store.readCache('substitutions.mine');
+    if (c != null) _covers = asList(c.data).length;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final v = context.watch<Session>().timetableVersion;
+    if (v != _seenVersion) {
+      _seenVersion = v;
+      _loadCovers();
+    }
+  }
+
+  Future<void> _loadCovers() async {
+    final services = context.services;
+    try {
+      final d = await services.api.get('/substitutions/mine');
+      await services.store.writeCache('substitutions.mine', d);
+      if (mounted) setState(() => _covers = asList(d).length);
+    } catch (_) {
+      // badge only; the list screen shows errors
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l;
     final session = context.watch<Session>();
     final me = session.me!;
     return RefreshIndicator(
-      onRefresh: session.refreshUnread,
+      onRefresh: () async {
+        await session.refreshUnread();
+        await _loadCovers();
+      },
       child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
         Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 0), child: Text(l.hello(me.fullName), style: Theme.of(context).textTheme.titleLarge)),
+        if (_covers > 0)
+          Card(
+            margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+            color: Colors.deepPurple.withValues(alpha: 0.08),
+            child: ListTile(
+              leading: Badge(label: Text('$_covers'), child: const Icon(Icons.assignment_ind_outlined, color: Colors.deepPurple)),
+              title: Text(l.myCovers),
+              subtitle: Text(l.upcomingCovers(_covers)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/substitutions/mine'),
+            ),
+          ),
         SectionTitle('${l.todaySchedule} — ${formatDate(DateTime.now(), l.localeName)}'),
         DayPeriods(
           date: dateOnly(DateTime.now()),
           shrinkWrap: true,
-          onTapPeriod: (p) => context.push('/attendance/take?section_id=${p['section_id']}&period_id=${p['id']}'),
+          onTapPeriod: me.can('attendance.record')
+              ? (p) => context.push('/attendance/take?section_id=${p['section_id']}&period_id=${p['id']}')
+              : null,
         ),
         const SizedBox(height: 8),
         _ActionGrid([
           if (me.can('attendance.record')) _Action(l.takeAttendance, Icons.fact_check_outlined, '/attendance/take'),
+          _Action(l.myCovers, Icons.assignment_ind_outlined, '/substitutions/mine', Colors.deepPurple, _covers),
           if (me.can('assignments.create')) _Action(l.newHomework, Icons.add_task, '/homework/new'),
           _Action(l.homework, Icons.menu_book_outlined, '/homework'),
           if (me.reviewsAbsences) _Action(l.pendingReviews, Icons.event_busy, '/reviews', Colors.orange.shade800),
           if (me.can('announcements.create')) _Action(l.newAnnouncement, Icons.campaign_outlined, '/announcements/new'),
           _Action(l.timetable, Icons.calendar_month, '/timetable'),
+          if (me.can('leave.request')) _Action(l.requestLeave, Icons.beach_access_outlined, '/leave'),
+          if (me.can('bookings.create')) _Action(l.roomBooking, Icons.meeting_room_outlined, '/bookings'),
+          _Action(l.library, Icons.local_library_outlined, '/library'),
         ]),
       ]),
     );
@@ -230,10 +295,19 @@ class _MoreTab extends StatelessWidget {
       if (me.canRequestAbsence) tile(Icons.event_busy, l.absenceRequests, '/absence'),
       if (me.isTeacher) tile(Icons.menu_book_outlined, l.homework, '/homework'),
       if (me.isTeacher) tile(Icons.calendar_month, l.timetable, '/timetable'),
+      if (me.isTeacher) tile(Icons.assignment_ind_outlined, l.myCovers, '/substitutions/mine'),
+      if (me.isAdmin && me.can('timetable.manage')) tile(Icons.person_off_outlined, l.teacherAbsenceNew, '/admin/teacher-absence'),
+      if (me.isAdmin && (me.can('timetable.manage') || me.can('monitoring.view'))) tile(Icons.swap_horiz, l.substitutionsToday, '/admin/substitutions'),
       if (me.isTeacher) tile(Icons.quiz_outlined, l.exams, '/exams'),
       if (me.isTeacher && me.can('attendance.record')) tile(Icons.fact_check_outlined, l.takeAttendance, '/attendance/take'),
       if (!me.isAdmin) tile(Icons.campaign_outlined, l.announcements, '/announcements'),
       if (me.canMessage && (me.isStudent || me.isStaffOnly)) tile(Icons.forum_outlined, l.messages, '/messages'),
+      if (student) tile(Icons.receipt_long_outlined, l.fees, '/fees'),
+      if (student) tile(Icons.directions_bus_outlined, l.bus, '/bus'),
+      tile(Icons.local_library_outlined, l.library, '/library'),
+      if (me.can('leave.request')) tile(Icons.beach_access_outlined, l.requestLeave, '/leave'),
+      if (me.can('staff.manage')) tile(Icons.fact_check_outlined, l.leaveRequests, '/leave/review'),
+      if (me.can('bookings.create')) tile(Icons.meeting_room_outlined, l.roomBooking, '/bookings'),
       tile(Icons.notifications_outlined, l.notifications, '/notifications'),
       tile(Icons.settings_outlined, l.settings, '/settings'),
     ]);

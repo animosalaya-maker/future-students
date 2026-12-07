@@ -2337,6 +2337,960 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The student number you entered already belongs to someone else, so it was not saved. Your school will assign your number.'**
   String get studentNoTakenNote;
+
+  /// No description provided for @substituteName.
+  ///
+  /// In en, this message translates to:
+  /// **'Substitute: {name}'**
+  String substituteName(String name);
+
+  /// No description provided for @substituteAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Substitute teacher'**
+  String get substituteAssigned;
+
+  /// No description provided for @freePeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Free period'**
+  String get freePeriod;
+
+  /// No description provided for @teacherAbsentNoCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher absent — no substitute yet'**
+  String get teacherAbsentNoCover;
+
+  /// No description provided for @coveredBySubstitute.
+  ///
+  /// In en, this message translates to:
+  /// **'Covered by a substitute'**
+  String get coveredBySubstitute;
+
+  /// No description provided for @yourAbsenceNoCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Your absence is recorded — awaiting a substitute'**
+  String get yourAbsenceNoCover;
+
+  /// No description provided for @coverLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover lesson'**
+  String get coverLesson;
+
+  /// No description provided for @coveringFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Covering for {name}'**
+  String coveringFor(String name);
+
+  /// No description provided for @myCovers.
+  ///
+  /// In en, this message translates to:
+  /// **'My cover lessons'**
+  String get myCovers;
+
+  /// No description provided for @noCovers.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming cover lessons'**
+  String get noCovers;
+
+  /// No description provided for @upcomingCovers.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {count} upcoming cover lessons'**
+  String upcomingCovers(int count);
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get thisWeek;
+
+  /// No description provided for @previousWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get previousWeek;
+
+  /// No description provided for @nextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get nextWeek;
+
+  /// No description provided for @substitutions.
+  ///
+  /// In en, this message translates to:
+  /// **'Substitutions'**
+  String get substitutions;
+
+  /// No description provided for @substitutionsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s substitutions'**
+  String get substitutionsToday;
+
+  /// No description provided for @noSubstitutions.
+  ///
+  /// In en, this message translates to:
+  /// **'No substitutions on this day'**
+  String get noSubstitutions;
+
+  /// No description provided for @openCoversCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} lessons without a substitute'**
+  String openCoversCount(int count);
+
+  /// No description provided for @absentTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent teacher'**
+  String get absentTeacher;
+
+  /// No description provided for @substitutionStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{status, select, assigned{Covered} free_period{Free period} open{No substitute} cancelled{Cancelled} other{{status}}}'**
+  String substitutionStatus(String status);
+
+  /// No description provided for @teacherAbsenceNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Register a teacher absence'**
+  String get teacherAbsenceNew;
+
+  /// No description provided for @selectTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the teacher'**
+  String get selectTeacher;
+
+  /// No description provided for @fromDate.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get fromDate;
+
+  /// No description provided for @toDate.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get toDate;
+
+  /// No description provided for @chosenPeriods.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen periods'**
+  String get chosenPeriods;
+
+  /// No description provided for @autoAssignHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A free substitute is searched automatically for every lesson and the students are told.'**
+  String get autoAssignHint;
+
+  /// No description provided for @registerAbsence.
+  ///
+  /// In en, this message translates to:
+  /// **'Register absence'**
+  String get registerAbsence;
+
+  /// No description provided for @registerAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Register another'**
+  String get registerAnother;
+
+  /// No description provided for @absenceResult.
+  ///
+  /// In en, this message translates to:
+  /// **'{lessons} lessons, a substitute found for {assigned}, {open} still without one'**
+  String absenceResult(int lessons, int assigned, int open);
+
+  /// No description provided for @absenceNoLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'This teacher has no lessons in the chosen dates'**
+  String get absenceNoLessons;
+
+  /// No description provided for @openCoversHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign the remaining lessons or turn them into free periods in the web dashboard.'**
+  String get openCoversHint;
+
+  /// No description provided for @errChooseTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the teacher'**
+  String get errChooseTeacher;
+
+  /// No description provided for @errEndBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The end date cannot be before the start date'**
+  String get errEndBeforeStart;
+
+  /// No description provided for @errRangeTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'At most 120 days at once'**
+  String get errRangeTooLong;
+
+  /// No description provided for @errChoosePeriods.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one period'**
+  String get errChoosePeriods;
+
+  /// No description provided for @errTextTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The text is too long'**
+  String get errTextTooLong;
+
+  /// No description provided for @errAbsenceOverlaps.
+  ///
+  /// In en, this message translates to:
+  /// **'This teacher already has an absence in these dates'**
+  String get errAbsenceOverlaps;
+
+  /// No description provided for @errTeacherNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This teacher is not free at that time'**
+  String get errTeacherNotAvailable;
+
+  /// No description provided for @gpa.
+  ///
+  /// In en, this message translates to:
+  /// **'GPA'**
+  String get gpa;
+
+  /// No description provided for @totalCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Total credits: {credits}'**
+  String totalCredits(String credits);
+
+  /// No description provided for @creditsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits: {credits}'**
+  String creditsValue(String credits);
+
+  /// No description provided for @gradePointsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade points: {points}'**
+  String gradePointsValue(String points);
+
+  /// No description provided for @fees.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees'**
+  String get fees;
+
+  /// No description provided for @invoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices'**
+  String get invoices;
+
+  /// No description provided for @noInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'No invoices'**
+  String get noInvoices;
+
+  /// No description provided for @feesBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance due'**
+  String get feesBalance;
+
+  /// No description provided for @feesBilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Billed'**
+  String get feesBilled;
+
+  /// No description provided for @feesPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get feesPaid;
+
+  /// No description provided for @feesDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get feesDiscount;
+
+  /// No description provided for @feesOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get feesOverdue;
+
+  /// No description provided for @feesTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get feesTotal;
+
+  /// No description provided for @feesRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get feesRemaining;
+
+  /// No description provided for @nextDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Next due: {date}'**
+  String nextDue(String date);
+
+  /// No description provided for @invoiceStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{status, select, unpaid{Unpaid} partially_paid{Partially paid} paid{Paid} overdue{Overdue} cancelled{Cancelled} other{{status}}}'**
+  String invoiceStatus(String status);
+
+  /// No description provided for @paymentHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment history'**
+  String get paymentHistory;
+
+  /// No description provided for @receiptNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt {no}'**
+  String receiptNo(String no);
+
+  /// No description provided for @paymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'{method, select, cash{Cash} bank{Bank transfer} card{Card} online{Online} other{{method}}}'**
+  String paymentMethod(String method);
+
+  /// No description provided for @bus.
+  ///
+  /// In en, this message translates to:
+  /// **'Bus'**
+  String get bus;
+
+  /// No description provided for @noBus.
+  ///
+  /// In en, this message translates to:
+  /// **'Not registered for school transport'**
+  String get noBus;
+
+  /// No description provided for @busStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get busStop;
+
+  /// No description provided for @pickupTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick-up'**
+  String get pickupTime;
+
+  /// No description provided for @dropoffTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop-off'**
+  String get dropoffTime;
+
+  /// No description provided for @driver.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver'**
+  String get driver;
+
+  /// No description provided for @busEscort.
+  ///
+  /// In en, this message translates to:
+  /// **'Escort'**
+  String get busEscort;
+
+  /// No description provided for @callDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Call the driver'**
+  String get callDriver;
+
+  /// No description provided for @todayTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s trips'**
+  String get todayTrips;
+
+  /// No description provided for @noTripsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'No trip has started today yet'**
+  String get noTripsToday;
+
+  /// No description provided for @routeStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Route stops'**
+  String get routeStops;
+
+  /// No description provided for @tripDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'{direction, select, to_school{To school} from_school{From school} other{{direction}}}'**
+  String tripDirection(String direction);
+
+  /// No description provided for @tripStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{status, select, in_progress{On the way} completed{Trip completed} other{{status}}}'**
+  String tripStatus(String status);
+
+  /// No description provided for @riderStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{status, select, boarded{Boarded} dropped_off{Dropped off} absent{Absent} other{{status}}}'**
+  String riderStatus(String status);
+
+  /// No description provided for @busDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay {minutes} min {message}'**
+  String busDelay(int minutes, String message);
+
+  /// No description provided for @library.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get library;
+
+  /// No description provided for @catalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog'**
+  String get catalog;
+
+  /// No description provided for @myLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'My books'**
+  String get myLibrary;
+
+  /// No description provided for @searchBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by title, author or ISBN'**
+  String get searchBooks;
+
+  /// No description provided for @ebooksOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'E-books only'**
+  String get ebooksOnly;
+
+  /// No description provided for @noBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'No books found'**
+  String get noBooks;
+
+  /// No description provided for @copiesAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} available'**
+  String copiesAvailable(int count);
+
+  /// No description provided for @allCopiesOut.
+  ///
+  /// In en, this message translates to:
+  /// **'All copies on loan'**
+  String get allCopiesOut;
+
+  /// No description provided for @ebook.
+  ///
+  /// In en, this message translates to:
+  /// **'E-book'**
+  String get ebook;
+
+  /// No description provided for @borrowedByMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Borrowed by you'**
+  String get borrowedByMe;
+
+  /// No description provided for @reservedByMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved'**
+  String get reservedByMe;
+
+  /// No description provided for @readyForPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for pick-up'**
+  String get readyForPickup;
+
+  /// No description provided for @readOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get readOnline;
+
+  /// No description provided for @reserveBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserve'**
+  String get reserveBook;
+
+  /// No description provided for @reservationReady.
+  ///
+  /// In en, this message translates to:
+  /// **'The book is held for you at the library'**
+  String get reservationReady;
+
+  /// No description provided for @reservationWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved — you are number {position} in the queue'**
+  String reservationWaiting(int position);
+
+  /// No description provided for @noLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'No loans or reservations'**
+  String get noLoans;
+
+  /// No description provided for @loansLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'On loan: {active} of {max}'**
+  String loansLimit(int active, int max);
+
+  /// No description provided for @myLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'My loans'**
+  String get myLoans;
+
+  /// No description provided for @myReservations.
+  ///
+  /// In en, this message translates to:
+  /// **'My reservations'**
+  String get myReservations;
+
+  /// No description provided for @queuePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue position: {position}'**
+  String queuePosition(int position);
+
+  /// No description provided for @cancelReservationQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the reservation?'**
+  String get cancelReservationQ;
+
+  /// No description provided for @loanOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue {days} d'**
+  String loanOverdue(int days);
+
+  /// No description provided for @loanDueSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Due soon'**
+  String get loanDueSoon;
+
+  /// No description provided for @loanReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get loanReturned;
+
+  /// No description provided for @loanActive.
+  ///
+  /// In en, this message translates to:
+  /// **'On loan'**
+  String get loanActive;
+
+  /// No description provided for @renew.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get renew;
+
+  /// No description provided for @renewQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew \"{title}\"?'**
+  String renewQ(String title);
+
+  /// No description provided for @loanRenewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan renewed'**
+  String get loanRenewed;
+
+  /// No description provided for @requestLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Request leave'**
+  String get requestLeave;
+
+  /// No description provided for @myLeaves.
+  ///
+  /// In en, this message translates to:
+  /// **'My leave'**
+  String get myLeaves;
+
+  /// No description provided for @leaveRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave requests'**
+  String get leaveRequests;
+
+  /// No description provided for @noLeaves.
+  ///
+  /// In en, this message translates to:
+  /// **'No leave requests'**
+  String get noLeaves;
+
+  /// No description provided for @noPendingLeaves.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending requests'**
+  String get noPendingLeaves;
+
+  /// No description provided for @annualLeaveBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual leave balance {year}'**
+  String annualLeaveBalance(int year);
+
+  /// No description provided for @leaveAllowance.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowance'**
+  String get leaveAllowance;
+
+  /// No description provided for @leaveUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Used'**
+  String get leaveUsed;
+
+  /// No description provided for @leavePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get leavePending;
+
+  /// No description provided for @leaveAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available: {days} days'**
+  String leaveAvailable(int days);
+
+  /// No description provided for @daysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String daysCount(int count);
+
+  /// No description provided for @leaveKind.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, annual{Annual} sick{Sick} emergency{Emergency} unpaid{Unpaid} other{{kind}}}'**
+  String leaveKind(String kind);
+
+  /// No description provided for @leaveStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{status, select, pending{Pending} approved{Approved} rejected{Rejected} cancelled{Cancelled} other{{status}}}'**
+  String leaveStatus(String status);
+
+  /// No description provided for @cancelLeaveQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this leave request?'**
+  String get cancelLeaveQ;
+
+  /// No description provided for @leaveSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave request sent'**
+  String get leaveSent;
+
+  /// No description provided for @approveLeaveQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve {name}\'s leave?'**
+  String approveLeaveQ(String name);
+
+  /// No description provided for @rejectionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for rejection'**
+  String get rejectionNote;
+
+  /// No description provided for @leaveApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get leaveApproved;
+
+  /// No description provided for @leaveRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get leaveRejected;
+
+  /// No description provided for @errLeaveInPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned leave cannot start in the past'**
+  String get errLeaveInPast;
+
+  /// No description provided for @errLeaveSpansYears.
+  ///
+  /// In en, this message translates to:
+  /// **'Split leave crossing the new year into two requests'**
+  String get errLeaveSpansYears;
+
+  /// No description provided for @errInsufficientLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough annual leave left'**
+  String get errInsufficientLeave;
+
+  /// No description provided for @errOverlappingLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have leave on these dates'**
+  String get errOverlappingLeave;
+
+  /// No description provided for @errCannotDecideOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot decide your own request'**
+  String get errCannotDecideOwn;
+
+  /// No description provided for @roomBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a room / lab'**
+  String get roomBooking;
+
+  /// No description provided for @roomAvailability.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability'**
+  String get roomAvailability;
+
+  /// No description provided for @myBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'My bookings'**
+  String get myBookings;
+
+  /// No description provided for @allRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allRooms;
+
+  /// No description provided for @roomKind.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, classroom{Classroom} hall{Hall} lab{Lab} other{Other}}'**
+  String roomKind(String kind);
+
+  /// No description provided for @noRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'No rooms'**
+  String get noRooms;
+
+  /// No description provided for @capacityValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity {count}'**
+  String capacityValue(int count);
+
+  /// No description provided for @freeAllDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Free all day'**
+  String get freeAllDay;
+
+  /// No description provided for @busySlots.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} busy slots'**
+  String busySlots(int count);
+
+  /// No description provided for @lessonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson'**
+  String get lessonLabel;
+
+  /// No description provided for @bookThisRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get bookThisRoom;
+
+  /// No description provided for @bookRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm booking'**
+  String get bookRoom;
+
+  /// No description provided for @startTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get startTime;
+
+  /// No description provided for @endTime.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get endTime;
+
+  /// No description provided for @bookingPurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose'**
+  String get bookingPurpose;
+
+  /// No description provided for @bookingConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked'**
+  String get bookingConfirmed;
+
+  /// No description provided for @bookingPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking sent; waiting for approval'**
+  String get bookingPending;
+
+  /// No description provided for @bookingStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{status, select, pending{Pending} approved{Confirmed} rejected{Rejected} cancelled{Cancelled} other{{status}}}'**
+  String bookingStatus(String status);
+
+  /// No description provided for @noBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming bookings'**
+  String get noBookings;
+
+  /// No description provided for @cancelBookingQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this booking?'**
+  String get cancelBookingQ;
+
+  /// No description provided for @longPressToCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press a booking to cancel it'**
+  String get longPressToCancel;
+
+  /// No description provided for @errEndTimeBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The end time must be after the start'**
+  String get errEndTimeBeforeStart;
+
+  /// No description provided for @errBookingConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'The room is already booked at this time'**
+  String get errBookingConflict;
+
+  /// No description provided for @errRoomInUseByTimetable.
+  ///
+  /// In en, this message translates to:
+  /// **'A timetable lesson uses the room at this time'**
+  String get errRoomInUseByTimetable;
+
+  /// No description provided for @errMaxLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'You reached the maximum number of loans'**
+  String get errMaxLoans;
+
+  /// No description provided for @errHasOverdueLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Return your overdue books first'**
+  String get errHasOverdueLoans;
+
+  /// No description provided for @errAlreadyBorrowed.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have this book'**
+  String get errAlreadyBorrowed;
+
+  /// No description provided for @errAlreadyReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'You already reserved this book'**
+  String get errAlreadyReserved;
+
+  /// No description provided for @errNoCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'No copies available'**
+  String get errNoCopies;
+
+  /// No description provided for @errBookReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Other readers are waiting for this book'**
+  String get errBookReserved;
+
+  /// No description provided for @errMaxRenewals.
+  ///
+  /// In en, this message translates to:
+  /// **'A loan can be renewed twice'**
+  String get errMaxRenewals;
+
+  /// No description provided for @errLoanOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue books can only be renewed at the library'**
+  String get errLoanOverdue;
+
+  /// No description provided for @errDigitalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This book is available online only'**
+  String get errDigitalOnly;
+
+  /// No description provided for @errNoDigitalCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'This book has no digital copy'**
+  String get errNoDigitalCopy;
 }
 
 class _AppLocalizationsDelegate

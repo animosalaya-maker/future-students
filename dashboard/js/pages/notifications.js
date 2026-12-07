@@ -24,7 +24,13 @@ export function targetOf(n) {
   }
   if (n.type === 'institution_approved') return can('institution.settings') ? 'settings' : 'overview';
   if (n.type === 'announcement') return 'announcements';
-  if (n.type === 'timetable_changed') return 'timetable';
+  if (n.type === 'substitution_assigned' || n.type === 'substitution_cancelled') {
+    // a teacher's own cover duty → their day; the school office → the substitutions day view
+    if (can('timetable.manage')) return d.date ? `substitutions?date=${encodeURIComponent(d.date)}` : 'substitutions';
+    return d.date ? `timetable?date=${encodeURIComponent(d.date)}` : 'overview';
+  }
+  if (n.type === 'substitution_class') return can('timetable.manage') ? 'substitutions' : d.section_id ? `timetable?section=${encodeURIComponent(d.section_id)}` : 'timetable';
+  if (n.type === 'timetable_changed') return d.section_id ? `timetable?section=${encodeURIComponent(d.section_id)}` : 'timetable';
   return null;
 }
 

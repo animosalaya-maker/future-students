@@ -3,12 +3,13 @@ import { api, ApiError, reportClientError, session, setAuthLostHandler } from '.
 import { h, icon, mount } from './dom.js';
 import { fmtRelative, getLang, initLang, LANGS, setLang, t, tv } from './i18n.js';
 import { can, hasRole, inInstitution, invalidate, isSuper, isTeacher, loadMe, state, supportMode } from './state.js';
-import { avatar, emptyState, errorState, loading, toast, toastError } from './ui.js';
+import { avatar, emptyState, errorState, loading, toast, toastError, today } from './ui.js';
 
 import * as absence from './pages/absence.js';
 import * as account from './pages/account.js';
 import * as attendance from './pages/attendance.js';
 import * as audit from './pages/audit.js';
+import * as autoschedule from './pages/autoschedule.js';
 import * as comm from './pages/communication.js';
 import * as exams from './pages/exams.js';
 import * as grades from './pages/grades.js';
@@ -21,6 +22,7 @@ import * as platform from './pages/platform.js';
 import * as settings from './pages/settings.js';
 import * as signups from './pages/signups.js';
 import * as structure from './pages/structure.js';
+import * as substitutions from './pages/substitutions.js';
 import * as timetable from './pages/timetable.js';
 import * as users from './pages/users.js';
 
@@ -37,6 +39,8 @@ const RULES = {
   parentLinks: () => inst() && can('enrollment.manage'),
   structure: () => inst() && can('structure.manage', 'enrollment.manage'),
   timetable: () => inst() && (can('timetable.manage') || isTeacher() || can('attendance.view_all')),
+  autoschedule: () => inst() && can('timetable.manage'),
+  substitutions: () => inst() && can('timetable.manage', 'monitoring.view'),
   homework: () => inst() && can('assignments.create', 'assignments.view_all'),
   exams: () => inst() && can('exams.create', 'exams.view_all'),
   grades: () => inst() && can('grades.enter', 'grades.view_all'),
@@ -75,6 +79,8 @@ const ROUTES = [
   ['structure', structure.render, 'structure'],
   ['structure/:tab', structure.render, 'structure'],
   ['timetable', timetable.render, 'timetable'],
+  ['autoschedule', autoschedule.render, 'autoschedule'],
+  ['substitutions', substitutions.render, 'substitutions'],
   ['homework', homework.list, 'homework'],
   ['homework/:id', homework.detail, 'homework'],
   ['exams', exams.list, 'exams'],
@@ -122,6 +128,8 @@ const NAV = [
     group: 'nav.g_academic', items: [
       ['#/structure', 'nav.structure', 'layers', 'structure'],
       ['#/timetable', 'nav.timetable', 'calendar', 'timetable'],
+      ['#/autoschedule', 'nav.autoschedule', 'zap', 'autoschedule'],
+      ['#/substitutions', 'nav.substitutions', 'repeat', 'substitutions', 'openSubstitutions'],
       ['#/homework', 'nav.homework', 'book', 'homework'],
       ['#/exams', 'nav.exams', 'file', 'exams'],
       ['#/grades', 'nav.grades', 'award', 'grades'],
@@ -247,7 +255,7 @@ async function route() {
 }
 
 // ------------------------------------------------------------------ layout
-const badgeCounts = { pendingAbsence: 0, pendingUsers: 0, pendingInstitutions: 0, unreadMessages: 0, openReports: 0 };
+const badgeCounts = { openSubstitutions: 0, pendingAbsence: 0, pendingUsers: 0, pendingInstitutions: 0, unreadMessages: 0, openReports: 0 };
 /** The bell is shown inside an institution and to the platform admin (institution applications). */
 const hasBell = () => Boolean(state.me?.institution) || (isSuper() && !supportMode());
 
@@ -376,6 +384,7 @@ export async function refreshBadges() {
   ];
   if (RULES.absence()) jobs.push(api('/absence-requests', { query: { status: isTeacher() && !can('absence.reopen') ? 'pending' : 'pending,needs_admin_review' } }).then((r) => { badgeCounts.pendingAbsence = r.filter((x) => x.status === 'pending' || can('absence.reopen')).length; }));
   if (isSuper() && !supportMode() && RULES.platform()) jobs.push(api('/platform/institutions', { query: { approval_status: 'pending' } }).then((r) => { badgeCounts.pendingInstitutions = r.length; }));
+  if (RULES.substitutions()) jobs.push(api('/substitutions', { query: { date: today(), status: 'open' } }).then((r) => { badgeCounts.openSubstitutions = r.length; }));
   if (RULES.usersManage()) jobs.push(api('/users', { query: { status: 'pending' } }).then((r) => { badgeCounts.pendingUsers = r.length; }));
   if (RULES.moderation()) jobs.push(api('/messages/reports', { query: { status: 'open' } }).then((r) => { badgeCounts.openReports = r.length; }));
   if (RULES.messages()) jobs.push(api('/messages/conversations').then((r) => { badgeCounts.unreadMessages = r.reduce((a, c) => a + (c.unread || 0), 0); }));

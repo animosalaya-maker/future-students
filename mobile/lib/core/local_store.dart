@@ -80,6 +80,14 @@ class LocalStore {
     }
   }
 
+  /// Drops cached responses whose key starts with [prefix] (e.g. `timetable.` after a change).
+  Future<void> removeCacheWithPrefix(String prefix) async {
+    final full = _ck(prefix);
+    for (final k in _prefs.getKeys().where((k) => k.startsWith(full)).toList()) {
+      await _prefs.remove(k);
+    }
+  }
+
   // ------------------------------------------------------------ drafts (kept until sent)
   String _dk(String key) => 'draft.${userId ?? '-'}.$key';
 

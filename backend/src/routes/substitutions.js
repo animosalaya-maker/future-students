@@ -15,7 +15,7 @@ teacherAbsencesRouter.post('/', requirePerm('timetable.manage'), async (req, res
     teacher_user_id: uuid,
     starts_on: dateStr,
     ends_on: dateStr,
-    period_nos: z.array(z.number().int().min(1).max(14)).min(1).max(14).nullable().optional(),
+    period_nos: z.array(z.number().int().min(1).max(20)).min(1).max(20).nullable().optional(),
     reason: z.string().max(500).optional(),
     auto_assign: z.boolean().default(true),
   }), req.body);
@@ -62,7 +62,7 @@ substitutionsRouter.get('/', requirePerm('timetable.manage', 'monitoring.view'),
 substitutionsRouter.get('/mine', async (req, res) => {
   const from = req.query.from ? parse(dateStr, req.query.from) : null;
   res.json(await req.tx(async (db) => (await db.query(
-    `${SUB_SELECT} WHERE s.substitute_teacher_id = $1 AND s.status = 'assigned' AND s.date >= coalesce($2::date, current_date)
+    `${SUB_SELECT} WHERE s.substitute_teacher_id = $1 AND s.status = 'assigned' AND s.date >= coalesce($2::date, (SELECT (now() AT TIME ZONE timezone)::date FROM institution_settings))
      ORDER BY s.date, s.starts_at`, [req.ctx.userId, from])).rows));
 });
 
@@ -83,11 +83,11 @@ substitutionsRouter.post('/:id/assign', requirePerm('timetable.manage'), async (
     if (!prev) throw notFound();
     const u = await assignSubstitute(db, req.ctx, id, teacher_user_id);
     if (prev.substitute_teacher_id && prev.substitute_teacher_id !== teacher_user_id) {
-      await notify(db, req.ctx.institutionId, [prev.substitute_teacher_id], { type: 'substitution_cancelled', title: 'إلغاء حصة بديلة', body: `${prev.date} – الحصة ${prev.period_no}`, data: { substitution_id: id } });
+      await notify(db, req.ctx.institutionId, [prev.substitute_teacher_id], { type: 'substitution_cancelled', title: 'إلغاء حصة بديلة', body: `${prev.date} – الحصة ${prev.period_no}`, data: { substitution_id: id, date: prev.date } });
     }
     const students = await sectionStudents(db, prev.section_id);
     const name = (await db.query('SELECT full_name FROM users WHERE id = $1', [teacher_user_id])).rows[0].full_name;
-    await notify(db, req.ctx.institutionId, students, { type: 'substitution_class', title: 'تغيير مدرّس الحصة', body: `${prev.date} الحصة ${prev.period_no}: بديل ${name}`, data: { section_id: prev.section_id, substitution_id: id } });
+    await notify(db, req.ctx.institutionId, students, { type: 'substitution_class', title: 'تغيير مدرّس الحصة', body: `${prev.date} الحصة ${prev.period_no}: بديل ${name}`, data: { section_id: prev.section_id, substitution_id: id, date: prev.date } });
     return u;
   });
   res.json(out);
@@ -102,7 +102,7 @@ substitutionsRouter.post('/:id/free', requirePerm('timetable.manage'), async (re
     if (!s) throw notFound();
     const settings = (await db.query('SELECT substitution_notify_parents FROM institution_settings')).rows[0];
     const students = await sectionStudents(db, s.section_id);
-    const payload = { type: 'substitution_class', title: 'حصة فراغ', body: `${s.date} الحصة ${s.period_no}${note ? `: ${note}` : ''}`, data: { section_id: s.section_id, substitution_id: id } };
+    const payload = { type: 'substitution_class', title: 'حصة فراغ', body: `${s.date} الحصة ${s.period_no}${note ? `: ${note}` : ''}`, data: { section_id: s.section_id, substitution_id: id, date: s.date } };
     await notify(db, req.ctx.institutionId, students, payload);
     if (settings.substitution_notify_parents) await notify(db, req.ctx.institutionId, await parentsOf(db, students), payload);
     await audit(db, req.ctx, 'substitution.free_period', 'substitution', id, { note });

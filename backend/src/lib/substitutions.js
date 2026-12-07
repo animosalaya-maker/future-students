@@ -100,13 +100,14 @@ async function announceToSections(db, ctx, absenceId) {
        JOIN subjects sb ON sb.id = x.subject_id LEFT JOIN users u ON u.id = x.substitute_teacher_id
       WHERE x.absence_id = $1 AND x.status IN ('assigned','free_period') ORDER BY x.date, x.period_no`, [absenceId])).rows;
   const bySection = new Map();
+  const firstDate = new Map();
   for (const r of rows) {
-    if (!bySection.has(r.section_id)) bySection.set(r.section_id, []);
+    if (!bySection.has(r.section_id)) { bySection.set(r.section_id, []); firstDate.set(r.section_id, r.date); }
     bySection.get(r.section_id).push(`${r.date} ح${r.period_no} ${r.subject_name}: ${r.status === 'assigned' ? `بديل ${r.substitute_name}` : 'حصة فراغ'}`);
   }
   for (const [sectionId, lines] of bySection) {
     const students = await sectionStudents(db, sectionId);
-    const payload = { type: 'substitution_class', title: 'تغيير مدرّس الحصة', body: lines.slice(0, 6).join(' • '), data: { section_id: sectionId, absence_id: absenceId } };
+    const payload = { type: 'substitution_class', title: 'تغيير مدرّس الحصة', body: lines.slice(0, 6).join(' • '), data: { section_id: sectionId, absence_id: absenceId, date: firstDate.get(sectionId) } };
     await notify(db, ctx.institutionId, students, payload);
     if (s.substitution_notify_parents) await notify(db, ctx.institutionId, await parentsOf(db, students), payload);
   }
@@ -166,7 +167,7 @@ export async function cancelTeacherAbsence(db, ctx, absenceId) {
   if (!a) throw notFound();
   const subs = (await db.query("UPDATE substitutions SET status = 'cancelled' WHERE absence_id = $1 AND status <> 'cancelled' RETURNING *", [absenceId])).rows;
   const subTeachers = [...new Set(subs.map((s) => s.substitute_teacher_id).filter(Boolean))];
-  await notify(db, ctx.institutionId, subTeachers, { type: 'substitution_cancelled', title: 'إلغاء حصة بديلة', body: `${a.starts_on} → ${a.ends_on}`, data: { absence_id: absenceId } });
+  await notify(db, ctx.institutionId, subTeachers, { type: 'substitution_cancelled', title: 'إلغاء حصة بديلة', body: `${a.starts_on} → ${a.ends_on}`, data: { absence_id: absenceId, date: a.starts_on } });
   await audit(db, ctx, 'teacher_absence.cancelled', 'teacher_absence', absenceId, { substitutions: subs.length });
   return { cancelled: subs.length };
 }

@@ -2,6 +2,7 @@ import { api } from '../api.js';
 import { h, icon, mount, s } from '../dom.js';
 import { fmtDate, fmtDateLong, fmtNum, fmtTime, t } from '../i18n.js';
 import { can, isTeacher, state } from '../state.js';
+import { myCoversCard, periodMarks } from './substitutions.js';
 import { alertBox, card, cardHead, emptyState, load, pageHead, statCard, statusBadge, table, cellTitle, today } from '../ui.js';
 
 /** Column chart of the 30-day attendance rate (SVG, no library). */
@@ -75,10 +76,11 @@ async function adminOverview() {
 }
 
 async function teacherOverview() {
-  const [my, pending, hw] = await Promise.all([
+  const [my, pending, hw, covers] = await Promise.all([
     api('/timetables/my', { query: { date: today() } }),
     can('absence.review') ? api('/absence-requests', { query: { status: 'pending' } }) : [],
     can('assignments.create') ? api('/assignments', { query: { mine: 'true' } }) : [],
+    isTeacher() ? myCoversCard() : null,
   ]);
   const ungraded = hw.reduce((a, x) => a + Math.max(0, x.submissions_count), 0);
   return [
@@ -92,16 +94,16 @@ async function teacherOverview() {
       card(cardHead(t('overview.my_schedule_today')), table([
         { label: t('tt.period'), render: (p) => p.period_no },
         { label: t('tt.time'), render: (p) => h('span.ltr', `${fmtTime(p.starts_at)}–${fmtTime(p.ends_at)}`) },
-        { label: t('tt.subject'), render: (p) => cellTitle(p.subject_name, p.section_name) },
+        { label: t('tt.subject'), render: (p) => h('div', cellTitle(p.subject_name, p.section_name), periodMarks(p)) },
         { label: t('tt.room'), render: (p) => p.room_name || '—' },
-        { label: '', class: 'actions', render: (p) => h('a.btn.btn-sm', { href: `#/attendance?section=${p.section_id}&period=${p.id}` }, icon('checkSquare'), t('nav.attendance')) },
-      ], my.periods, { empty: emptyState(t('overview.no_periods'), { iconName: 'calendar' }) })),
+        { label: '', class: 'actions', render: (p) => (p.teacher_absent ? null : h('a.btn.btn-sm', { href: `#/attendance?section=${p.section_id}&period=${p.id}` }, icon('checkSquare'), t('nav.attendance'))) },
+      ], my.periods, { rowClass: (p) => (p.is_substitution ? 'row-cover' : p.teacher_absent ? 'row-muted' : ''), empty: emptyState(t('overview.no_periods'), { iconName: 'calendar' }) })),
       card(cardHead(t('overview.recent_homework'), h('a.btn.btn-sm', { href: '#/homework' }, t('common.view_all'))), table([
         { label: t('hw.title'), render: (a) => cellTitle(a.title, `${a.subject_name} · ${a.section_name}`) },
         { label: t('hw.due'), render: (a) => fmtDate(a.due_at) },
         { label: t('hw.submissions'), num: true, render: (a) => `${a.submissions_count}/${a.students_count}` },
       ], hw.slice(0, 6), { onRow: (a) => { location.hash = `#/homework/${a.id}`; }, empty: emptyState(t('hw.empty'), { iconName: 'book' }) }))),
-    isTeacher() ? null : null,
+    covers,
     pending.length ? card(cardHead(t('overview.pending_requests')), table([
       { label: t('abs.student'), render: (r) => cellTitle(r.student_name, r.section_name) },
       { label: t('abs.date'), render: (r) => fmtDate(r.absence_date) },

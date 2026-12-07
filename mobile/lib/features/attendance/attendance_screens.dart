@@ -5,6 +5,7 @@ import '../../core/dates.dart';
 import '../../core/models.dart';
 import '../../state/session.dart';
 import '../../widgets/common.dart';
+import '../substitutions/substitution_model.dart';
 
 const _summaryOrder = ['present', 'late', 'absent', 'unexcused', 'excused', 'excused_approved'];
 
@@ -65,9 +66,12 @@ class AttendanceHistoryScreen extends StatelessWidget {
 /// Teacher: take attendance for a class on a date (optionally one period).
 /// Everyone starts as present; tap to mark exceptions. Approved absences are locked.
 class TakeAttendanceScreen extends StatefulWidget {
-  const TakeAttendanceScreen({super.key, this.sectionId, this.periodId});
+  const TakeAttendanceScreen({super.key, this.sectionId, this.periodId, this.date});
   final String? sectionId;
   final String? periodId;
+
+  /// Day to record (defaults to today; future dates are not allowed).
+  final DateTime? date;
   @override
   State<TakeAttendanceScreen> createState() => _TakeAttendanceScreenState();
 }
@@ -75,7 +79,8 @@ class TakeAttendanceScreen extends StatefulWidget {
 class _TakeAttendanceScreenState extends State<TakeAttendanceScreen> {
   List<Map<String, dynamic>>? _sections;
   String? _sectionId;
-  DateTime _date = dateOnly(DateTime.now());
+  late DateTime _date = _initialDate();
+  List<Map<String, dynamic>> _dayPeriods = [];
   List<Map<String, dynamic>> _periods = [];
   String? _periodId;
   List<Map<String, dynamic>>? _sheet;
@@ -83,6 +88,16 @@ class _TakeAttendanceScreenState extends State<TakeAttendanceScreen> {
   Object? _error;
   bool _loading = false;
   bool _saving = false;
+
+  DateTime _initialDate() {
+    final today = dateOnly(DateTime.now());
+    final d = widget.date == null ? today : dateOnly(widget.date!);
+    return d.isAfter(today) ? today : d;
+  }
+
+  /// Own sections plus classes covered as a substitute on the chosen date.
+  List<Map<String, dynamic>> get _allSections =>
+      [...?_sections, ...coverSections(_dayPeriods, (_sections ?? const []).map((s) => str(s['id'])))];
 
   @override
   void initState() {
@@ -95,11 +110,12 @@ class _TakeAttendanceScreenState extends State<TakeAttendanceScreen> {
   Future<void> _loadSections() async {
     try {
       final list = asList(await context.services.api.get('/structure/sections'));
+      await _loadPeriods();
+      if (!mounted) return;
       setState(() {
         _sections = list;
-        _sectionId ??= list.isNotEmpty ? str(list.first['id']) : null;
+        _ensureSection();
       });
-      await _loadPeriods();
       await _loadSheet();
     } catch (e) {
       if (mounted) setState(() => _error = e);
@@ -111,11 +127,29 @@ class _TakeAttendanceScreenState extends State<TakeAttendanceScreen> {
       final r = asMap(await context.services.api.get('/timetables/my', query: {'date': apiDate(_date)}));
       if (!mounted) return;
       setState(() {
-        _periods = asList(r['periods']).where((p) => p['section_id'] == _sectionId).toList();
+        // the teacher's own covered lessons are taught by someone else that day
+        _dayPeriods = asList(r['periods']).where((p) => p['teacher_absent'] != true).toList();
+        if (_sections != null) _ensureSection();
+        _periods = _dayPeriods.where((p) => p['section_id'] == _sectionId).toList();
         if (_periodId != null && !_periods.any((p) => p['id'] == _periodId)) _periodId = null;
       });
     } catch (_) {
-      if (mounted) setState(() => _periods = []);
+      if (mounted) {
+        setState(() {
+          _dayPeriods = [];
+          _periods = [];
+        });
+      }
+    }
+  }
+
+  /// Keeps the chosen class valid (a covered class disappears on another date).
+  void _ensureSection() {
+    final all = _allSections;
+    if (_sectionId == null || !all.any((s) => str(s['id']) == _sectionId)) {
+      _sectionId = all.isNotEmpty ? str(all.first['id']) : null;
+      _periodId = null;
+      _sheet = null;
     }
   }
 
@@ -197,7 +231,7 @@ class _TakeAttendanceScreenState extends State<TakeAttendanceScreen> {
       appBar: AppBar(title: Text(l.takeAttendance)),
       body: _sections == null
           ? (_error != null ? ErrorView(error: _error!, onRetry: _loadSections) : const LoadingView())
-          : _sections!.isEmpty
+          : _allSections.isEmpty
               ? MessageView(icon: Icons.class_outlined, text: l.noAssignedClasses)
               : Column(children: [
                   Padding(
@@ -205,10 +239,17 @@ class _TakeAttendanceScreenState extends State<TakeAttendanceScreen> {
                     child: Row(children: [
                       Expanded(
                         child: DropdownButtonFormField<String>(
+                          key: ValueKey('section-${apiDate(_date)}-${_allSections.length}'),
                           initialValue: _sectionId,
                           isExpanded: true,
                           decoration: InputDecoration(labelText: l.selectClass, border: const OutlineInputBorder(), isDense: true),
-                          items: [for (final s in _sections!) DropdownMenuItem(value: str(s['id']), child: Text(str(s['display_name'])))],
+                          items: [
+                            for (final s in _allSections)
+                              DropdownMenuItem(
+                                value: str(s['id']),
+                                child: Text(s['is_cover'] == true ? '${str(s['display_name'])} (${l.coverLesson})' : str(s['display_name']), overflow: TextOverflow.ellipsis),
+                              ),
+                          ],
                           onChanged: (v) async {
                             setState(() {
                               _sectionId = v;
@@ -248,6 +289,7 @@ class _TakeAttendanceScreenState extends State<TakeAttendanceScreen> {
                           Padding(
                             padding: const EdgeInsetsDirectional.only(end: 8),
                             child: ChoiceChip(
+                              avatar: p['is_substitution'] == true ? const Icon(Icons.assignment_ind_outlined, size: 18) : null,
                               label: Text('${formatTimeOfDay(p['starts_at'])} ${str(p['subject_name'])}'),
                               selected: _periodId == p['id'],
                               onSelected: (_) {

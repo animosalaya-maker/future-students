@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'core/dates.dart';
 import 'core/models.dart';
 import 'features/absence/absence_detail_screen.dart';
 import 'features/absence/absence_form_screen.dart';
@@ -14,17 +15,23 @@ import 'features/attendance/attendance_screens.dart';
 import 'features/auth/change_password_screen.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/register_screen.dart';
+import 'features/bookings/booking_screens.dart';
 import 'features/exams/exam_screens.dart';
+import 'features/fees/fees_screen.dart';
 import 'features/grades/grades_screen.dart';
 import 'features/home/home_shell.dart';
 import 'features/homework/homework_screens.dart';
+import 'features/library/library_screens.dart';
 import 'features/messages/message_screens.dart';
 import 'features/notifications/notifications_screen.dart';
 import 'features/onboarding/onboarding_screens.dart';
 import 'features/onboarding/signup_draft.dart';
 import 'features/settings/settings_screen.dart';
+import 'features/staff/leave_screens.dart';
+import 'features/substitutions/substitution_screens.dart';
 import 'features/teacher/classes_screen.dart';
 import 'features/timetable/timetable_screen.dart';
+import 'features/transport/transport_screen.dart';
 import 'l10n/app_localizations.dart';
 import 'state/session.dart';
 
@@ -78,10 +85,20 @@ GoRouter buildRouter(Session session) {
       GoRoute(path: '/', builder: (_, _) => const HomeShell()),
       GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
-      GoRoute(path: '/timetable', builder: (_, _) => const TimetableScreen()),
+      GoRoute(path: '/timetable', builder: (_, s) => TimetableScreen(initialDate: parseApiDate(q(s, 'date')))),
+      GoRoute(path: '/substitutions/mine', builder: (_, _) => const MyCoversScreen()),
+      GoRoute(path: '/admin/substitutions', builder: (_, s) => SubstitutionsDayScreen(initialDate: parseApiDate(q(s, 'date')))),
+      GoRoute(path: '/fees', builder: (_, s) => FeesScreen(studentId: q(s, 'student_id'))),
+      GoRoute(path: '/bus', builder: (_, s) => TransportScreen(studentId: q(s, 'student_id'))),
+      GoRoute(path: '/library', builder: (_, s) => LibraryScreen(initialTab: q(s, 'tab') == 'mine' ? 1 : 0)),
+      GoRoute(path: '/leave', builder: (_, _) => const MyLeavesScreen()),
+      GoRoute(path: '/leave/new', builder: (_, _) => const LeaveFormScreen()),
+      GoRoute(path: '/leave/review', builder: (_, _) => const LeaveReviewScreen()),
+      GoRoute(path: '/bookings', builder: (_, s) => BookingsScreen(initialTab: q(s, 'tab') == 'mine' ? 1 : 0)),
+      GoRoute(path: '/admin/teacher-absence', builder: (_, _) => const TeacherAbsenceFormScreen()),
       GoRoute(path: '/grades', builder: (_, _) => const GradesScreen()),
       GoRoute(path: '/attendance', builder: (_, _) => const AttendanceHistoryScreen()),
-      GoRoute(path: '/attendance/take', builder: (_, s) => TakeAttendanceScreen(sectionId: q(s, 'section_id'), periodId: q(s, 'period_id'))),
+      GoRoute(path: '/attendance/take', builder: (_, s) => TakeAttendanceScreen(sectionId: q(s, 'section_id'), periodId: q(s, 'period_id'), date: parseApiDate(q(s, 'date')))),
       GoRoute(path: '/homework', builder: (_, _) => const HomeworkListScreen()),
       GoRoute(path: '/homework/new', builder: (_, s) => HomeworkCreateScreen(sectionId: q(s, 'section_id'))),
       GoRoute(path: '/homework/:id', builder: (_, s) => HomeworkDetailScreen(id: s.pathParameters['id']!, studentId: q(s, 'student_id'))),
@@ -130,6 +147,7 @@ class _EduAppState extends State<EduApp> {
     _subs.add(push.opened.listen(_openFromPush));
     _subs.add(push.foreground.listen((data) {
       session.refreshUnread();
+      if (changesTimetable(data)) session.timetableChanged();
       final route = routeForNotification(data);
       final msg = data['title'];
       if (msg != null) {
@@ -149,6 +167,7 @@ class _EduAppState extends State<EduApp> {
   void _openFromPush(Map<String, String> data) {
     final session = context.read<Session>();
     session.refreshUnread();
+    if (changesTimetable(data)) session.timetableChanged();
     final route = routeForNotification(data);
     if (route == null) return;
     if (session.status == AuthStatus.loggedIn) {

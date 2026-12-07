@@ -7,9 +7,21 @@ import '../../core/models.dart';
 import '../../state/session.dart';
 import '../../widgets/common.dart';
 
+/// Notification types after which cached timetables are stale.
+const timetableNotificationTypes = {'timetable_changed', 'substitution_assigned', 'substitution_class', 'substitution_cancelled'};
+
+bool changesTimetable(Map<String, dynamic> data) => timetableNotificationTypes.contains(str(data['type']));
+
 /// Where tapping a notification (in-app or push) leads, from the ids in its `data`.
 String? routeForNotification(Map<String, dynamic> data) {
   final type = str(data['type']);
+  final sid = data['student_id'] == null ? '' : '?student_id=${data['student_id']}';
+  if (type.startsWith('fee_')) return '/fees$sid';
+  if (type.startsWith('bus_')) return '/bus$sid';
+  if (type == 'library_reservation_ready') return '/library?tab=mine';
+  if (type == 'leave_request_submitted') return '/leave/review';
+  if (type == 'leave_request_decided') return '/leave';
+  if (type == 'booking_decided') return '/bookings?tab=mine';
   if (data['absence_request_id'] != null) return '/absence/${data['absence_request_id']}';
   if (data['assignment_id'] != null) {
     return data['student_id'] != null ? '/homework/${data['assignment_id']}?student_id=${data['student_id']}' : '/homework/${data['assignment_id']}';
@@ -17,7 +29,12 @@ String? routeForNotification(Map<String, dynamic> data) {
   if (data['exam_id'] != null) return '/exams';
   if (data['announcement_id'] != null) return '/announcements';
   if (data['message_id'] != null && data['from'] != null) return '/messages/${data['from']}';
-  if (type == 'timetable_changed') return '/timetable';
+  if (type == 'substitution_cancelled') return '/substitutions/mine';
+  if (type == 'substitution_assigned' || type == 'substitution_class' || type == 'timetable_changed') {
+    final date = parseApiDate(data['date']?.toString());
+    if (date != null) return '/timetable?date=${apiDate(date)}';
+    return type == 'substitution_assigned' ? '/substitutions/mine' : '/timetable';
+  }
   if (type == 'absence_recorded') return '/attendance';
   if (type == 'grade_published' || type == 'assignment_graded' || type == 'certificate_issued') return '/grades';
   return null;
@@ -30,6 +47,12 @@ IconData _iconFor(String type) {
   if (type.contains('message')) return Icons.chat_bubble_outline;
   if (type == 'announcement') return Icons.campaign;
   if (type == 'timetable_changed') return Icons.calendar_month;
+  if (type.startsWith('substitution')) return Icons.swap_horiz;
+  if (type.startsWith('fee_')) return Icons.receipt_long;
+  if (type.startsWith('bus_')) return Icons.directions_bus;
+  if (type.startsWith('library')) return Icons.local_library;
+  if (type.startsWith('leave_')) return Icons.beach_access;
+  if (type.startsWith('booking_')) return Icons.meeting_room;
   if (type == 'grade_published') return Icons.grade;
   return Icons.notifications;
 }
@@ -71,7 +94,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       setState(() {});
       context.services.api.post('/notifications/${n['id']}/read').ignore();
     }
-    final route = routeForNotification({...asMap(n['data']), 'type': n['type']});
+    final data = {...asMap(n['data']), 'type': n['type']};
+    if (changesTimetable(data)) await session.timetableChanged();
+    if (!mounted) return;
+    final route = routeForNotification(data);
     if (route != null && mounted) context.push(route);
   }
 
@@ -105,6 +131,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           _older.clear();
           _end = asList(d).length < 50;
           session.refreshUnread();
+          if (asList(d).any((n) => n['read_at'] == null && changesTimetable({'type': n['type']}))) session.timetableChanged().ignore();
           return d;
         },
         emptyText: l.noNotifications,

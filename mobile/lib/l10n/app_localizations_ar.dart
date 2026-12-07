@@ -1363,4 +1363,626 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get studentNoTakenNote =>
       'رقم الطالب الذي أدخلته مسجّل لشخص آخر، لذلك لم نحفظه. ستعطيك المدرسة رقمك.';
+
+  @override
+  String substituteName(String name) {
+    return 'بديل: $name';
+  }
+
+  @override
+  String get substituteAssigned => 'مدرّس بديل';
+
+  @override
+  String get freePeriod => 'حصة فراغ';
+
+  @override
+  String get teacherAbsentNoCover => 'المدرّس غائب — لم يُحدَّد بديل بعد';
+
+  @override
+  String get coveredBySubstitute => 'مغطّاة ببديل';
+
+  @override
+  String get yourAbsenceNoCover => 'غيابك مسجّل — بانتظار بديل';
+
+  @override
+  String get coverLesson => 'حصة بديلة';
+
+  @override
+  String coveringFor(String name) {
+    return 'بدلاً من $name';
+  }
+
+  @override
+  String get myCovers => 'حصصي البديلة';
+
+  @override
+  String get noCovers => 'لا توجد حصص بديلة قادمة';
+
+  @override
+  String upcomingCovers(int count) {
+    return 'لديك $count حصة بديلة قادمة';
+  }
+
+  @override
+  String get thisWeek => 'هذا الأسبوع';
+
+  @override
+  String get previousWeek => 'الأسبوع السابق';
+
+  @override
+  String get nextWeek => 'الأسبوع التالي';
+
+  @override
+  String get substitutions => 'الحصص البديلة';
+
+  @override
+  String get substitutionsToday => 'الحصص البديلة اليوم';
+
+  @override
+  String get noSubstitutions => 'لا توجد حصص بديلة في هذا اليوم';
+
+  @override
+  String openCoversCount(int count) {
+    return '$count حصص بدون بديل';
+  }
+
+  @override
+  String get absentTeacher => 'المدرّس الغائب';
+
+  @override
+  String substitutionStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'assigned': 'تم تأمين بديل',
+      'free_period': 'حصة فراغ',
+      'open': 'بدون بديل',
+      'cancelled': 'ملغاة',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get teacherAbsenceNew => 'تسجيل غياب مدرّس';
+
+  @override
+  String get selectTeacher => 'اختر المدرّس';
+
+  @override
+  String get fromDate => 'من تاريخ';
+
+  @override
+  String get toDate => 'إلى تاريخ';
+
+  @override
+  String get chosenPeriods => 'حصص محددة';
+
+  @override
+  String get autoAssignHint =>
+      'سيُبحث تلقائياً عن مدرّس بديل متاح لكل حصة، ويُبلَّغ الطلاب.';
+
+  @override
+  String get registerAbsence => 'تسجيل الغياب';
+
+  @override
+  String get registerAnother => 'تسجيل غياب آخر';
+
+  @override
+  String absenceResult(int lessons, int assigned, int open) {
+    return '$lessons حصص، تم تأمين بديل لـ $assigned، بقي $open بدون بديل';
+  }
+
+  @override
+  String get absenceNoLessons =>
+      'لا توجد حصص لهذا المدرّس في التواريخ المختارة';
+
+  @override
+  String get openCoversHint =>
+      'يمكن تعيين بديل للحصص المتبقية أو جعلها حصة فراغ من لوحة التحكم على الويب.';
+
+  @override
+  String get errChooseTeacher => 'اختر المدرّس';
+
+  @override
+  String get errEndBeforeStart => 'تاريخ النهاية يجب ألا يسبق تاريخ البداية';
+
+  @override
+  String get errRangeTooLong => 'الحد الأقصى 120 يوماً في المرة الواحدة';
+
+  @override
+  String get errChoosePeriods => 'اختر حصة واحدة على الأقل';
+
+  @override
+  String get errTextTooLong => 'النص طويل جداً';
+
+  @override
+  String get errAbsenceOverlaps => 'لهذا المدرّس غياب مسجّل في هذه التواريخ';
+
+  @override
+  String get errTeacherNotAvailable => 'هذا المدرّس غير متاح في هذا الوقت';
+
+  @override
+  String get gpa => 'المعدل التراكمي (GPA)';
+
+  @override
+  String totalCredits(String credits) {
+    return 'مجموع الساعات المعتمدة: $credits';
+  }
+
+  @override
+  String creditsValue(String credits) {
+    return 'الساعات المعتمدة: $credits';
+  }
+
+  @override
+  String gradePointsValue(String points) {
+    return 'النقاط: $points';
+  }
+
+  @override
+  String get fees => 'الأقساط';
+
+  @override
+  String get invoices => 'الفواتير';
+
+  @override
+  String get noInvoices => 'لا توجد فواتير';
+
+  @override
+  String get feesBalance => 'المبلغ المتبقي';
+
+  @override
+  String get feesBilled => 'المطلوب';
+
+  @override
+  String get feesPaid => 'المدفوع';
+
+  @override
+  String get feesDiscount => 'الحسم';
+
+  @override
+  String get feesOverdue => 'متأخر';
+
+  @override
+  String get feesTotal => 'المبلغ';
+
+  @override
+  String get feesRemaining => 'المتبقي';
+
+  @override
+  String nextDue(String date) {
+    return 'القسط القادم: $date';
+  }
+
+  @override
+  String invoiceStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'unpaid': 'غير مدفوع',
+      'partially_paid': 'مدفوع جزئياً',
+      'paid': 'مدفوع',
+      'overdue': 'متأخر',
+      'cancelled': 'ملغى',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get paymentHistory => 'سجل الدفعات';
+
+  @override
+  String receiptNo(String no) {
+    return 'إيصال $no';
+  }
+
+  @override
+  String paymentMethod(String method) {
+    String _temp0 = intl.Intl.selectLogic(method, {
+      'cash': 'نقداً',
+      'bank': 'تحويل بنكي',
+      'card': 'بطاقة',
+      'online': 'إلكتروني',
+      'other': '$method',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get bus => 'الباص';
+
+  @override
+  String get noBus => 'غير مسجّل في النقل المدرسي';
+
+  @override
+  String get busStop => 'المحطة';
+
+  @override
+  String get pickupTime => 'موعد الصعود';
+
+  @override
+  String get dropoffTime => 'موعد النزول';
+
+  @override
+  String get driver => 'السائق';
+
+  @override
+  String get busEscort => 'المرافق';
+
+  @override
+  String get callDriver => 'اتصال بالسائق';
+
+  @override
+  String get todayTrips => 'رحلات اليوم';
+
+  @override
+  String get noTripsToday => 'لم تبدأ أي رحلة اليوم بعد';
+
+  @override
+  String get routeStops => 'محطات الخط';
+
+  @override
+  String tripDirection(String direction) {
+    String _temp0 = intl.Intl.selectLogic(direction, {
+      'to_school': 'إلى المدرسة',
+      'from_school': 'من المدرسة',
+      'other': '$direction',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tripStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'in_progress': 'في الطريق',
+      'completed': 'انتهت الرحلة',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String riderStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'boarded': 'صعد الباص',
+      'dropped_off': 'نزل من الباص',
+      'absent': 'لم يحضر',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String busDelay(int minutes, String message) {
+    return 'تأخير $minutes دقيقة $message';
+  }
+
+  @override
+  String get library => 'المكتبة';
+
+  @override
+  String get catalog => 'الفهرس';
+
+  @override
+  String get myLibrary => 'كتبي';
+
+  @override
+  String get searchBooks => 'ابحث بالعنوان أو المؤلف أو ISBN';
+
+  @override
+  String get ebooksOnly => 'كتب إلكترونية فقط';
+
+  @override
+  String get noBooks => 'لا توجد كتب';
+
+  @override
+  String copiesAvailable(int count) {
+    return '$count نسخ متاحة';
+  }
+
+  @override
+  String get allCopiesOut => 'كل النسخ معارة';
+
+  @override
+  String get ebook => 'كتاب إلكتروني';
+
+  @override
+  String get borrowedByMe => 'معار لك';
+
+  @override
+  String get reservedByMe => 'محجوز لك';
+
+  @override
+  String get readyForPickup => 'جاهز للاستلام';
+
+  @override
+  String get readOnline => 'قراءة';
+
+  @override
+  String get reserveBook => 'حجز';
+
+  @override
+  String get reservationReady => 'الكتاب محجوز لك وجاهز للاستلام من المكتبة';
+
+  @override
+  String reservationWaiting(int position) {
+    return 'تم الحجز — دورك $position في قائمة الانتظار';
+  }
+
+  @override
+  String get noLoans => 'لا توجد كتب معارة أو محجوزة';
+
+  @override
+  String loansLimit(int active, int max) {
+    return 'معار حالياً $active من $max';
+  }
+
+  @override
+  String get myLoans => 'الكتب المعارة';
+
+  @override
+  String get myReservations => 'حجوزاتي';
+
+  @override
+  String queuePosition(int position) {
+    return 'دورك: $position';
+  }
+
+  @override
+  String get cancelReservationQ => 'إلغاء الحجز؟';
+
+  @override
+  String loanOverdue(int days) {
+    return 'متأخر $days يوم';
+  }
+
+  @override
+  String get loanDueSoon => 'يستحق قريباً';
+
+  @override
+  String get loanReturned => 'أُعيد';
+
+  @override
+  String get loanActive => 'معار';
+
+  @override
+  String get renew => 'تمديد';
+
+  @override
+  String renewQ(String title) {
+    return 'تمديد إعارة «$title»؟';
+  }
+
+  @override
+  String get loanRenewed => 'تم تمديد الإعارة';
+
+  @override
+  String get requestLeave => 'طلب إجازة';
+
+  @override
+  String get myLeaves => 'إجازاتي';
+
+  @override
+  String get leaveRequests => 'طلبات الإجازة';
+
+  @override
+  String get noLeaves => 'لا توجد طلبات إجازة';
+
+  @override
+  String get noPendingLeaves => 'لا توجد طلبات بانتظار القرار';
+
+  @override
+  String annualLeaveBalance(int year) {
+    return 'رصيد الإجازة السنوية $year';
+  }
+
+  @override
+  String get leaveAllowance => 'المستحق';
+
+  @override
+  String get leaveUsed => 'المستخدم';
+
+  @override
+  String get leavePending => 'قيد الانتظار';
+
+  @override
+  String leaveAvailable(int days) {
+    return 'متاح: $days يوم';
+  }
+
+  @override
+  String daysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      few: '$count أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String leaveKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'annual': 'سنوية',
+      'sick': 'مرضية',
+      'emergency': 'اضطرارية',
+      'unpaid': 'بدون راتب',
+      'other': '$kind',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String leaveStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'pending': 'بانتظار القرار',
+      'approved': 'مقبولة',
+      'rejected': 'مرفوضة',
+      'cancelled': 'ملغاة',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get cancelLeaveQ => 'إلغاء طلب الإجازة؟';
+
+  @override
+  String get leaveSent => 'تم إرسال طلب الإجازة';
+
+  @override
+  String approveLeaveQ(String name) {
+    return 'الموافقة على إجازة $name؟';
+  }
+
+  @override
+  String get rejectionNote => 'سبب الرفض';
+
+  @override
+  String get leaveApproved => 'تمت الموافقة';
+
+  @override
+  String get leaveRejected => 'تم الرفض';
+
+  @override
+  String get errLeaveInPast => 'لا يمكن أن تبدأ الإجازة المخطط لها في الماضي';
+
+  @override
+  String get errLeaveSpansYears =>
+      'قسّم الإجازة التي تتجاوز رأس السنة إلى طلبين';
+
+  @override
+  String get errInsufficientLeave => 'رصيد الإجازة السنوية لا يكفي';
+
+  @override
+  String get errOverlappingLeave => 'لديك طلب إجازة في هذه التواريخ';
+
+  @override
+  String get errCannotDecideOwn => 'لا يمكنك البت في طلبك الشخصي';
+
+  @override
+  String get roomBooking => 'حجز قاعة/مختبر';
+
+  @override
+  String get roomAvailability => 'التوفّر';
+
+  @override
+  String get myBookings => 'حجوزاتي';
+
+  @override
+  String get allRooms => 'الكل';
+
+  @override
+  String roomKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'classroom': 'صف',
+      'hall': 'قاعة',
+      'lab': 'مختبر',
+      'other': 'أخرى',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get noRooms => 'لا توجد قاعات';
+
+  @override
+  String capacityValue(int count) {
+    return 'السعة $count';
+  }
+
+  @override
+  String get freeAllDay => 'متاحة طوال اليوم';
+
+  @override
+  String busySlots(int count) {
+    return '$count فترات محجوزة';
+  }
+
+  @override
+  String get lessonLabel => 'حصة';
+
+  @override
+  String get bookThisRoom => 'احجز';
+
+  @override
+  String get bookRoom => 'تأكيد الحجز';
+
+  @override
+  String get startTime => 'البداية';
+
+  @override
+  String get endTime => 'النهاية';
+
+  @override
+  String get bookingPurpose => 'الغرض من الحجز';
+
+  @override
+  String get bookingConfirmed => 'تم الحجز';
+
+  @override
+  String get bookingPending => 'أُرسل الحجز وينتظر موافقة الإدارة';
+
+  @override
+  String bookingStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'pending': 'بانتظار الموافقة',
+      'approved': 'مؤكد',
+      'rejected': 'مرفوض',
+      'cancelled': 'ملغى',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get noBookings => 'لا توجد حجوزات قادمة';
+
+  @override
+  String get cancelBookingQ => 'إلغاء هذا الحجز؟';
+
+  @override
+  String get longPressToCancel => 'اضغط مطولاً على حجز لإلغائه';
+
+  @override
+  String get errEndTimeBeforeStart => 'وقت النهاية يجب أن يكون بعد البداية';
+
+  @override
+  String get errBookingConflict => 'القاعة محجوزة في هذا الوقت';
+
+  @override
+  String get errRoomInUseByTimetable =>
+      'توجد حصة دراسية في القاعة في هذا الوقت';
+
+  @override
+  String get errMaxLoans => 'وصلت إلى الحد الأقصى للكتب المعارة';
+
+  @override
+  String get errHasOverdueLoans => 'لديك كتب متأخرة؛ أعدها أولاً';
+
+  @override
+  String get errAlreadyBorrowed => 'هذا الكتاب معار لك أصلاً';
+
+  @override
+  String get errAlreadyReserved => 'لقد حجزت هذا الكتاب مسبقاً';
+
+  @override
+  String get errNoCopies => 'لا توجد نسخ متاحة';
+
+  @override
+  String get errBookReserved =>
+      'قرّاء آخرون ينتظرون هذا الكتاب، لا يمكن التمديد';
+
+  @override
+  String get errMaxRenewals => 'لا يمكن تمديد الإعارة أكثر من مرتين';
+
+  @override
+  String get errLoanOverdue => 'الكتب المتأخرة تُمدَّد في المكتبة فقط';
+
+  @override
+  String get errDigitalOnly => 'هذا الكتاب متاح إلكترونياً فقط';
+
+  @override
+  String get errNoDigitalCopy => 'لا توجد نسخة إلكترونية لهذا الكتاب';
 }

@@ -65,7 +65,8 @@ const LEAVE_SQL = `
 staffRouter.post('/leaves', requirePerm('leave.request'), async (req, res) => {
   const b = parse(z.object({
     kind: z.enum(KINDS), starts_on: dateStr, ends_on: dateStr, reason: z.string().max(2000).optional(), file_ids: z.array(uuid).max(5).optional(),
-  }).refine((x) => x.ends_on >= x.starts_on, { message: 'ends_on must be on or after starts_on', path: ['ends_on'] }), req.body);
+  }), req.body);
+  if (b.ends_on < b.starts_on) throw badRequest('ends_before_start', 'ends_on must be on or after starts_on');
   const out = await req.tx(async (db) => {
     const today = await todayOf(db);
     if ((b.kind === 'annual' || b.kind === 'unpaid') && b.starts_on < today) throw badRequest('date_in_past', 'Planned leave cannot start in the past');

@@ -1385,4 +1385,615 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get studentNoTakenNote =>
       'Girdiğin öğrenci numarası başka birine ait olduğu için kaydedilmedi. Numaranı okulun verecek.';
+
+  @override
+  String substituteName(String name) {
+    return 'Vekil öğretmen: $name';
+  }
+
+  @override
+  String get substituteAssigned => 'Vekil öğretmen';
+
+  @override
+  String get freePeriod => 'Boş ders';
+
+  @override
+  String get teacherAbsentNoCover => 'Öğretmen yok — henüz vekil yok';
+
+  @override
+  String get coveredBySubstitute => 'Vekil öğretmen giriyor';
+
+  @override
+  String get yourAbsenceNoCover => 'Devamsızlığınız kayıtlı — vekil bekleniyor';
+
+  @override
+  String get coverLesson => 'Vekalet dersi';
+
+  @override
+  String coveringFor(String name) {
+    return '$name yerine';
+  }
+
+  @override
+  String get myCovers => 'Vekalet derslerim';
+
+  @override
+  String get noCovers => 'Yaklaşan vekalet dersi yok';
+
+  @override
+  String upcomingCovers(int count) {
+    return '$count yaklaşan vekalet dersiniz var';
+  }
+
+  @override
+  String get thisWeek => 'Bu hafta';
+
+  @override
+  String get previousWeek => 'Önceki hafta';
+
+  @override
+  String get nextWeek => 'Sonraki hafta';
+
+  @override
+  String get substitutions => 'Vekalet dersleri';
+
+  @override
+  String get substitutionsToday => 'Bugünkü vekalet dersleri';
+
+  @override
+  String get noSubstitutions => 'Bu gün vekalet dersi yok';
+
+  @override
+  String openCoversCount(int count) {
+    return 'Vekili olmayan $count ders';
+  }
+
+  @override
+  String get absentTeacher => 'Gelmeyen öğretmen';
+
+  @override
+  String substitutionStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'assigned': 'Vekil var',
+      'free_period': 'Boş ders',
+      'open': 'Vekil yok',
+      'cancelled': 'İptal',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get teacherAbsenceNew => 'Öğretmen devamsızlığı kaydet';
+
+  @override
+  String get selectTeacher => 'Öğretmeni seçin';
+
+  @override
+  String get fromDate => 'Başlangıç';
+
+  @override
+  String get toDate => 'Bitiş';
+
+  @override
+  String get chosenPeriods => 'Seçili dersler';
+
+  @override
+  String get autoAssignHint =>
+      'Her ders için uygun bir vekil öğretmen otomatik aranır ve öğrencilere bildirilir.';
+
+  @override
+  String get registerAbsence => 'Devamsızlığı kaydet';
+
+  @override
+  String get registerAnother => 'Başka bir kayıt';
+
+  @override
+  String absenceResult(int lessons, int assigned, int open) {
+    return '$lessons ders, $assigned derse vekil bulundu, $open ders vekilsiz kaldı';
+  }
+
+  @override
+  String get absenceNoLessons => 'Bu öğretmenin seçilen tarihlerde dersi yok';
+
+  @override
+  String get openCoversHint =>
+      'Kalan dersler için web panelinden vekil atayın veya boş ders yapın.';
+
+  @override
+  String get errChooseTeacher => 'Öğretmeni seçin';
+
+  @override
+  String get errEndBeforeStart => 'Bitiş tarihi başlangıçtan önce olamaz';
+
+  @override
+  String get errRangeTooLong => 'Tek seferde en fazla 120 gün';
+
+  @override
+  String get errChoosePeriods => 'En az bir ders seçin';
+
+  @override
+  String get errTextTooLong => 'Metin çok uzun';
+
+  @override
+  String get errAbsenceOverlaps =>
+      'Bu öğretmenin bu tarihlerde zaten bir devamsızlığı var';
+
+  @override
+  String get errTeacherNotAvailable => 'Bu öğretmen o saatte müsait değil';
+
+  @override
+  String get gpa => 'Genel not ortalaması (GNO)';
+
+  @override
+  String totalCredits(String credits) {
+    return 'Toplam kredi: $credits';
+  }
+
+  @override
+  String creditsValue(String credits) {
+    return 'Kredi: $credits';
+  }
+
+  @override
+  String gradePointsValue(String points) {
+    return 'Not puanı: $points';
+  }
+
+  @override
+  String get fees => 'Taksitler';
+
+  @override
+  String get invoices => 'Faturalar';
+
+  @override
+  String get noInvoices => 'Fatura yok';
+
+  @override
+  String get feesBalance => 'Kalan borç';
+
+  @override
+  String get feesBilled => 'Tahakkuk';
+
+  @override
+  String get feesPaid => 'Ödenen';
+
+  @override
+  String get feesDiscount => 'İndirim';
+
+  @override
+  String get feesOverdue => 'Gecikmiş';
+
+  @override
+  String get feesTotal => 'Tutar';
+
+  @override
+  String get feesRemaining => 'Kalan';
+
+  @override
+  String nextDue(String date) {
+    return 'Sonraki vade: $date';
+  }
+
+  @override
+  String invoiceStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'unpaid': 'Ödenmedi',
+      'partially_paid': 'Kısmen ödendi',
+      'paid': 'Ödendi',
+      'overdue': 'Gecikmiş',
+      'cancelled': 'İptal',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get paymentHistory => 'Ödeme geçmişi';
+
+  @override
+  String receiptNo(String no) {
+    return 'Makbuz $no';
+  }
+
+  @override
+  String paymentMethod(String method) {
+    String _temp0 = intl.Intl.selectLogic(method, {
+      'cash': 'Nakit',
+      'bank': 'Banka havalesi',
+      'card': 'Kart',
+      'online': 'Online',
+      'other': '$method',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get bus => 'Servis';
+
+  @override
+  String get noBus => 'Okul servisine kayıtlı değil';
+
+  @override
+  String get busStop => 'Durak';
+
+  @override
+  String get pickupTime => 'Biniş';
+
+  @override
+  String get dropoffTime => 'İniş';
+
+  @override
+  String get driver => 'Şoför';
+
+  @override
+  String get busEscort => 'Refakatçi';
+
+  @override
+  String get callDriver => 'Şoförü ara';
+
+  @override
+  String get todayTrips => 'Bugünkü seferler';
+
+  @override
+  String get noTripsToday => 'Bugün henüz sefer başlamadı';
+
+  @override
+  String get routeStops => 'Hat durakları';
+
+  @override
+  String tripDirection(String direction) {
+    String _temp0 = intl.Intl.selectLogic(direction, {
+      'to_school': 'Okula',
+      'from_school': 'Okuldan',
+      'other': '$direction',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tripStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'in_progress': 'Yolda',
+      'completed': 'Sefer tamamlandı',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String riderStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'boarded': 'Bindi',
+      'dropped_off': 'İndi',
+      'absent': 'Gelmedi',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String busDelay(int minutes, String message) {
+    return '$minutes dk gecikme $message';
+  }
+
+  @override
+  String get library => 'Kütüphane';
+
+  @override
+  String get catalog => 'Katalog';
+
+  @override
+  String get myLibrary => 'Kitaplarım';
+
+  @override
+  String get searchBooks => 'Başlık, yazar veya ISBN ile ara';
+
+  @override
+  String get ebooksOnly => 'Yalnızca e-kitaplar';
+
+  @override
+  String get noBooks => 'Kitap bulunamadı';
+
+  @override
+  String copiesAvailable(int count) {
+    return '$count kopya mevcut';
+  }
+
+  @override
+  String get allCopiesOut => 'Tüm kopyalar ödünçte';
+
+  @override
+  String get ebook => 'E-kitap';
+
+  @override
+  String get borrowedByMe => 'Sizde';
+
+  @override
+  String get reservedByMe => 'Ayrıldı';
+
+  @override
+  String get readyForPickup => 'Teslim almaya hazır';
+
+  @override
+  String get readOnline => 'Oku';
+
+  @override
+  String get reserveBook => 'Ayırt';
+
+  @override
+  String get reservationReady => 'Kitap kütüphanede sizin için ayrıldı';
+
+  @override
+  String reservationWaiting(int position) {
+    return 'Ayrıldı — sırada $position. sıradasınız';
+  }
+
+  @override
+  String get noLoans => 'Ödünç veya ayırtma yok';
+
+  @override
+  String loansLimit(int active, int max) {
+    return 'Ödünçte: $active / $max';
+  }
+
+  @override
+  String get myLoans => 'Ödünç aldıklarım';
+
+  @override
+  String get myReservations => 'Ayırttıklarım';
+
+  @override
+  String queuePosition(int position) {
+    return 'Sıra: $position';
+  }
+
+  @override
+  String get cancelReservationQ => 'Ayırtma iptal edilsin mi?';
+
+  @override
+  String loanOverdue(int days) {
+    return '$days gün gecikti';
+  }
+
+  @override
+  String get loanDueSoon => 'Yakında iade';
+
+  @override
+  String get loanReturned => 'İade edildi';
+
+  @override
+  String get loanActive => 'Ödünçte';
+
+  @override
+  String get renew => 'Uzat';
+
+  @override
+  String renewQ(String title) {
+    return '\"$title\" uzatılsın mı?';
+  }
+
+  @override
+  String get loanRenewed => 'Ödünç süresi uzatıldı';
+
+  @override
+  String get requestLeave => 'İzin talebi';
+
+  @override
+  String get myLeaves => 'İzinlerim';
+
+  @override
+  String get leaveRequests => 'İzin talepleri';
+
+  @override
+  String get noLeaves => 'İzin talebi yok';
+
+  @override
+  String get noPendingLeaves => 'Bekleyen talep yok';
+
+  @override
+  String annualLeaveBalance(int year) {
+    return '$year yıllık izin bakiyesi';
+  }
+
+  @override
+  String get leaveAllowance => 'Hak';
+
+  @override
+  String get leaveUsed => 'Kullanılan';
+
+  @override
+  String get leavePending => 'Bekleyen';
+
+  @override
+  String leaveAvailable(int days) {
+    return 'Kullanılabilir: $days gün';
+  }
+
+  @override
+  String daysCount(int count) {
+    return '$count gün';
+  }
+
+  @override
+  String leaveKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'annual': 'Yıllık',
+      'sick': 'Hastalık',
+      'emergency': 'Acil',
+      'unpaid': 'Ücretsiz',
+      'other': '$kind',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String leaveStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'pending': 'Bekliyor',
+      'approved': 'Onaylandı',
+      'rejected': 'Reddedildi',
+      'cancelled': 'İptal',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get cancelLeaveQ => 'Bu izin talebi iptal edilsin mi?';
+
+  @override
+  String get leaveSent => 'İzin talebi gönderildi';
+
+  @override
+  String approveLeaveQ(String name) {
+    return '$name adlı kişinin izni onaylansın mı?';
+  }
+
+  @override
+  String get rejectionNote => 'Ret gerekçesi';
+
+  @override
+  String get leaveApproved => 'Onaylandı';
+
+  @override
+  String get leaveRejected => 'Reddedildi';
+
+  @override
+  String get errLeaveInPast => 'Planlı izin geçmişte başlayamaz';
+
+  @override
+  String get errLeaveSpansYears => 'Yılbaşını aşan izni iki talebe bölün';
+
+  @override
+  String get errInsufficientLeave => 'Yeterli yıllık izin yok';
+
+  @override
+  String get errOverlappingLeave => 'Bu tarihlerde zaten izniniz var';
+
+  @override
+  String get errCannotDecideOwn => 'Kendi talebinize karar veremezsiniz';
+
+  @override
+  String get roomBooking => 'Salon / laboratuvar ayırt';
+
+  @override
+  String get roomAvailability => 'Müsaitlik';
+
+  @override
+  String get myBookings => 'Rezervasyonlarım';
+
+  @override
+  String get allRooms => 'Tümü';
+
+  @override
+  String roomKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'classroom': 'Sınıf',
+      'hall': 'Salon',
+      'lab': 'Laboratuvar',
+      'other': 'Diğer',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get noRooms => 'Salon yok';
+
+  @override
+  String capacityValue(int count) {
+    return 'Kapasite $count';
+  }
+
+  @override
+  String get freeAllDay => 'Tüm gün boş';
+
+  @override
+  String busySlots(int count) {
+    return '$count dolu zaman';
+  }
+
+  @override
+  String get lessonLabel => 'Ders';
+
+  @override
+  String get bookThisRoom => 'Ayırt';
+
+  @override
+  String get bookRoom => 'Rezervasyonu onayla';
+
+  @override
+  String get startTime => 'Başlangıç';
+
+  @override
+  String get endTime => 'Bitiş';
+
+  @override
+  String get bookingPurpose => 'Amaç';
+
+  @override
+  String get bookingConfirmed => 'Ayırtıldı';
+
+  @override
+  String get bookingPending => 'Rezervasyon gönderildi; onay bekleniyor';
+
+  @override
+  String bookingStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'pending': 'Onay bekliyor',
+      'approved': 'Onaylandı',
+      'rejected': 'Reddedildi',
+      'cancelled': 'İptal',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get noBookings => 'Yaklaşan rezervasyon yok';
+
+  @override
+  String get cancelBookingQ => 'Bu rezervasyon iptal edilsin mi?';
+
+  @override
+  String get longPressToCancel => 'İptal etmek için rezervasyona uzun basın';
+
+  @override
+  String get errEndTimeBeforeStart => 'Bitiş saati başlangıçtan sonra olmalı';
+
+  @override
+  String get errBookingConflict => 'Salon bu saatte dolu';
+
+  @override
+  String get errRoomInUseByTimetable => 'Bu saatte salonda ders var';
+
+  @override
+  String get errMaxLoans => 'Azami ödünç sayısına ulaştınız';
+
+  @override
+  String get errHasOverdueLoans => 'Önce geciken kitapları iade edin';
+
+  @override
+  String get errAlreadyBorrowed => 'Bu kitap zaten sizde';
+
+  @override
+  String get errAlreadyReserved => 'Bu kitabı zaten ayırttınız';
+
+  @override
+  String get errNoCopies => 'Uygun kopya yok';
+
+  @override
+  String get errBookReserved => 'Başka okuyucular bu kitabı bekliyor';
+
+  @override
+  String get errMaxRenewals => 'Ödünç en fazla iki kez uzatılabilir';
+
+  @override
+  String get errLoanOverdue => 'Geciken kitaplar yalnızca kütüphanede uzatılır';
+
+  @override
+  String get errDigitalOnly => 'Bu kitap yalnızca çevrim içi';
+
+  @override
+  String get errNoDigitalCopy => 'Bu kitabın dijital kopyası yok';
 }

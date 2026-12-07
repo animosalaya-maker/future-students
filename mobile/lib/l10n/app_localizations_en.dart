@@ -1390,4 +1390,627 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get studentNoTakenNote =>
       'The student number you entered already belongs to someone else, so it was not saved. Your school will assign your number.';
+
+  @override
+  String substituteName(String name) {
+    return 'Substitute: $name';
+  }
+
+  @override
+  String get substituteAssigned => 'Substitute teacher';
+
+  @override
+  String get freePeriod => 'Free period';
+
+  @override
+  String get teacherAbsentNoCover => 'Teacher absent — no substitute yet';
+
+  @override
+  String get coveredBySubstitute => 'Covered by a substitute';
+
+  @override
+  String get yourAbsenceNoCover =>
+      'Your absence is recorded — awaiting a substitute';
+
+  @override
+  String get coverLesson => 'Cover lesson';
+
+  @override
+  String coveringFor(String name) {
+    return 'Covering for $name';
+  }
+
+  @override
+  String get myCovers => 'My cover lessons';
+
+  @override
+  String get noCovers => 'No upcoming cover lessons';
+
+  @override
+  String upcomingCovers(int count) {
+    return 'You have $count upcoming cover lessons';
+  }
+
+  @override
+  String get thisWeek => 'This week';
+
+  @override
+  String get previousWeek => 'Previous week';
+
+  @override
+  String get nextWeek => 'Next week';
+
+  @override
+  String get substitutions => 'Substitutions';
+
+  @override
+  String get substitutionsToday => 'Today\'s substitutions';
+
+  @override
+  String get noSubstitutions => 'No substitutions on this day';
+
+  @override
+  String openCoversCount(int count) {
+    return '$count lessons without a substitute';
+  }
+
+  @override
+  String get absentTeacher => 'Absent teacher';
+
+  @override
+  String substitutionStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'assigned': 'Covered',
+      'free_period': 'Free period',
+      'open': 'No substitute',
+      'cancelled': 'Cancelled',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get teacherAbsenceNew => 'Register a teacher absence';
+
+  @override
+  String get selectTeacher => 'Choose the teacher';
+
+  @override
+  String get fromDate => 'From';
+
+  @override
+  String get toDate => 'To';
+
+  @override
+  String get chosenPeriods => 'Chosen periods';
+
+  @override
+  String get autoAssignHint =>
+      'A free substitute is searched automatically for every lesson and the students are told.';
+
+  @override
+  String get registerAbsence => 'Register absence';
+
+  @override
+  String get registerAnother => 'Register another';
+
+  @override
+  String absenceResult(int lessons, int assigned, int open) {
+    return '$lessons lessons, a substitute found for $assigned, $open still without one';
+  }
+
+  @override
+  String get absenceNoLessons =>
+      'This teacher has no lessons in the chosen dates';
+
+  @override
+  String get openCoversHint =>
+      'Assign the remaining lessons or turn them into free periods in the web dashboard.';
+
+  @override
+  String get errChooseTeacher => 'Choose the teacher';
+
+  @override
+  String get errEndBeforeStart =>
+      'The end date cannot be before the start date';
+
+  @override
+  String get errRangeTooLong => 'At most 120 days at once';
+
+  @override
+  String get errChoosePeriods => 'Choose at least one period';
+
+  @override
+  String get errTextTooLong => 'The text is too long';
+
+  @override
+  String get errAbsenceOverlaps =>
+      'This teacher already has an absence in these dates';
+
+  @override
+  String get errTeacherNotAvailable => 'This teacher is not free at that time';
+
+  @override
+  String get gpa => 'GPA';
+
+  @override
+  String totalCredits(String credits) {
+    return 'Total credits: $credits';
+  }
+
+  @override
+  String creditsValue(String credits) {
+    return 'Credits: $credits';
+  }
+
+  @override
+  String gradePointsValue(String points) {
+    return 'Grade points: $points';
+  }
+
+  @override
+  String get fees => 'Fees';
+
+  @override
+  String get invoices => 'Invoices';
+
+  @override
+  String get noInvoices => 'No invoices';
+
+  @override
+  String get feesBalance => 'Balance due';
+
+  @override
+  String get feesBilled => 'Billed';
+
+  @override
+  String get feesPaid => 'Paid';
+
+  @override
+  String get feesDiscount => 'Discount';
+
+  @override
+  String get feesOverdue => 'Overdue';
+
+  @override
+  String get feesTotal => 'Amount';
+
+  @override
+  String get feesRemaining => 'Remaining';
+
+  @override
+  String nextDue(String date) {
+    return 'Next due: $date';
+  }
+
+  @override
+  String invoiceStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'unpaid': 'Unpaid',
+      'partially_paid': 'Partially paid',
+      'paid': 'Paid',
+      'overdue': 'Overdue',
+      'cancelled': 'Cancelled',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get paymentHistory => 'Payment history';
+
+  @override
+  String receiptNo(String no) {
+    return 'Receipt $no';
+  }
+
+  @override
+  String paymentMethod(String method) {
+    String _temp0 = intl.Intl.selectLogic(method, {
+      'cash': 'Cash',
+      'bank': 'Bank transfer',
+      'card': 'Card',
+      'online': 'Online',
+      'other': '$method',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get bus => 'Bus';
+
+  @override
+  String get noBus => 'Not registered for school transport';
+
+  @override
+  String get busStop => 'Stop';
+
+  @override
+  String get pickupTime => 'Pick-up';
+
+  @override
+  String get dropoffTime => 'Drop-off';
+
+  @override
+  String get driver => 'Driver';
+
+  @override
+  String get busEscort => 'Escort';
+
+  @override
+  String get callDriver => 'Call the driver';
+
+  @override
+  String get todayTrips => 'Today\'s trips';
+
+  @override
+  String get noTripsToday => 'No trip has started today yet';
+
+  @override
+  String get routeStops => 'Route stops';
+
+  @override
+  String tripDirection(String direction) {
+    String _temp0 = intl.Intl.selectLogic(direction, {
+      'to_school': 'To school',
+      'from_school': 'From school',
+      'other': '$direction',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tripStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'in_progress': 'On the way',
+      'completed': 'Trip completed',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String riderStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'boarded': 'Boarded',
+      'dropped_off': 'Dropped off',
+      'absent': 'Absent',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String busDelay(int minutes, String message) {
+    return 'Delay $minutes min $message';
+  }
+
+  @override
+  String get library => 'Library';
+
+  @override
+  String get catalog => 'Catalog';
+
+  @override
+  String get myLibrary => 'My books';
+
+  @override
+  String get searchBooks => 'Search by title, author or ISBN';
+
+  @override
+  String get ebooksOnly => 'E-books only';
+
+  @override
+  String get noBooks => 'No books found';
+
+  @override
+  String copiesAvailable(int count) {
+    return '$count available';
+  }
+
+  @override
+  String get allCopiesOut => 'All copies on loan';
+
+  @override
+  String get ebook => 'E-book';
+
+  @override
+  String get borrowedByMe => 'Borrowed by you';
+
+  @override
+  String get reservedByMe => 'Reserved';
+
+  @override
+  String get readyForPickup => 'Ready for pick-up';
+
+  @override
+  String get readOnline => 'Read';
+
+  @override
+  String get reserveBook => 'Reserve';
+
+  @override
+  String get reservationReady => 'The book is held for you at the library';
+
+  @override
+  String reservationWaiting(int position) {
+    return 'Reserved — you are number $position in the queue';
+  }
+
+  @override
+  String get noLoans => 'No loans or reservations';
+
+  @override
+  String loansLimit(int active, int max) {
+    return 'On loan: $active of $max';
+  }
+
+  @override
+  String get myLoans => 'My loans';
+
+  @override
+  String get myReservations => 'My reservations';
+
+  @override
+  String queuePosition(int position) {
+    return 'Queue position: $position';
+  }
+
+  @override
+  String get cancelReservationQ => 'Cancel the reservation?';
+
+  @override
+  String loanOverdue(int days) {
+    return 'Overdue $days d';
+  }
+
+  @override
+  String get loanDueSoon => 'Due soon';
+
+  @override
+  String get loanReturned => 'Returned';
+
+  @override
+  String get loanActive => 'On loan';
+
+  @override
+  String get renew => 'Renew';
+
+  @override
+  String renewQ(String title) {
+    return 'Renew \"$title\"?';
+  }
+
+  @override
+  String get loanRenewed => 'Loan renewed';
+
+  @override
+  String get requestLeave => 'Request leave';
+
+  @override
+  String get myLeaves => 'My leave';
+
+  @override
+  String get leaveRequests => 'Leave requests';
+
+  @override
+  String get noLeaves => 'No leave requests';
+
+  @override
+  String get noPendingLeaves => 'No pending requests';
+
+  @override
+  String annualLeaveBalance(int year) {
+    return 'Annual leave balance $year';
+  }
+
+  @override
+  String get leaveAllowance => 'Allowance';
+
+  @override
+  String get leaveUsed => 'Used';
+
+  @override
+  String get leavePending => 'Pending';
+
+  @override
+  String leaveAvailable(int days) {
+    return 'Available: $days days';
+  }
+
+  @override
+  String daysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String leaveKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'annual': 'Annual',
+      'sick': 'Sick',
+      'emergency': 'Emergency',
+      'unpaid': 'Unpaid',
+      'other': '$kind',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String leaveStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'pending': 'Pending',
+      'approved': 'Approved',
+      'rejected': 'Rejected',
+      'cancelled': 'Cancelled',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get cancelLeaveQ => 'Cancel this leave request?';
+
+  @override
+  String get leaveSent => 'Leave request sent';
+
+  @override
+  String approveLeaveQ(String name) {
+    return 'Approve $name\'s leave?';
+  }
+
+  @override
+  String get rejectionNote => 'Reason for rejection';
+
+  @override
+  String get leaveApproved => 'Approved';
+
+  @override
+  String get leaveRejected => 'Rejected';
+
+  @override
+  String get errLeaveInPast => 'Planned leave cannot start in the past';
+
+  @override
+  String get errLeaveSpansYears =>
+      'Split leave crossing the new year into two requests';
+
+  @override
+  String get errInsufficientLeave => 'Not enough annual leave left';
+
+  @override
+  String get errOverlappingLeave => 'You already have leave on these dates';
+
+  @override
+  String get errCannotDecideOwn => 'You cannot decide your own request';
+
+  @override
+  String get roomBooking => 'Book a room / lab';
+
+  @override
+  String get roomAvailability => 'Availability';
+
+  @override
+  String get myBookings => 'My bookings';
+
+  @override
+  String get allRooms => 'All';
+
+  @override
+  String roomKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'classroom': 'Classroom',
+      'hall': 'Hall',
+      'lab': 'Lab',
+      'other': 'Other',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get noRooms => 'No rooms';
+
+  @override
+  String capacityValue(int count) {
+    return 'Capacity $count';
+  }
+
+  @override
+  String get freeAllDay => 'Free all day';
+
+  @override
+  String busySlots(int count) {
+    return '$count busy slots';
+  }
+
+  @override
+  String get lessonLabel => 'Lesson';
+
+  @override
+  String get bookThisRoom => 'Book';
+
+  @override
+  String get bookRoom => 'Confirm booking';
+
+  @override
+  String get startTime => 'Start';
+
+  @override
+  String get endTime => 'End';
+
+  @override
+  String get bookingPurpose => 'Purpose';
+
+  @override
+  String get bookingConfirmed => 'Booked';
+
+  @override
+  String get bookingPending => 'Booking sent; waiting for approval';
+
+  @override
+  String bookingStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'pending': 'Pending',
+      'approved': 'Confirmed',
+      'rejected': 'Rejected',
+      'cancelled': 'Cancelled',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get noBookings => 'No upcoming bookings';
+
+  @override
+  String get cancelBookingQ => 'Cancel this booking?';
+
+  @override
+  String get longPressToCancel => 'Long-press a booking to cancel it';
+
+  @override
+  String get errEndTimeBeforeStart => 'The end time must be after the start';
+
+  @override
+  String get errBookingConflict => 'The room is already booked at this time';
+
+  @override
+  String get errRoomInUseByTimetable =>
+      'A timetable lesson uses the room at this time';
+
+  @override
+  String get errMaxLoans => 'You reached the maximum number of loans';
+
+  @override
+  String get errHasOverdueLoans => 'Return your overdue books first';
+
+  @override
+  String get errAlreadyBorrowed => 'You already have this book';
+
+  @override
+  String get errAlreadyReserved => 'You already reserved this book';
+
+  @override
+  String get errNoCopies => 'No copies available';
+
+  @override
+  String get errBookReserved => 'Other readers are waiting for this book';
+
+  @override
+  String get errMaxRenewals => 'A loan can be renewed twice';
+
+  @override
+  String get errLoanOverdue =>
+      'Overdue books can only be renewed at the library';
+
+  @override
+  String get errDigitalOnly => 'This book is available online only';
+
+  @override
+  String get errNoDigitalCopy => 'This book has no digital copy';
 }

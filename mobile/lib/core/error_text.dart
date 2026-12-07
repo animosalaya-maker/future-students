@@ -56,6 +56,50 @@ String errorText(AppLocalizations l, Object error) {
       final d = raw == null ? null : parseApiDate(raw);
       final msg = l.errLeadTimeNotMet(d == null ? (raw ?? '') : formatDate(d, l.localeName));
       return e.detailsMap['emergency_allowed'] == true ? '$msg\n${l.errLeadTimeEmergencyHint}' : msg;
+    case 'ends_before_start':
+      return l.errEndBeforeStart;
+    case 'range_too_long':
+      return l.errRangeTooLong;
+    case 'absence_overlaps':
+      return l.errAbsenceOverlaps;
+    case 'teacher_not_available':
+      return l.errTeacherNotAvailable;
+    case 'insufficient_leave_balance':
+      return l.errInsufficientLeave;
+    case 'leave_spans_years':
+      return l.errLeaveSpansYears;
+    case 'overlapping_leave':
+      return l.errOverlappingLeave;
+    case 'cannot_decide_own_leave':
+      return l.errCannotDecideOwn;
+    case 'booking_conflict':
+    case 'room_in_use_by_timetable':
+      final slots = [
+        for (final c in [...?(e.detailsMap['conflicts'] as List?), ...?(e.detailsMap['lessons'] as List?)])
+          if (c is Map) '${c['starts_at']}–${c['ends_at']}',
+      ];
+      final msg = e.code == 'booking_conflict' ? l.errBookingConflict : l.errRoomInUseByTimetable;
+      return slots.isEmpty ? msg : '$msg (${slots.join(', ')})';
+    case 'max_loans_reached':
+      return l.errMaxLoans;
+    case 'has_overdue_loans':
+      return l.errHasOverdueLoans;
+    case 'already_borrowed':
+      return l.errAlreadyBorrowed;
+    case 'already_reserved':
+      return l.errAlreadyReserved;
+    case 'no_copies_available':
+      return l.errNoCopies;
+    case 'book_reserved':
+      return l.errBookReserved;
+    case 'max_renewals':
+      return l.errMaxRenewals;
+    case 'loan_overdue':
+      return l.errLoanOverdue;
+    case 'digital_only':
+      return l.errDigitalOnly;
+    case 'no_digital_copy':
+      return l.errNoDigitalCopy;
     case 'document_required':
       return l.errDocumentRequired;
     case 'duplicate_request':

@@ -189,7 +189,10 @@ export async function detail(el, ctx) {
   const draw = () => load(el, async () => {
     const u = await api(`/users/${id}`);
     document.title = `${u.full_name} · ${t('app.name')}`;
-    const sections = u.student ? await lookups.sections().catch(() => []) : [];
+    const [sections, grades] = await Promise.all([
+      u.student ? lookups.sections().catch(() => []) : [],
+      u.student && can('grades.view_all', 'grades.enter') ? api(`/grades/student/${id}`).catch(() => null) : null,
+    ]);
     const enrollSel = select(sections.map((s) => [s.id, s.display_name]), { value: u.student?.section_id || '', placeholder: t('common.none') });
     return [
       pageHead(u.full_name, {
@@ -222,6 +225,7 @@ export async function detail(el, ctx) {
           onclick: (e) => busy(e.currentTarget, async () => { if (!enrollSel.value) return; try { await api(`/users/${id}/enroll`, { method: 'POST', body: { section_id: enrollSel.value } }); invalidate('sections'); toast(t('common.saved'), 'success'); draw(); } catch (er) { toastError(er); } }),
         }, t('users.enroll'))) : null,
         manage && u.student.is_minor && !u.student.parental_consent_at ? h('button.btn.btn-sm', { type: 'button', onclick: (e) => busy(e.currentTarget, async () => { try { await api(`/users/${id}/parental-consent`, { method: 'POST' }); draw(); } catch (er) { toastError(er); } }) }, icon('check'), t('users.record_consent')) : null)) : null),
+      grades ? gradesCard(grades) : null,
       u.parents.length || u.student ? card(cardHead(t('users.parents'), can('enrollment.manage') ? h('a.btn.btn-sm', { href: '#/parent-links' }, t('nav.parent_links')) : null), table([
         { label: t('users.full_name'), render: (p) => h('a', { href: `#/users/${p.id}` }, p.full_name) },
         { label: t('users.relation'), render: (p) => tv('rel', p.relation) },
@@ -242,6 +246,23 @@ export async function detail(el, ctx) {
     ].map((n) => { if (n?.classList) n.classList.add('mt'); return n; });
   });
   await draw();
+}
+
+/** Per-subject results of a student; universities also get credits, grade points, letter and the GPA. */
+function gradesCard(g) {
+  const uni = g.gpa != null || g.subjects.some((x) => x.letter);
+  const pct = (v) => (v == null ? '—' : h('strong', { style: { color: v < 50 ? 'var(--danger)' : null } }, `${fmtNum(v)}%`));
+  return card(
+    cardHead(t('users.grades'),
+      uni ? h('div.gpa', h('span.gpa-label', t('users.gpa')), h('span.gpa-value', g.gpa == null ? '—' : fmtNum(g.gpa, { minimumFractionDigits: 2, maximumFractionDigits: 2 })), h('span.small.muted', '/ 4.00')) : null,
+      h('span.small.muted', `${t('users.overall')}: `, pct(g.overall_percent))),
+    table([
+      { label: t('common.subject'), render: (x) => cellTitle(x.subject_name, t('users.n_marks', { n: fmtNum(x.items.length) })) },
+      { label: t('grades.average'), num: true, render: (x) => pct(x.percent) },
+      uni ? { label: t('struct.f_credits'), num: true, render: (x) => fmtNum(x.credits) } : null,
+      uni ? { label: t('users.grade_points'), num: true, render: (x) => (x.grade_points == null ? '—' : fmtNum(x.grade_points, { minimumFractionDigits: 1 })) } : null,
+      uni ? { label: t('users.letter'), render: (x) => (x.letter ? badge(x.letter, /^A/.test(x.letter) ? 'success' : /^[BC]/.test(x.letter) ? 'info' : /^D/.test(x.letter) ? 'warning' : 'danger') : '—') } : null,
+    ].filter(Boolean), g.subjects, { empty: emptyState(t('users.no_grades'), { iconName: 'award' }) }));
 }
 
 // ------------------------------------------------------------------ import

@@ -103,7 +103,8 @@ bookingsRouter.get('/:id', requirePerm('bookings.create', 'bookings.manage'), as
 
 bookingsRouter.post('/', requirePerm('bookings.create', 'bookings.manage'), async (req, res) => {
   const b = parse(z.object({ room_id: uuid, date: dateStr, starts_at: timeStr, ends_at: timeStr, purpose: z.string().min(2).max(500) })
-    .refine((x) => x.ends_at > x.starts_at, { message: 'ends_at must be after starts_at', path: ['ends_at'] }), req.body);
+    , req.body);
+  if (b.ends_at <= b.starts_at) throw badRequest('ends_before_start', 'ends_at must be after starts_at');
   const out = await req.tx(async (db) => {
     // lock the room so two people can't book the same slot at the same moment
     const room = (await db.query('SELECT * FROM rooms WHERE id = $1 FOR UPDATE', [b.room_id])).rows[0];

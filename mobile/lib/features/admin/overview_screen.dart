@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:provider/provider.dart';
+
 import '../../core/models.dart';
+import '../../state/session.dart';
 import '../../widgets/common.dart';
 
 /// Principal / president / vice: light overview (`GET /reports/overview`).
@@ -12,6 +15,7 @@ class OverviewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l;
+    final me = context.watch<Session>().me!;
     return RemoteView(
       cacheKey: 'overview',
       load: () => context.services.api.get('/reports/overview'),
@@ -69,6 +73,34 @@ class OverviewScreen extends StatelessWidget {
               stat(l.statReports, d['open_message_reports'], Icons.report_outlined),
             ],
           ),
+          const SizedBox(height: 8),
+          if (me.can('timetable.manage'))
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.person_off_outlined),
+                title: Text(l.teacherAbsenceNew),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/admin/teacher-absence'),
+              ),
+            ),
+          if (me.can('staff.manage'))
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.beach_access_outlined),
+                title: Text(l.leaveRequests),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/leave/review'),
+              ),
+            ),
+          if (me.can('timetable.manage') || me.can('monitoring.view'))
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.swap_horiz),
+                title: Text(l.substitutionsToday),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/admin/substitutions'),
+              ),
+            ),
           const SizedBox(height: 12),
           Card(child: ListTile(leading: const Icon(Icons.desktop_windows_outlined), title: Text(l.webDashboardHint))),
         ]);

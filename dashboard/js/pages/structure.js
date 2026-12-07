@@ -3,7 +3,7 @@ import { api } from '../api.js';
 import { h, icon, mount } from '../dom.js';
 import { fmtDate, fmtNum, t, tv } from '../i18n.js';
 import { can, invalidate, isUniversity, lookups } from '../state.js';
-import { badge, card, cellTitle, checkbox, confirmDialog, emptyState, field, formModal, input, load, pageHead, select, table, tabs, toast, toastError } from '../ui.js';
+import { alertBox, badge, busy, card, cellTitle, checkbox, confirmDialog, emptyState, field, formModal, input, load, pageHead, select, table, tabs, toast, toastError } from '../ui.js';
 
 /** Field types: text | number | date | bool | ref (select from another entity). */
 function entities() {
@@ -17,14 +17,18 @@ function entities() {
     E.colleges = { label: t('struct.colleges'), icon: 'building', fields: [['name', 'text', true]] };
     E.departments = { label: t('struct.departments'), icon: 'layers', fields: [['name', 'text', true], ['college_id', 'ref:colleges']] };
   } else {
-    E.stages = { label: t('struct.stages'), icon: 'layers', fields: [['name', 'text', true], ['sort', 'number']] };
+    E.stages = { label: t('struct.stages'), icon: 'layers', fields: [['name', 'text', true], ['kind', 'enum:kindergarten,primary,basic,middle,secondary,baccalaureate,other', true, 'other'], ['sort', 'number']] };
   }
-  E.classes = { label: uni ? t('struct.levels') : t('struct.classes'), icon: 'grid', fields: [['name', 'text', true], ['level', 'number', true], uni ? ['department_id', 'ref:departments'] : ['stage_id', 'ref:stages']] };
+  E.classes = {
+    label: uni ? t('struct.levels') : t('struct.classes'), icon: 'grid',
+    fields: [['name', 'text', true], ['level', 'number', true], uni ? ['department_id', 'ref:departments'] : ['stage_id', 'ref:stages'], uni ? null : ['track', 'enum:general,scientific,literary,vocational,technical']].filter(Boolean),
+  };
   E.sections = { label: t('struct.sections'), icon: 'users', custom: true };
   E.subjects = { label: t('struct.subjects'), icon: 'book', fields: [['name', 'text', true], ['code', 'text'], uni ? ['department_id', 'ref:departments'] : null, uni ? ['credits', 'number'] : null].filter(Boolean) };
   E.rooms = { label: t('struct.rooms'), icon: 'door', fields: [['name', 'text', true], ['kind', 'enum:classroom,hall,lab,other', true], ['capacity', 'number']] };
   E.courses = { label: t('struct.courses'), icon: 'file', fields: [['subject_id', 'ref:subjects', true], ['class_id', 'ref:classes'], ['semester_id', 'ref:semesters'], ['title', 'text']] };
   E.assignments = { label: t('struct.teacher_assignments'), icon: 'clipboard', custom: true };
+  if (can('enrollment.manage')) E.promotion = { label: t('struct.promotion'), icon: 'award', custom: true };
   return E;
 }
 
@@ -46,6 +50,7 @@ export async function render(el, ctx) {
     card(tabs(Object.entries(E).map(([id, d]) => ({ id, label: d.label, icon: d.icon })), tab, (id) => { location.hash = `#/structure/${id}`; }), body));
   if (tab === 'sections') await sectionsTab(body);
   else if (tab === 'assignments') await assignmentsTab(body);
+  else if (tab === 'promotion') await promotionTab(body);
   else await crudTab(body, tab, E[tab]);
 }
 
@@ -58,7 +63,8 @@ async function crudTab(el, path, def) {
     if (type === 'bool') return v ? badge(t('common.yes'), 'success') : h('span.muted', '—');
     if (type === 'date') return fmtDate(v);
     if (type.startsWith('ref:')) return v ? refLabel(refs[type.slice(4)].find((r) => r.id === v)) : h('span.muted', '—');
-    if (type.startsWith('enum:')) return tv(`struct.${key}`, v);
+    if (type.startsWith('enum:')) return v == null || v === '' ? h('span.muted', '—') : tv(`struct.${key}`, v);
+    if (key === 'level' && v === 0) return h('span', '0 ', h('span.muted.small', `(${t('struct.level_zero')})`));
     return v ?? '—';
   };
   const reload = () => load(el, async () => {
@@ -81,20 +87,22 @@ async function crudTab(el, path, def) {
   };
   const edit = (row) => {
     const controls = {};
-    const fields = def.fields.map(([key, type, required]) => {
+    const fields = def.fields.map(([key, type, required, dflt]) => {
       let c;
       const v = row?.[key];
       if (type === 'bool') { c = checkbox(t(`struct.f_${key}`), { checked: v }); controls[key] = () => c.querySelector('input').checked; return h('div.full', c); }
       if (type.startsWith('ref:')) c = select(refs[type.slice(4)].map((r) => [r.id, refLabel(r)]), { value: v || '', placeholder: required ? t('common.choose') : t('common.none') });
-      else if (type.startsWith('enum:')) c = select(type.slice(5).split(',').map((x) => [x, tv(`struct.${key}`, x)]), { value: v || type.slice(5).split(',')[0] });
-      else c = input({ type: type === 'number' ? 'number' : type === 'date' ? 'date' : 'text', value: v ?? '', required: Boolean(required) });
+      else if (type.startsWith('enum:')) {
+        const opts = type.slice(5).split(',');
+        c = select(opts.map((x) => [x, tv(`struct.${key}`, x)]), required ? { value: v || dflt || opts[0] } : { value: v || '', placeholder: t('common.none') });
+      } else c = input({ type: type === 'number' ? 'number' : type === 'date' ? 'date' : 'text', value: v ?? '', required: Boolean(required), min: key === 'level' ? 0 : null });
       controls[key] = () => {
         const raw = c.value;
         if (type === 'number') return raw === '' ? (required ? undefined : null) : Number(raw);
-        if (type.startsWith('ref:')) return raw || null;
+        if (type.startsWith('ref:') || type.startsWith('enum:')) return raw || null;
         return raw === '' ? (row ? null : undefined) : raw;
       };
-      return field(t(`struct.f_${key}`), c, { required });
+      return field(t(`struct.f_${key}`), c, { required, hint: key === 'level' && path === 'classes' && !isUniversity() ? t('struct.level_hint') : null });
     });
     formModal({
       title: row ? `${t('common.edit')} · ${def.label}` : `${t('common.add')} · ${def.label}`,
@@ -207,4 +215,60 @@ async function assignmentsTab(el) {
     h('div.card-body.small.muted', icon('info'), ' ', t('struct.assignments_hint')),
     listBox);
   await reload();
+}
+
+// ------------------------------------------------------------------ end-of-year promotion
+async function promotionTab(el) {
+  const sections = await lookups.sections();
+  const from = select(sections.map((s) => [s.id, `${s.display_name} (${fmtNum(s.student_count)})`]), { placeholder: t('common.choose') });
+  const to = select(sections.map((s) => [s.id, s.display_name]), { placeholder: t('common.choose') });
+  const grad = checkbox(t('struct.graduate'));
+  const gradCb = grad.querySelector('input');
+  gradCb.onchange = () => { to.disabled = gradCb.checked; drawSummary(); };
+  const listBox = h('div');
+  const summary = h('div');
+  const result = h('div');
+  let students = [];
+  const held = new Set();
+  const drawSummary = () => mount(summary, students.length ? alertBox('info', t(gradCb.checked ? 'struct.promo_summary_grad' : 'struct.promo_summary', {
+    moved: fmtNum(students.length - held.size), held: fmtNum(held.size), to: to.selectedOptions[0]?.value ? to.selectedOptions[0].textContent : '…',
+  })) : null);
+  const drawList = () => mount(listBox, students.length ? h('div.table-wrap', h('table.table',
+    h('thead', h('tr', h('th', t('abs.student')), h('th', t('users.student_no')), h('th', t('struct.hold_back')))),
+    h('tbody', students.map((u) => h('tr', { class: held.has(u.id) ? 'row-warn' : null },
+      h('td', h('strong', u.full_name)), h('td', u.student_no || '—'),
+      h('td', h('label.check', h('input', { type: 'checkbox', checked: held.has(u.id), onchange: (e) => { if (e.target.checked) held.add(u.id); else held.delete(u.id); drawList(); drawSummary(); } }), h('span', t('struct.stays')))))))))
+    : from.value ? emptyState(t('struct.no_students_section'), { iconName: 'users' }) : emptyState(t('struct.promo_pick'), { iconName: 'award' }));
+  from.onchange = async () => {
+    held.clear();
+    mount(result);
+    const sec = sections.find((s) => s.id === from.value);
+    // suggest the same section letter in the next class level
+    const next = sec && sections.find((s) => s.level === sec.level + 1 && s.name === sec.name) || (sec && sections.find((s) => s.level === sec.level + 1));
+    if (next && !to.value) to.value = next.id;
+    students = from.value ? await api('/users', { query: { role: 'student', section_id: from.value } }).catch(() => []) : [];
+    drawList(); drawSummary();
+  };
+  to.onchange = drawSummary;
+  const run = h('button.btn.btn-primary', {
+    type: 'button',
+    onclick: (e) => busy(e.currentTarget, async () => {
+      if (!from.value || (!gradCb.checked && !to.value)) { toast(t('struct.promo_missing'), 'error'); return; }
+      if (!gradCb.checked && to.value === from.value) { toast(t('struct.promo_same'), 'error'); return; }
+      const msg = gradCb.checked ? t('struct.promo_confirm_grad', { n: fmtNum(students.length - held.size) }) : t('struct.promo_confirm', { n: fmtNum(students.length - held.size), to: to.selectedOptions[0].textContent });
+      if (!(await confirmDialog(msg, { okLabel: t('struct.promote') }))) return;
+      try {
+        const r = await api('/structure/promote', { method: 'POST', body: { from_section_id: from.value, to_section_id: gradCb.checked ? undefined : to.value, graduate: gradCb.checked, hold_back: [...held] } });
+        invalidate('sections');
+        mount(result, alertBox('success', t('struct.promo_done', { moved: fmtNum(r.moved), held: fmtNum(r.held_back) })));
+        toast(t('common.saved'), 'success');
+        students = await api('/users', { query: { role: 'student', section_id: from.value } }).catch(() => []);
+        held.clear(); drawList(); drawSummary();
+      } catch (er) { toastError(er); }
+    }),
+  }, icon('award'), t('struct.promote'));
+  mount(el,
+    h('div.filters', field(t('struct.promo_from'), from), field(t('struct.promo_to'), to), h('div.field', { style: { justifyContent: 'flex-end' } }, grad), h('span.spacer'), run),
+    h('div.card-body.stack', h('div.small.muted', icon('info'), ' ', t('struct.promo_hint')), result, summary, listBox));
+  drawList();
 }
