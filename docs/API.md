@@ -137,3 +137,58 @@ Messages `/api/messages`: `GET /contacts` (who you may write to) · `GET /conver
 Rules: students cannot use direct messages; parents ↔ administration and their children's teachers; teachers ↔ administration/colleagues.
 
 `POST /api/client-errors {source, message, stack?}` — crash reports from apps (no auth).
+
+---
+
+## Service modules (phase 6)
+Money is `numeric(12,2)` (JSON numbers, max 2 decimals); each institution has one `currency` (ISO code, `GET/PATCH /api/fees/settings`). Every module has `GET /settings` and `PATCH /settings` (principal / `institution.settings`).
+New permissions: `fees.manage`, `fees.view` (admins + staff), `transport.manage`, `library.manage`, `admissions.manage` (admins + staff), `staff.manage` (principal / president / vice), `leave.request` (all employees), `bookings.create` (employees), `bookings.manage` (admins + staff).
+New notification types: `fee_invoice_issued, fee_payment_received, fee_due_soon, fee_overdue, bus_assigned, bus_trip_started, bus_student_boarded, bus_student_absent, bus_student_dropped_off, bus_delay, bus_message, library_reservation_ready, admission_submitted, admission_enrolled, leave_request_submitted, leave_request_decided, booking_requested, booking_decided`.
+
+### Fees & invoices — `/api/fees`
+- Settings: `{currency, fee_reminder_days}` (reminder N days before the due date).
+- Fee types: `GET /types` · `POST /types {name, category: tuition|transport|books|uniform|exam|other, default_amount}` · `PATCH /types/:id`
+- Plans: `GET /plans` · `GET /plans/:id` · `POST /plans {name, academic_year_id?, class_id?, stage_id?, notes?, items:[{fee_type_id, amount?}], installments:[{due_on, amount?, label?}] | schedule:{count, first_due_on, every_months}}` — installments without amounts (or a schedule) split the total equally, the rounding remainder goes on the last one; explicit amounts must add up (400 `installments_total_mismatch`) · `PATCH /plans/:id {name?, notes?, is_active?}`
+- `POST /plans/:id/assign {student_ids? | section_id? | class_id?, discount?: {type: percent|fixed, value, category?: scholarship|sibling|staff_child|merit|other, reason?}}` → one invoice per installment per student (discount spread proportionally). Students who already have the plan are returned in `skipped`. 400 `discount_exceeds_total`, `invalid_discount`.
+- `GET /student-plans?student_id&plan_id` · `POST /student-plans/:id/cancel {reason}` (cancels its invoices; 409 `invoice_has_payments`)
+- Invoices: `GET /invoices?student_id&section_id&class_id&status=unpaid,partially_paid,paid,overdue,cancelled&from&to&q` (finance staff: all; parents: verified children; students: own) · `GET /invoices/:id` (+ `payments[]`) · `POST /invoices {student_user_id, fee_type_id?, description, amount, discount?, due_on}` (one-off) · `POST /invoices/:id/cancel {reason}`
+  Invoice: `{number (INV-000001), amount, discount, total, paid_amount, balance, due_on, status}`. Status is `overdue` as soon as an unpaid/partially paid invoice passes its due date.
+- `POST /invoices/:id/payments {amount, method: cash|bank|card|online, reference?, notes?, paid_at?}` → `{payment (receipt_no RCP-…), invoice}`; partial payments allowed, 400 `amount_exceeds_balance` (`details.balance`), 409 `invoice_already_paid` / `invoice_cancelled`.
+- `POST /payments/:id/refund {amount, reason, method?}` → refund receipt `RFD-…` (400 `amount_exceeds_refundable`) · `GET /payments/:id` (receipt) · `GET /payments?from&to&student_id&method`
+- `GET /students/:id/balance` → `{student, currency, totals{gross, discount, billed, paid, balance, overdue, next_due_on}, plans[], invoices[], payments[]}` (finance staff, the student, verified parents) · `GET /my` → `{currency, students:[{id, full_name, totals}]}` (parent: children, student: self)
+- Reports (`fees.view`): `GET /reports/summary?from&to` → `{totals{invoices, billed, discount, collected, outstanding, overdue}, by_class[], by_month[], collections_by_month[{month, received, refunded}]}` · `GET /reports/debtors?overdue_only=true&min_balance&section_id` → students with balance, overdue amount, guardians' contacts.
+- Scheduler (every 10 min): marks overdue invoices, notifies parents (and adult students) once `fee_reminder_days` before the due date and once when overdue (`reminder_due_sent_at`, `reminder_overdue_sent_at`).
+
+### School transport — `/api/transport`
+- Buses: `GET/POST /buses {name, plate, capacity, driver_name?, driver_phone?, escort_user_id?, escort_name?}` · `PATCH/DELETE /buses/:id` (409 `capacity_below_riders`)
+- Routes: `GET /routes` · `GET /routes/:id` (stops + riders; staff or the bus escort) · `POST /routes {name, bus_id?, stops:[{name, pickup_time?, dropoff_time?, lat?, lng?}]}` · `PATCH/DELETE /routes/:id` · `POST /routes/:id/stops {…, seq?}` (insert in order) · `PATCH/DELETE /stops/:id` (409 `stop_in_use`)
+- Riders: `GET /assignments?route_id&student_id` · `POST /assignments {student_ids[], route_id, stop_id}` (moves a student from any other route; 409 `bus_full` with `details{capacity, riders}`) · `DELETE /assignments/:id`
+- Trips (staff with `transport.manage`, or the bus escort): `POST /trips {route_id, direction: to_school|from_school, message?}` (today; 409 `trip_already_started`) → parents notified · `POST /trips/:id/records {records:[{student_user_id, status: boarded|absent|dropped_off}]}` → that student's parents notified · `POST /trips/:id/events {kind: delay|message, delay_minutes?, message}` → all parents on the route · `POST /trips/:id/complete` · `GET /trips?date&route_id` · `GET /trips/:id`
+- `GET /my?student_id=` (parents: verified children; students: self) → `[{student_id, route{name, stops[]}, bus{plate, driver_name, driver_phone, escort_name}, stop{name, pickup_time, dropoff_time, lat, lng}, trips:[{direction, status, my_status, events[]}]}]`
+
+### Library — `/api/library`
+- Settings: `{library_max_loans (3), library_loan_days (14)}`; a loan can be renewed twice.
+- Catalog (everyone): `GET /books?q&category&digital=true` (with `available_copies, on_loan, held, waiting, has_digital, my_loan_id, my_reservation_status`) · `GET /books/:id` · `GET /categories` · `GET /books/:id/read` → signed link to the e-book
+- Librarian: `POST /books {title, author?, isbn?, category?, publisher?, published_year?, description?, copies_total, digital_file_id?}` (the e-book file must be uploaded by the librarian and not sensitive: 400 `invalid_file`; it then becomes readable by every member through `GET /api/files/:id/link`) · `PATCH /books/:id` · `DELETE /books/:id` (deactivates)
+- Loans: `POST /loans {book_id, user_id, due_on?}` (409 `max_loans_reached`, `has_overdue_loans`, `already_borrowed`, `no_copies_available` — copies held for the reservation queue count as taken) · `POST /loans/:id/return` (next reader in the queue is notified) · `POST /loans/:id/renew` (librarian or borrower; 409 `book_reserved`, `max_renewals`, `loan_overdue`) · `GET /loans?status=active|overdue|returned|all&user_id&book_id` (others: own; parents: `user_id` of a verified child) · `GET /loans/overdue`
+- Reservations: `POST /books/:id/reserve` → `{status: waiting|ready, position}` · `GET /reservations?book_id` · `DELETE /reservations/:id` · `GET /my` → `{max_loans, active_loans, can_borrow, loans[], reservations[]}`
+
+### Admissions — `/api/public` (no login) and `/api/admissions` (`admissions.manage`)
+- `GET /api/public/institutions/:code/admissions` → `{institution, open, stages[], classes[]}`
+- `POST /api/public/institutions/:code/admissions {child_name, date_of_birth, gender?, desired_class_id?, desired_stage_id?, desired_level?, previous_school?, guardian_name, guardian_relation, guardian_phone (E.164), guardian_email?, applicant_notes?}` → `{id, number (APP-000001), status}`. Limited per IP (`ADMISSIONS_RATE_PER_HOUR`, default 10 → 429 `too_many_applications`); 409 `duplicate_application`; 403 `admissions_closed` (setting `admissions_open`). No anonymous uploads: the office attaches documents later. Admins and staff are notified.
+- `GET /api/admissions?status&q&class_id` · `GET /summary` · `GET /:id` (+ `events[]`, `documents[]`) · `PATCH /:id` (edit data, `staff_notes`)
+- `POST /:id/status {status, note?}` — `submitted → under_review | accepted | rejected | waitlisted`, …; `rejected` needs a note; 409 `invalid_transition` (with `details.allowed`) · `POST /:id/interview {interview_at, location?, note?}` → `interview_scheduled` · `POST /:id/documents {file_ids, kind: birth_certificate|id_card|previous_report|photo|medical|other}`
+- `POST /:id/enroll {section_id, student_email? | student_phone?, student_no?, student_password?, create_parent (true), parent_user_id?, parent_email?, parent_phone?, parent_password?}` (accepted only, 409 `not_accepted`) → creates the student in the section and the guardian's parent account (verified link), or links an existing parent with the guardian's phone/email (siblings) → `{application, student{user, temporary_password}, parent{user, temporary_password?, existing}}`
+
+### Staff & leave — `/api/staff`
+- Settings: `{annual_leave_days (14)}` (per-person override in the profile).
+- `GET /` (`staff.manage`) → employees with profile, `on_leave_today` · `GET /:userId` (self or `staff.manage`; + `leave_balance`) · `PUT /:userId {employee_no?, job_title?, department?, hire_date?, contract_type: full_time|part_time|contract|temporary|volunteer, salary?, annual_leave_days?, notes?}` — `salary` is returned to and changed by the principal / president only (403 `salary_principal_only`)
+- Leave (`leave.request`): `POST /leaves {kind: annual|sick|emergency|unpaid, starts_on, ends_on, reason?, file_ids?}` (calendar days; 400 `insufficient_leave_balance`, `date_in_past` (annual/unpaid), `leave_spans_years`; 409 `overlapping_leave`) → admins notified · `GET /leaves?status&user_id&from&to` (own; all with `staff.manage`) · `GET /leaves/:id` · `POST /leaves/:id/cancel` (own, pending)
+- `POST /leaves/:id/approve {note?}` · `POST /leaves/:id/reject {note}` (`staff.manage`; 403 `cannot_decide_own_leave`, 409 `already_decided`) → requester notified. Approving a teacher's / professor's leave calls `onTeacherLeaveApproved()` (`src/lib/hooks.js`) in the same transaction.
+- `GET /leave-balance?user_id&year` → `{allowance, used, pending, remaining, available, approved_by_kind[]}`
+
+### Room & lab bookings — `/api/bookings`
+- Settings: `{bookings_need_approval (false)}`. Times are institution-local `HH:MM`.
+- `GET /availability?date&room_id&kind` → rooms with `busy[]` (bookings and timetable lessons) · `GET /?date&from&to&room_id&status&mine=true` · `GET /:id`
+- `POST / {room_id, date, starts_at, ends_at, purpose}` (`bookings.create`) → `approved`, or `pending` when approval is required (admins notified). 409 `booking_conflict` (`details.conflicts[]`), `room_in_use_by_timetable`; 400 `date_in_past`.
+- `POST /:id/approve` · `POST /:id/reject {note}` (`bookings.manage`) · `POST /:id/cancel` (owner or manager) → booker notified.
