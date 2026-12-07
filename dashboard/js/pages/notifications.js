@@ -30,6 +30,18 @@ export function targetOf(n) {
     return d.date ? `timetable?date=${encodeURIComponent(d.date)}` : 'overview';
   }
   if (n.type === 'substitution_class') return can('timetable.manage') ? 'substitutions' : d.section_id ? `timetable?section=${encodeURIComponent(d.section_id)}` : 'timetable';
+  if (n.type.startsWith('fee_')) {
+    if (!can('fees.view', 'fees.manage')) return null;
+    return d.student_id ? `fees/student/${encodeURIComponent(d.student_id)}` : 'fees';
+  }
+  if (n.type.startsWith('bus_')) return can('transport.manage') ? 'transport?tab=trips' : null;
+  if (n.type === 'library_reservation_ready') return 'library?tab=mine';
+  if (n.type === 'admission_submitted') return can('admissions.manage') ? `admissions${d.application_id ? `?id=${encodeURIComponent(d.application_id)}` : ''}` : null;
+  if (n.type === 'admission_enrolled') return d.student_id && can('users.view', 'users.manage') ? `users/${encodeURIComponent(d.student_id)}` : null;
+  if (n.type === 'leave_request_submitted') return can('staff.manage') ? 'staff?tab=leaves' : null;
+  if (n.type === 'leave_request_decided') return 'leave';
+  if (n.type === 'booking_requested') return can('bookings.manage') ? 'bookings?tab=requests' : 'bookings';
+  if (n.type === 'booking_decided') return 'bookings?tab=mine';
   if (n.type === 'timetable_changed') return d.section_id ? `timetable?section=${encodeURIComponent(d.section_id)}` : 'timetable';
   return null;
 }

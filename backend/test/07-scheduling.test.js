@@ -309,3 +309,36 @@ describe('leave approved → teacher absence with substitutes', () => {
     assert.equal(abs.lessons, lessons);
   });
 });
+
+describe('fixes from the dashboard review', () => {
+  it('lock/unlock a period, weekly periods per assignment, stage bells back to default', async () => {
+    const principal = await as('principal@demo-school.test');
+    const p = (await q("SELECT p.id FROM timetable_periods p JOIN timetables t ON t.id = p.timetable_id AND t.is_active JOIN institutions i ON i.id = t.institution_id WHERE i.code = 'demo-school' AND p.specific_date IS NULL LIMIT 1"))[0];
+    assert.equal((await principal.patch(`/api/timetables/periods/${p.id}`, { locked: true })).body.locked, true);
+    assert.equal((await principal.patch(`/api/timetables/periods/${p.id}`, { locked: false })).body.locked, false);
+    const sec = (await sections())[3].id;
+    const r = await principal.post('/api/teacher-assignments', { teacher_user_id: await id('teacher.math@demo-school.test'), section_id: sec, subject_id: await subject('رياضيات'), periods_per_week: 5 });
+    assert.equal(r.body.periods_per_week, 5);
+    const stage = (await q("SELECT s.id FROM stages s JOIN institutions i ON i.id = s.institution_id WHERE i.code = 'demo-school' LIMIT 1"))[0].id;
+    await principal.put('/api/scheduling/bells', { stage_id: stage, periods: [{ period_no: 1, starts_at: '08:00', ends_at: '08:40' }] });
+    assert.equal((await principal.put('/api/scheduling/bells', { stage_id: stage, periods: [] })).status, 200);
+    assert.equal((await q('SELECT count(*)::int AS n FROM bell_periods WHERE stage_id = $1', [stage]))[0].n, 0);
+    assert.equal((await principal.put('/api/scheduling/bells', { periods: [] })).status, 400, 'default times cannot be empty');
+  });
+
+  it('kindergarten pupils without email/phone; admissions can be closed; promotion validates input', async () => {
+    const principal = await as('principal@demo-school.test');
+    const kid = await principal.post('/api/users', { full_name: 'طفل الروضة', roles: ['student'], student_no: 'KG-1' });
+    assert.equal(kid.status, 201, JSON.stringify(kid.body));
+    assert.equal((await principal.post('/api/users', { full_name: 'ولي بلا تواصل', roles: ['parent'] })).body.error.code, 'email_or_phone_required');
+    assert.equal((await principal.patch('/api/admissions/settings', { admissions_open: false })).status, 200);
+    const pub = await request('POST', '/api/public/institutions/demo-school/admissions', { body: { child_name: 'طفل جديد', date_of_birth: '2020-01-01', guardian_name: 'ولي أمر', guardian_phone: '+963911111111' } });
+    assert.equal(pub.body.error.code, 'admissions_closed');
+    await principal.patch('/api/admissions/settings', { admissions_open: true });
+    const [s1] = await sections();
+    const bad = await principal.post('/api/structure/promote', { from_section_id: s1.id, to_section_id: s1.id });
+    assert.equal(bad.body.error.code, 'same_section');
+    const r = await principal.post('/api/structure/promote', { from_section_id: s1.id, graduate: true, hold_back: ['00000000-0000-4000-8000-000000000000'] });
+    assert.equal(r.body.held_back, 0);
+  });
+});

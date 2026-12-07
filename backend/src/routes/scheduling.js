@@ -46,8 +46,9 @@ schedulingRouter.put('/settings', requirePerm('timetable.manage'), async (req, r
 schedulingRouter.put('/bells', requirePerm('timetable.manage'), async (req, res) => {
   const b = parse(z.object({
     stage_id: uuid.nullable().optional(),
-    periods: z.array(z.object({ period_no: z.number().int().min(1).max(14), starts_at: timeStr, ends_at: timeStr })).min(1).max(14),
-  }), req.body);
+    periods: z.array(z.object({ period_no: z.number().int().min(1).max(14), starts_at: timeStr, ends_at: timeStr })).max(14),
+  }).refine((x) => x.periods.length || x.stage_id, { message: 'the default bell times need at least one period', path: ['periods'] }), req.body);
+  // an empty list for a stage removes its own times, so the stage uses the default bell times again
   for (const p of b.periods) if (p.ends_at <= p.starts_at) throw badRequest('ends_before_start', `period ${p.period_no}`);
   const sorted = [...b.periods].sort((x, y) => x.period_no - y.period_no);
   for (let i = 1; i < sorted.length; i++) if (sorted[i].starts_at < sorted[i - 1].ends_at) throw badRequest('bells_overlap', `periods ${sorted[i - 1].period_no} and ${sorted[i].period_no}`);
@@ -416,7 +417,7 @@ const PRESETS = {
   },
 };
 
-schedulingRouter.post('/presets/:name', requirePerm('structure.manage'), async (req, res) => {
+schedulingRouter.post('/presets/:name', requirePerm('structure.manage', 'timetable.manage'), async (req, res) => {
   const preset = PRESETS[req.params.name];
   if (!preset) throw notFound('preset_not_found');
   const b = parse(z.object({ sections_per_class: z.number().int().min(1).max(10).default(1), stages: z.array(z.string()).optional() }), req.body);

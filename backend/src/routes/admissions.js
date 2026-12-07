@@ -137,6 +137,19 @@ async function lockApp(db, id) {
   return a;
 }
 
+// open / close the public application form
+admissionsRouter.get('/settings', async (req, res) => {
+  res.json(await req.tx(async (db) => (await db.query('SELECT admissions_open FROM institution_settings')).rows[0]));
+});
+admissionsRouter.patch('/settings', async (req, res) => {
+  const b = parse(z.object({ admissions_open: z.boolean() }), req.body);
+  await req.tx(async (db) => {
+    await db.query('UPDATE institution_settings SET admissions_open = $1, updated_at = now()', [b.admissions_open]);
+    await audit(db, req.ctx, 'admissions.settings_updated', 'institution', req.ctx.institutionId, b);
+  });
+  res.json(b);
+});
+
 admissionsRouter.get('/', async (req, res) => {
   const f = parse(z.object({ status: z.string().max(200).optional(), q: z.string().max(100).optional(), class_id: uuid.optional(),
     limit: z.coerce.number().int().min(1).max(500).default(200), offset: z.coerce.number().int().min(0).default(0) }), req.query);
@@ -205,7 +218,7 @@ admissionsRouter.post('/:id/interview', async (req, res) => {
     await db.query("UPDATE admission_applications SET status = 'interview_scheduled', interview_at = $2, interview_location = $3, updated_at = now() WHERE id = $1",
       [id, b.interview_at, b.location || null]);
     await logEvent(db, req.ctx, id, a.status === 'interview_scheduled' ? 'interview_rescheduled' : 'interview_scheduled', a.status, 'interview_scheduled',
-      [b.interview_at, b.location, b.note].filter(Boolean).join(' – '));
+      [new Date(b.interview_at).toISOString().slice(0, 16).replace('T', ' ') + ' UTC', b.location, b.note].filter(Boolean).join(' – '));
     await audit(db, req.ctx, 'admissions.interview_scheduled', 'admission_application', id, b);
     return detail(db, id);
   });

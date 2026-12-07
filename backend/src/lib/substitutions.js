@@ -39,8 +39,8 @@ export async function substitutionCandidates(db, sub) {
   const unavailable = (await db.query('SELECT teacher_user_id, period_no FROM teacher_unavailability WHERE day_of_week = $1', [day])).rows;
   const weekStart = addDays(sub.date, -day);
   const subsWeek = (await db.query(
-    "SELECT substitute_teacher_id, count(*)::int AS n FROM substitutions WHERE status = 'assigned' AND date BETWEEN $1 AND $2 GROUP BY 1",
-    [weekStart, addDays(weekStart, 6)])).rows;
+    "SELECT substitute_teacher_id, count(*)::int AS n FROM substitutions WHERE status = 'assigned' AND date BETWEEN $1 AND $2 AND id <> $3 GROUP BY 1",
+    [weekStart, addDays(weekStart, 6), sub.id])).rows;
   const teachesSubject = new Set((await db.query('SELECT DISTINCT teacher_user_id FROM teacher_assignments WHERE subject_id = $1', [sub.subject_id])).rows.map((r) => r.teacher_user_id));
   const teachesSection = new Set((await db.query('SELECT DISTINCT teacher_user_id FROM teacher_assignments WHERE section_id = $1', [sub.section_id])).rows.map((r) => r.teacher_user_id));
 

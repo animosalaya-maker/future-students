@@ -167,8 +167,11 @@ structureRouter.post('/promote', requirePerm('enrollment.manage'), async (req, r
     hold_back: z.array(uuid).default([]),
   }).refine((x) => x.graduate || x.to_section_id, 'to_section_id or graduate required'), req.body);
   const out = await req.tx(async (db) => {
-    const students = (await db.query("SELECT student_user_id FROM enrollments WHERE section_id = $1 AND status = 'active'", [b.from_section_id])).rows
-      .map((r) => r.student_user_id).filter((id) => !b.hold_back.includes(id));
+    if (!(await db.query('SELECT 1 FROM sections WHERE id = $1', [b.from_section_id])).rows.length) throw notFound('section_not_found');
+    if (b.to_section_id === b.from_section_id) throw badRequest('same_section');
+    const all = (await db.query("SELECT student_user_id FROM enrollments WHERE section_id = $1 AND status = 'active'", [b.from_section_id])).rows.map((r) => r.student_user_id);
+    const students = all.filter((id) => !b.hold_back.includes(id));
+    const heldBack = all.length - students.length;
     if (b.to_section_id && !(await db.query('SELECT 1 FROM sections WHERE id = $1', [b.to_section_id])).rows.length) throw notFound('section_not_found');
     for (const sid of students) {
       await db.query(`UPDATE enrollments SET status = $3 WHERE student_user_id = $1 AND section_id = $2 AND status = 'active'`,
@@ -180,8 +183,8 @@ structureRouter.post('/promote', requirePerm('enrollment.manage'), async (req, r
           [req.ctx.institutionId, sid, b.to_section_id]);
       }
     }
-    await audit(db, req.ctx, b.graduate ? 'students.graduated' : 'students.promoted', 'section', b.from_section_id, { to: b.to_section_id || null, count: students.length, held_back: b.hold_back.length });
-    return { moved: students.length, held_back: b.hold_back.length };
+    await audit(db, req.ctx, b.graduate ? 'students.graduated' : 'students.promoted', 'section', b.from_section_id, { to: b.to_section_id || null, count: students.length, held_back: heldBack });
+    return { moved: students.length, held_back: heldBack };
   });
   res.json(out);
 });

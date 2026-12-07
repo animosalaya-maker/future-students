@@ -17,6 +17,7 @@ const periodSchema = z.object({
   room_id: uuid.nullable().optional(),
   starts_at: timeStr,
   ends_at: timeStr,
+  locked: z.boolean().optional(),
 }).refine((p) => p.day_of_week != null || p.specific_date, 'day_of_week or specific_date required')
   .refine((p) => p.ends_at > p.starts_at, 'ends_at must be after starts_at');
 
@@ -130,7 +131,7 @@ timetablesRouter.put('/section/:sectionId', requirePerm('timetable.manage'), asy
   const out = await req.tx(async (db) => {
     const t = await activeTimetable(db, req.ctx, sectionId);
     const before = (await db.query('SELECT teacher_user_id FROM timetable_periods WHERE timetable_id = $1', [t.id])).rows.map((r) => r.teacher_user_id);
-    await db.query('DELETE FROM timetable_periods WHERE timetable_id = $1 AND specific_date IS NULL', [t.id]);
+    await db.query('DELETE FROM timetable_periods WHERE timetable_id = $1 AND specific_date IS NULL AND NOT locked', [t.id]);
     for (const p of periods) {
       await assertNoClash(db, p, null);
       await db.query(
@@ -182,8 +183,8 @@ timetablesRouter.patch('/periods/:id', requirePerm('timetable.manage'), async (r
     await assertNoClash(db, merged, id);
     const r = (await db.query(
       `UPDATE timetable_periods SET day_of_week = $2, specific_date = $3, period_no = $4, subject_id = $5, teacher_user_id = $6,
-              room_id = $7, starts_at = $8, ends_at = $9 WHERE id = $1 RETURNING *`,
-      [id, merged.day_of_week ?? null, merged.specific_date || null, merged.period_no, merged.subject_id, merged.teacher_user_id || null, merged.room_id || null, merged.starts_at, merged.ends_at],
+              room_id = $7, starts_at = $8, ends_at = $9, locked = $10 WHERE id = $1 RETURNING *`,
+      [id, merged.day_of_week ?? null, merged.specific_date || null, merged.period_no, merged.subject_id, merged.teacher_user_id || null, merged.room_id || null, merged.starts_at, merged.ends_at, merged.locked ?? cur.locked],
     )).rows[0];
     await announceChange(db, req.ctx, cur.section_id, [cur.teacher_user_id, merged.teacher_user_id].filter(Boolean), `تعديل الحصة ${merged.period_no}`);
     await audit(db, req.ctx, 'timetable.period_updated', 'timetable_period', id, { before: cur, after: merged });

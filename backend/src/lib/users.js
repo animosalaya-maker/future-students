@@ -21,7 +21,8 @@ export async function createInstitutionUser(db, ctx, input) {
   if (roles.some((r) => ADMIN_ROLES.includes(r)) && !ctx.roles.some((r) => ['school_principal', 'university_president', 'super_admin'].includes(r))) {
     throw forbidden('cannot_create_admin');
   }
-  if (!input.email && !input.phone) throw badRequest('email_or_phone_required');
+  const studentOnly = roles.length === 1 && roles[0] === 'student';
+  if (!input.email && !input.phone && !studentOnly) throw badRequest('email_or_phone_required');
 
   const email = input.email?.trim().toLowerCase() || null;
   const phone = input.phone?.trim() || null;

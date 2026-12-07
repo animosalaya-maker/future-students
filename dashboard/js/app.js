@@ -6,14 +6,18 @@ import { can, hasRole, inInstitution, invalidate, isSuper, isTeacher, loadMe, st
 import { avatar, emptyState, errorState, loading, toast, toastError, today } from './ui.js';
 
 import * as absence from './pages/absence.js';
+import * as admissions from './pages/admissions.js';
 import * as account from './pages/account.js';
 import * as attendance from './pages/attendance.js';
 import * as audit from './pages/audit.js';
+import * as bookings from './pages/bookings.js';
 import * as autoschedule from './pages/autoschedule.js';
 import * as comm from './pages/communication.js';
 import * as exams from './pages/exams.js';
+import * as fees from './pages/fees.js';
 import * as grades from './pages/grades.js';
 import * as homework from './pages/homework.js';
+import * as library from './pages/library.js';
 import * as login from './pages/login.js';
 import * as monitoring from './pages/monitoring.js';
 import * as notifications from './pages/notifications.js';
@@ -21,9 +25,11 @@ import * as overview from './pages/overview.js';
 import * as platform from './pages/platform.js';
 import * as settings from './pages/settings.js';
 import * as signups from './pages/signups.js';
+import * as staff from './pages/staff.js';
 import * as structure from './pages/structure.js';
 import * as substitutions from './pages/substitutions.js';
 import * as timetable from './pages/timetable.js';
+import * as transport from './pages/transport.js';
 import * as users from './pages/users.js';
 
 const app = document.getElementById('app');
@@ -53,6 +59,13 @@ const RULES = {
   messages: () => inst() && (can('messages.send') || hasRole('student')),
   moderation: () => inst() && can('messages.moderate'),
   settings: () => inst() && can('institution.settings'),
+  fees: () => inst() && can('fees.view', 'fees.manage'),
+  transport: () => inst() && can('transport.manage'),
+  library: () => inst() && !hasRole('parent') && (can('library.manage') || isTeacher() || hasRole('staff', 'student', 'supervisor', 'vice_principal', 'school_principal', 'university_president')),
+  admissions: () => inst() && can('admissions.manage'),
+  staff: () => inst() && can('staff.manage'),
+  leave: () => inst() && can('leave.request'),
+  bookings: () => inst() && can('bookings.create', 'bookings.manage'),
   any: () => true,
 };
 
@@ -100,6 +113,14 @@ const ROUTES = [
   ['notifications', notifications.page, 'any'],
   ['audit', audit.render, 'audit'],
   ['settings', settings.render, 'settings'],
+  ['fees', fees.render, 'fees'],
+  ['fees/student/:id', fees.student, 'fees'],
+  ['transport', transport.render, 'transport'],
+  ['library', library.render, 'library'],
+  ['admissions', admissions.render, 'admissions'],
+  ['staff', staff.render, 'staff'],
+  ['leave', staff.mine, 'leave'],
+  ['bookings', bookings.render, 'bookings'],
 ];
 
 const NAV = [
@@ -154,6 +175,17 @@ const NAV = [
       ['#/messages', 'nav.messages', 'message', 'messages', 'unreadMessages'],
       ['#/moderation', 'nav.moderation', 'flag', 'moderation', 'openReports'],
       ['#/notifications', 'nav.notifications', 'bell', 'any'],
+    ],
+  },
+  {
+    group: 'nav.g_services', items: [
+      ['#/fees', 'nav.fees', 'creditCard', 'fees'],
+      ['#/admissions', 'nav.admissions', 'inbox', 'admissions', 'newAdmissions'],
+      ['#/transport', 'nav.transport', 'bus', 'transport'],
+      ['#/library', 'nav.library', 'book', 'library'],
+      ['#/bookings', 'nav.bookings', 'door', 'bookings', 'pendingBookings'],
+      ['#/staff', 'nav.staff', 'users', 'staff', 'pendingLeaves'],
+      ['#/leave', 'nav.my_leave', 'calendar', 'leave'],
     ],
   },
   { group: 'nav.g_admin', items: [['#/settings', 'nav.settings', 'settings', 'settings']] },
@@ -255,7 +287,7 @@ async function route() {
 }
 
 // ------------------------------------------------------------------ layout
-const badgeCounts = { openSubstitutions: 0, pendingAbsence: 0, pendingUsers: 0, pendingInstitutions: 0, unreadMessages: 0, openReports: 0 };
+const badgeCounts = { newAdmissions: 0, pendingBookings: 0, pendingLeaves: 0, openSubstitutions: 0, pendingAbsence: 0, pendingUsers: 0, pendingInstitutions: 0, unreadMessages: 0, openReports: 0 };
 /** The bell is shown inside an institution and to the platform admin (institution applications). */
 const hasBell = () => Boolean(state.me?.institution) || (isSuper() && !supportMode());
 
@@ -385,6 +417,9 @@ export async function refreshBadges() {
   if (RULES.absence()) jobs.push(api('/absence-requests', { query: { status: isTeacher() && !can('absence.reopen') ? 'pending' : 'pending,needs_admin_review' } }).then((r) => { badgeCounts.pendingAbsence = r.filter((x) => x.status === 'pending' || can('absence.reopen')).length; }));
   if (isSuper() && !supportMode() && RULES.platform()) jobs.push(api('/platform/institutions', { query: { approval_status: 'pending' } }).then((r) => { badgeCounts.pendingInstitutions = r.length; }));
   if (RULES.substitutions()) jobs.push(api('/substitutions', { query: { date: today(), status: 'open' } }).then((r) => { badgeCounts.openSubstitutions = r.length; }));
+  if (RULES.admissions()) jobs.push(api('/admissions/summary').then((r) => { badgeCounts.newAdmissions = r.find((x) => x.status === 'submitted')?.n || 0; }));
+  if (RULES.bookings() && can('bookings.manage')) jobs.push(api('/bookings', { query: { status: 'pending' } }).then((r) => { badgeCounts.pendingBookings = r.length; }));
+  if (RULES.staff()) jobs.push(api('/staff/leaves', { query: { status: 'pending' } }).then((r) => { badgeCounts.pendingLeaves = r.length; }));
   if (RULES.usersManage()) jobs.push(api('/users', { query: { status: 'pending' } }).then((r) => { badgeCounts.pendingUsers = r.length; }));
   if (RULES.moderation()) jobs.push(api('/messages/reports', { query: { status: 'open' } }).then((r) => { badgeCounts.openReports = r.length; }));
   if (RULES.messages()) jobs.push(api('/messages/conversations').then((r) => { badgeCounts.unreadMessages = r.reduce((a, c) => a + (c.unread || 0), 0); }));

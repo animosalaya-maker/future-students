@@ -370,16 +370,16 @@ teacherAssignmentsRouter.get('/', async (req, res) => {
 });
 
 teacherAssignmentsRouter.post('/', requirePerm('enrollment.manage'), async (req, res) => {
-  const b = parse(z.object({ teacher_user_id: uuid, section_id: uuid, subject_id: uuid, planned_assignments: z.number().int().nonnegative().optional(), planned_exams: z.number().int().nonnegative().optional() }), req.body);
+  const b = parse(z.object({ teacher_user_id: uuid, section_id: uuid, subject_id: uuid, planned_assignments: z.number().int().nonnegative().optional(), planned_exams: z.number().int().nonnegative().optional(), periods_per_week: z.number().int().min(0).max(30).nullable().optional() }), req.body);
   const row = await req.tx(async (db) => {
     const t = await db.query("SELECT 1 FROM user_roles WHERE user_id = $1 AND role IN ('teacher','professor')", [b.teacher_user_id]);
     if (!t.rows.length) throw badRequest('not_a_teacher');
     const r = (await db.query(
-      `INSERT INTO teacher_assignments (institution_id, teacher_user_id, section_id, subject_id, planned_assignments, planned_exams)
-       VALUES ($1,$2,$3,$4,$5,$6)
-       ON CONFLICT (teacher_user_id, section_id, subject_id) DO UPDATE SET planned_assignments = EXCLUDED.planned_assignments, planned_exams = EXCLUDED.planned_exams
+      `INSERT INTO teacher_assignments (institution_id, teacher_user_id, section_id, subject_id, planned_assignments, planned_exams, periods_per_week)
+       VALUES ($1,$2,$3,$4,$5,$6,$7)
+       ON CONFLICT (teacher_user_id, section_id, subject_id) DO UPDATE SET planned_assignments = EXCLUDED.planned_assignments, planned_exams = EXCLUDED.planned_exams, periods_per_week = EXCLUDED.periods_per_week
        RETURNING *`,
-      [req.ctx.institutionId, b.teacher_user_id, b.section_id, b.subject_id, b.planned_assignments ?? null, b.planned_exams ?? null],
+      [req.ctx.institutionId, b.teacher_user_id, b.section_id, b.subject_id, b.planned_assignments ?? null, b.planned_exams ?? null, b.periods_per_week ?? null],
     )).rows[0];
     await audit(db, req.ctx, 'teacher.assigned', 'teacher_assignment', r.id, b);
     return r;
