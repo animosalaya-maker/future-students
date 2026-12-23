@@ -1,14 +1,87 @@
-// Self sign-ups from the mobile app (Google): pending accounts of an institution and
-// applications for NEW institutions (platform admin). All API data goes in through h().
+// Self sign-ups (website signup.html or the mobile app, phone+password or Google): pending accounts of an
+// institution and applications for NEW institutions (platform admin), with the applicant's proof.
+// All API data goes in through h().
 import { refreshBadges } from '../app.js';
-import { api } from '../api.js';
+import { api, openFile } from '../api.js';
 import { h, icon, mount } from '../dom.js';
-import { fmtDate, fmtDateTime, fmtNum, fmtRelative, t, tv } from '../i18n.js';
+import { fmtBytes, fmtDate, fmtDateTime, fmtNum, fmtRelative, t, tv } from '../i18n.js';
 import { can } from '../state.js';
 import {
-  alertBox, badge, busy, card, cellTitle, confirmDialog, emptyState, field, formModal, input, load, pageHead,
+  alertBox, badge, busy, card, cellTitle, confirmDialog, drawer, emptyState, field, formModal, input, load, loading, pageHead,
   roleBadges, table, tabs, textarea, toast, toastError,
 } from '../ui.js';
+
+// ------------------------------------------------------------------ proof (shared by both pages)
+const PROOF_KEYS = ['national_id', 'employee_no', 'job_title'];
+
+/** Facts list: [[label, value|Node], …] (empty values skipped). */
+function facts(pairs) {
+  const rows = pairs.filter(([, v]) => v != null && v !== '' && v !== false);
+  return h('dl.proof-facts', rows.map(([k, v]) => [h('dt', k), h('dd', v)]));
+}
+
+/** Typed proof details the applicant entered ({national_id, employee_no, job_title, note}, licence number). */
+function proofFacts(note = {}) {
+  const p = note.proof || {};
+  return [
+    ...PROOF_KEYS.map((k) => [t(`signup.proof.${k}`), p[k] ? h('span', { dir: 'auto' }, p[k]) : null]),
+    [t('signup.license_no'), note.license_no ? h('span.code', note.license_no) : null],
+    [t('signup.proof.note'), p.note ? h('div.quote', p.note) : null],
+  ];
+}
+
+function typedProof(note) {
+  const dl = facts(proofFacts(note));
+  return dl.childNodes.length ? dl : h('div.small.muted', t('signup.no_typed_proof'));
+}
+
+function methodFacts(person, note = {}) {
+  return [
+    [t('signup.method'), note.method ? badge(tv('signup.method', note.method), 'outline plain') : null],
+    [t('users.phone'), person.phone ? h('span.row', h('span.ltr', person.phone), person.phone_verified_at ? badge(t('signup.phone_verified'), 'success') : badge(t('signup.phone_unverified'), 'warning')) : null],
+    [t('users.email'), person.email ? h('span.ltr', person.email) : null],
+    [t('signup.date'), person.created_at ? fmtDateTime(person.created_at) : null],
+  ];
+}
+
+/**
+ * Grid of proof documents. Each doc: {kind, original_name, mime_type, size_bytes, file_id, link?}.
+ * `link` (platform) is a ready 5-minute URL; otherwise a link is asked for with GET /files/:id/link.
+ */
+function docsGrid(docs) {
+  if (!docs.length) return alertBox('warning', h('strong', t('signup.no_proofs')), h('div', t('signup.no_proofs_hint')));
+  return h('div.proof-docs', docs.map((d) => {
+    const isImg = String(d.mime_type || '').startsWith('image/');
+    const thumb = h('div.proof-thumb', icon(isImg ? 'paperclip' : 'file'));
+    if (isImg) {
+      const show = (url) => { if (url) mount(thumb, h('img', { src: `${url}&inline=1`, alt: d.original_name, loading: 'lazy' })); };
+      if (d.link) show(d.link);
+      else api(`/files/${d.file_id}/link`).then((l) => show(l.url)).catch(() => {});
+    }
+    const open = d.link
+      ? h('a.btn.btn-sm', { href: d.link, download: d.original_name || '', rel: 'noopener noreferrer' }, icon('download'), t('common.open'))
+      : h('button.btn.btn-sm', { type: 'button', onclick: (e) => busy(e.currentTarget, () => openFile(d.file_id).catch(toastError)) }, icon('download'), t('common.open'));
+    return h('div.proof-doc', { dataset: { kind: d.kind } },
+      thumb,
+      badge(tv('proof_kind', d.kind), 'info plain'),
+      h('div.name', { title: d.original_name }, d.original_name),
+      h('div.row.nowrap-row', h('span.small.muted.grow', fmtBytes(d.size_bytes)), open));
+  }));
+}
+
+function proofCell(u, onOpen) {
+  const note = u.signup_note || {};
+  const p = note.proof || {};
+  const n = u.proof_count || 0;
+  const typed = PROOF_KEYS.filter((k) => p[k]).map((k) => h('div.small', h('span.muted', `${t(`signup.proof.${k}`)}: `), h('span', { dir: 'auto' }, p[k])));
+  return h('div.proof-cell',
+    h('div.chips',
+      note.method ? badge(tv('signup.method', note.method), 'outline plain') : null,
+      u.phone_verified_at ? badge(t('signup.phone_verified'), 'success') : null),
+    typed,
+    h('button.btn.btn-sm', { type: 'button', dataset: { act: 'proofs' }, onclick: onOpen }, icon('paperclip'), t('signup.proofs_n', { n: fmtNum(n) })),
+    n ? null : badge(t('signup.no_proofs'), 'warning'));
+}
 
 // ------------------------------------------------------------------ institution: sign-up requests
 /** The role the person picked in the app (signup_note.role), e.g. "teacher" even if it became "professor". */
@@ -116,10 +189,28 @@ export async function signupRequests(el, ctx) {
         } catch (e) { toastError(e); }
       });
     };
+    /** Everything the applicant told us + their documents, with approve / refuse at the bottom. */
+    const review = (u) => {
+      const dr = drawer({ title: u.full_name, sub: requestedRole(u) });
+      const docsBox = h('div', loading());
+      const note = u.signup_note || {};
+      const kids = u.roles?.includes('parent') ? childrenOf(u, links) : [];
+      dr.setBody(h('div.stack',
+        h('section.stack-sm', h('h3', t('signup.identity')), facts([...methodFacts(u, note),
+          [t('users.student_no'), note.student_no || u.student_no ? h('span.code', note.student_no || u.student_no) : null]])),
+        h('section.stack-sm', h('h3', t('signup.typed_proof')), typedProof(note)),
+        kids.length ? h('section.stack-sm', h('h3', t('signup.children')), childrenCell(kids)) : null,
+        h('section.stack-sm', h('h3', t('signup.proofs')), docsBox)));
+      dr.setFoot(
+        h('button.btn.btn-success', { type: 'button', onclick: (e) => { dr.close(); approve(u, e.currentTarget); } }, icon('check'), t('users.approve')),
+        h('button.btn.btn-danger', { type: 'button', onclick: (e) => { dr.close(); refuse(u, e.currentTarget); } }, icon('x'), t('signup.refuse')));
+      load(docsBox, async () => docsGrid(await api(`/users/${u.id}/signup-documents`)));
+    };
     return table([
       { label: t('signup.applicant'), render: (u) => cellTitle(h('a', { href: `#/users/${u.id}` }, u.full_name), u.email ? h('span.ltr', u.email) : null) },
       { label: t('signup.requested_role'), render: requestedRole },
       { label: t('signup.details'), render: detailsCell },
+      { label: t('signup.proofs'), render: (u) => proofCell(u, () => review(u)) },
       { label: t('signup.children'), render: (u) => (u.roles?.includes('parent') ? childrenCell(childrenOf(u, links)) : h('span.muted', '—')) },
       { label: t('signup.date'), render: (u) => h('span.small', { title: fmtDateTime(u.created_at) }, fmtRelative(u.created_at)) },
       {
@@ -128,6 +219,7 @@ export async function signupRequests(el, ctx) {
           h('button.btn.btn-sm.btn-danger', { type: 'button', dataset: { act: 'refuse' }, onclick: (e) => refuse(u, e.currentTarget) }, icon('x'), t('signup.refuse'))),
       },
     ], rows, {
+      onRow: (u) => review(u),
       rowClass: (u) => (u.id === highlight ? 'selected' : ''),
       empty: emptyState(t('signup.empty'), { iconName: 'check', text: t('signup.empty_hint') }),
     });
@@ -206,6 +298,38 @@ export function rejectInstitutionDialog(inst, after) {
   });
 }
 
+/** Review an institution application: applicant, the school's details, typed proof and documents (5-minute links). */
+export function reviewApplicationDrawer(inst, after) {
+  const dr = drawer({ title: inst.name, sub: h('div.chips', badge(tv('inst_type', inst.type), inst.type === 'university' ? 'violet plain' : 'info plain'), approvalBadge(inst)) });
+  const pending = inst.approval_status === 'pending';
+  const body = h('div');
+  const fill = () => load(body, async () => {
+    const { applicant, documents } = await api(`/platform/institutions/${inst.id}/signup-documents`);
+    const note = applicant?.signup_note || {};
+    return h('div.stack',
+      h('section.stack-sm', h('h3', t('plat.applicant')),
+        applicant ? facts([[t('users.full_name'), applicant.full_name], ...methodFacts(applicant, note)]) : h('div.muted', '—')),
+      h('section.stack-sm', h('h3', t('signup.inst_details')), facts([
+        [t('plat.institution'), inst.name],
+        [t('plat.type'), tv('inst_type', inst.type)],
+        [t('set.city'), [inst.city, inst.country].filter(Boolean).join('، ')],
+        [t('users.phone'), inst.phone ? h('span.ltr', inst.phone) : null],
+        [t('signup.address'), inst.address],
+        [t('plat.code'), h('span.code', inst.code)],
+      ])),
+      h('section.stack-sm', h('h3', t('signup.typed_proof')), typedProof(note)),
+      h('section.stack-sm', h('div.row', h('h3.grow', t('signup.proofs')), documents.length ? h('span.small.muted', t('signup.links_valid')) : null), docsGrid(documents)));
+  });
+  dr.setBody(body);
+  dr.setFoot(
+    h('button.btn', { type: 'button', onclick: fill }, icon('refresh'), t('common.refresh')),
+    h('span.grow'),
+    pending ? h('button.btn.btn-success', { type: 'button', dataset: { act: 'approve' }, onclick: () => { dr.close(); approveInstitutionDialog(inst, after); } }, icon('check'), t('plat.approve')) : null,
+    pending ? h('button.btn.btn-danger', { type: 'button', dataset: { act: 'reject' }, onclick: () => { dr.close(); rejectInstitutionDialog(inst, after); } }, icon('x'), t('plat.reject')) : null);
+  fill();
+  return dr;
+}
+
 /** Badge for institutions.approval_status (approved institutions show active / suspended instead). */
 export function approvalBadge(i) {
   if (i.approval_status === 'pending') return badge(t('plat.approval_pending'), 'warning');
@@ -217,12 +341,15 @@ export async function applications(el, ctx) {
   document.title = `${t('nav.applications')} · ${t('app.name')}`;
   let status = ['pending', 'approved', 'rejected'].includes(ctx.query.status) ? ctx.query.status : 'pending';
   const highlight = ctx.query.id || null;
+  let opened = false; // open the highlighted application (from a notification) once
   const tabBox = h('div');
   const box = h('div');
   const countEl = h('span');
   const reload = () => load(box, async () => {
     const rows = await api('/platform/institutions', { query: { approval_status: status } });
     if (status === 'pending') countEl.textContent = t('plat.applications_count', { n: fmtNum(rows.length) });
+    const hl = !opened && highlight && rows.find((i) => i.id === highlight);
+    if (hl) { opened = true; setTimeout(() => reviewApplicationDrawer(hl, reload), 0); }
     const cols = [
       { label: t('plat.institution'), render: (i) => cellTitle(i.name, h('span.code', i.code)) },
       { label: t('plat.type'), render: (i) => badge(tv('inst_type', i.type), i.type === 'university' ? 'violet plain' : 'info plain') },
@@ -233,6 +360,7 @@ export async function applications(el, ctx) {
     if (status === 'pending') {
       cols.push({
         label: '', class: 'actions', render: (i) => h('div.row.nowrap-row', { style: { justifyContent: 'flex-end' } },
+          h('button.btn.btn-sm.btn-primary', { type: 'button', dataset: { act: 'review' }, onclick: () => reviewApplicationDrawer(i, reload) }, icon('eye'), t('signup.review')),
           h('button.btn.btn-sm.btn-success', { type: 'button', dataset: { act: 'approve' }, onclick: () => approveInstitutionDialog(i, reload) }, icon('check'), t('plat.approve')),
           h('button.btn.btn-sm.btn-danger', { type: 'button', dataset: { act: 'reject' }, onclick: () => rejectInstitutionDialog(i, reload) }, icon('x'), t('plat.reject'))),
       });
@@ -242,6 +370,7 @@ export async function applications(el, ctx) {
       if (status === 'approved') cols.push({ label: t('plat.approved_at'), render: (i) => fmtDate(i.approved_at) });
     }
     return table(cols, rows, {
+      onRow: (i) => reviewApplicationDrawer(i, reload),
       rowClass: (i) => (i.id === highlight ? 'selected' : ''),
       empty: emptyState(status === 'pending' ? t('plat.no_applications') : t('common.empty'), { iconName: status === 'pending' ? 'check' : 'building', text: status === 'pending' ? t('plat.no_applications_hint') : null }),
     });

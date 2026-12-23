@@ -118,3 +118,16 @@ describe('sign-up on the website with phone + password, and proof documents', ()
     assert.equal((await uploadProof(r.body.proof_upload_token, 'student_card', 'card.png', Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex'), 'image/png')).status, 201);
   });
 });
+
+describe('upload details', () => {
+  it('keeps Arabic file names and rejects more than 5 files at once', async () => {
+    const code = await otp('+963944000011');
+    const r = await request('POST', '/api/auth/signup', { body: { phone: '+963944000011', otp_code: code, password: 'Staff1234', role: 'staff', full_name: 'موظفة جديدة', institution_code: 'demo-school' } });
+    const up = await uploadProof(r.body.proof_upload_token, 'appointment_letter', 'كتاب تعيين.pdf');
+    assert.equal(up.body[0].original_name, 'كتاب تعيين.pdf');
+    const form = new FormData();
+    for (let i = 0; i < 6; i++) form.append('files', new Blob([PDF], { type: 'application/pdf' }), `f${i}.pdf`);
+    const many = await request('POST', '/api/auth/signup/proof', { form, headers: { 'x-signup-token': r.body.proof_upload_token } });
+    assert.equal(many.body.error.code, 'too_many_files');
+  });
+});

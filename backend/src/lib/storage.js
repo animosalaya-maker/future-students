@@ -57,3 +57,9 @@ export function sniffMime(buf, declared) {
   return null;
 }
 
+
+/** Browsers send file names as UTF-8 but multer reads them as latin1: recover Arabic/Turkish names. */
+export function fileName(name) {
+  const fixed = Buffer.from(String(name || 'file'), 'latin1').toString('utf8');
+  return (fixed.includes('\ufffd') ? String(name) : fixed).slice(0, 200);
+}

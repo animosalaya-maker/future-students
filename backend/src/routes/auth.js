@@ -11,7 +11,7 @@ import { hashPassword, isStrongPassword, sha256, verifyPassword } from '../lib/p
 import { checkLoginThrottle, issueSession, loadRoles, publicUser, recordLoginAttempt } from '../lib/session.js';
 import { sendSms } from '../lib/sms.js';
 import { PROOF_KINDS, createSignup, signupFields } from '../lib/signup.js';
-import { putObject, sniffMime } from '../lib/storage.js';
+import { fileName, putObject, sniffMime } from '../lib/storage.js';
 import { parse, phone, z } from '../lib/validate.js';
 import { authenticate } from '../middleware/auth.js';
 
@@ -257,12 +257,12 @@ authRouter.post('/signup/proof', proofUpload.array('files', 5), async (req, res)
     const saved = [];
     for (const f of req.files) {
       const mime = sniffMime(f.buffer, f.mimetype);
-      if (!mime || !['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'application/pdf'].includes(mime)) throw badRequest('file_type_not_allowed', `${f.originalname}: photos or PDF only`);
+      if (!mime || !['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'application/pdf'].includes(mime)) throw badRequest('file_type_not_allowed', `${fileName(f.originalname)}: photos or PDF only`);
       const key = putObject(t.inst, f.buffer);
       const file = (await db.query(
         `INSERT INTO files (institution_id, uploaded_by, original_name, mime_type, size_bytes, storage_key, is_sensitive)
          VALUES ($1,$2,$3,$4,$5,$6,true) RETURNING id, original_name, mime_type, size_bytes`,
-        [t.inst, u.id, f.originalname.slice(0, 200), mime, f.size, key])).rows[0];
+        [t.inst, u.id, fileName(f.originalname), mime, f.size, key])).rows[0];
       await db.query('INSERT INTO signup_documents (institution_id, user_id, file_id, kind) VALUES ($1,$2,$3,$4)', [t.inst, u.id, file.id, kind]);
       saved.push({ ...file, kind });
     }

@@ -5,7 +5,7 @@ import { system } from '../db.js';
 import { audit } from '../lib/audit.js';
 import { badRequest, forbidden, notFound } from '../lib/errors.js';
 import { canViewStudent, teachesSection, visibleSectionIds } from '../lib/scope.js';
-import { ALLOWED_MIME, putObject, readStream, signedUrl, sniffMime, verifySignature } from '../lib/storage.js';
+import { ALLOWED_MIME, putObject, readStream, fileName, signedUrl, sniffMime, verifySignature } from '../lib/storage.js';
 import { parse, uuid } from '../lib/validate.js';
 
 export const filesRouter = Router();
@@ -19,12 +19,12 @@ filesRouter.post('/', upload.array('files', 10), async (req, res) => {
     const saved = [];
     for (const f of req.files) {
       const mime = sniffMime(f.buffer, f.mimetype);
-      if (!mime || !ALLOWED_MIME.has(mime)) throw badRequest('file_type_not_allowed', `${f.originalname}: allowed types are images, PDF, Word, Excel`);
+      if (!mime || !ALLOWED_MIME.has(mime)) throw badRequest('file_type_not_allowed', `${fileName(f.originalname)}: allowed types are images, PDF, Word, Excel`);
       const key = putObject(req.ctx.institutionId, f.buffer);
       const r = (await db.query(
         `INSERT INTO files (institution_id, uploaded_by, original_name, mime_type, size_bytes, storage_key, is_sensitive)
          VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id, original_name, mime_type, size_bytes, is_sensitive, created_at`,
-        [req.ctx.institutionId, req.ctx.userId, f.originalname.slice(0, 200), mime, f.size, key, sensitive],
+        [req.ctx.institutionId, req.ctx.userId, fileName(f.originalname), mime, f.size, key, sensitive],
       )).rows[0];
       saved.push(r);
     }

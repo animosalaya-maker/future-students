@@ -3,6 +3,7 @@ import { afterLogin } from '../app.js';
 import { api } from '../api.js';
 import { h, icon, mount } from '../dom.js';
 import { getLang, LANGS, setLang, t } from '../i18n.js';
+import { GOOGLE_SIGNUP_KEY, loadGsi } from '../google.js';
 import { alertBox, busy, field, formError, input, tabs } from '../ui.js';
 
 export function render(el) {
@@ -112,36 +113,25 @@ export function render(el) {
           notice ? alertBox('warning', t(`err.${notice}`) === `err.${notice}` ? t('err.session_expired') : t(`err.${notice}`)) : null,
           googleOn ? googleButton(chooseInstitution) : null,
           tabBox,
-          formBox)))));
+          formBox,
+          h('div.signup-cta', h('span.muted', t('auth.no_account')), h('a.btn.btn-block', { href: 'signup.html' }, icon('plus'), t('auth.create_account'))))))));
   draw();
 }
 
 
 // ------------------------------------------------------------------ optional Google sign-in (Google Identity Services)
-let gsiLoading = null;
 let gsiFailed = false; // Google script blocked/offline → the password form becomes primary again
-function loadGsi() {
-  if (window.google?.accounts?.id) return Promise.resolve();
-  if (!gsiLoading) {
-    gsiLoading = new Promise((resolve, reject) => {
-      const sc = document.createElement('script');
-      sc.src = 'https://accounts.google.com/gsi/client';
-      sc.async = true;
-      sc.onload = resolve;
-      sc.onerror = () => { gsiLoading = null; reject(new Error('gsi_load_failed')); };
-      document.head.append(sc);
-    });
-  }
-  return gsiLoading;
-}
 
 /** Friendly messages for the sign-in errors people actually hit. */
 function loginError(e) {
   if (e?.code === 'google_signup_required') {
+    // hand the short-lived signup token to the public sign-up page ("who are you?")
+    try { sessionStorage.setItem(GOOGLE_SIGNUP_KEY, JSON.stringify({ ...e.details, at: Date.now() })); } catch { /* ignore */ }
     return h('div.auth-notice', { role: 'alert' }, alertBox('info',
-      h('strong', t('auth.signup_in_app_title')),
-      h('div', t('auth.signup_in_app_text')),
-      e.details?.email ? h('div.small.mt', t('auth.google_account'), ' ', h('span.ltr', e.details.email)) : null));
+      h('strong', t('auth.google_no_account_title')),
+      h('div', t('auth.google_no_account_text')),
+      e.details?.email ? h('div.small.mt', t('auth.google_account'), ' ', h('span.ltr', e.details.email)) : null,
+      h('div.mt', h('a.btn.btn-primary.btn-sm', { href: 'signup.html?google=1' }, icon('user'), t('auth.continue_signup')))));
   }
   if (e?.code === 'account_pending_approval') {
     return h('div.auth-notice', { role: 'alert' }, alertBox('warning', h('strong', t('auth.pending_title')), h('div', t('auth.pending_text'))));

@@ -56,7 +56,7 @@ export function createApp() {
     if (origin && config.corsOrigins.includes(origin)) {
       res.setHeader('access-control-allow-origin', origin);
       res.setHeader('vary', 'Origin');
-      res.setHeader('access-control-allow-headers', 'authorization, content-type, x-institution-id');
+      res.setHeader('access-control-allow-headers', 'authorization, content-type, x-institution-id, x-signup-token');
       res.setHeader('access-control-allow-methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
     }
     if (req.method === 'OPTIONS') return res.status(204).end();
@@ -132,6 +132,7 @@ export function createApp() {
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, _next) => {
     if (err.type === 'entity.parse.failed') err = new HttpError(400, 'invalid_json');
+    if (err.code === 'LIMIT_FILE_COUNT' || err.code === 'LIMIT_UNEXPECTED_FILE') err = new HttpError(400, 'too_many_files', 'Too many files in one upload');
     if (err.code === 'LIMIT_FILE_SIZE') err = new HttpError(413, 'file_too_large', `Max ${config.maxUploadBytes / 1024 / 1024} MB`);
     if (err.code === '23505') err = new HttpError(409, 'duplicate', 'Record already exists');
     if (err.code === '23503') err = new HttpError(400, 'invalid_reference', 'Referenced record does not exist');
