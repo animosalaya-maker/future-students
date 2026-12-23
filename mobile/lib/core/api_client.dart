@@ -185,6 +185,27 @@ class ApiClient {
     return (data as List).map((e) => (e as Map)['id'].toString()).toList();
   }
 
+  /// Uploads proof documents for a pending sign-up (`POST /auth/signup/proof`, multipart `files`
+  /// + `kind`, header `X-Signup-Token`). Anonymous: a 401 here means the upload token expired
+  /// (`signup_expired`) and never triggers a session refresh. Returns the saved documents.
+  Future<List<Map<String, dynamic>>> uploadSignupProof(List<UploadFile> files,
+      {required String token, required String kind, void Function(double)? onProgress}) async {
+    final form = FormData()..fields.add(MapEntry('kind', kind));
+    for (final f in files) {
+      form.files.add(MapEntry(
+        'files',
+        MultipartFile.fromBytes(f.bytes, filename: f.name, contentType: f.mimeType != null ? DioMediaType.parse(f.mimeType!) : null),
+      ));
+    }
+    final data = await _wrap<dynamic>(() => dio.post<dynamic>(
+          '/auth/signup/proof',
+          data: form,
+          options: Options(contentType: 'multipart/form-data', headers: {'X-Signup-Token': token}),
+          onSendProgress: onProgress == null ? null : (s, t) => t > 0 ? onProgress(s / t) : null,
+        ));
+    return data is List ? data.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : const [];
+  }
+
   /// Resolves a signed download URL; relative URLs are made absolute against the API host.
   Future<Uri> fileLink(String fileId) async {
     final r = Map<String, dynamic>.from(await get('/files/$fileId/link') as Map);

@@ -142,6 +142,10 @@ String errorText(AppLocalizations l, Object error) {
       return l.errFileType;
     case 'file_too_large':
       return l.errFileTooLarge;
+    case 'too_many_files':
+      return l.errTooManyFiles;
+    case 'request_not_pending':
+      return l.errRequestNotPending;
     case 'file_access_denied':
     case 'invalid_or_expired_link':
       return l.errFileAccessDenied;

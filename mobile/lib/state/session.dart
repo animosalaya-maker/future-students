@@ -11,13 +11,14 @@ import '../core/google_auth.dart';
 import '../core/local_store.dart';
 import '../core/models.dart';
 import '../core/push_service.dart';
+import '../features/onboarding/signup_draft.dart';
 
 enum AuthStatus { unknown, loggedOut, loggedIn }
 
 /// Everything long-lived the screens need.
 class Services {
-  Services({required this.api, required this.store, required this.push, GoogleAuth? google})
-      : files = FileActions(api),
+  Services({required this.api, required this.store, required this.push, GoogleAuth? google, FileActions? files})
+      : files = files ?? FileActions(api),
         google = google ?? GoogleAuth();
   final ApiClient api;
   final LocalStore store;
@@ -152,10 +153,48 @@ class Session extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Finishes a Google sign-up (`POST /auth/google/register`, body built by `SignupDraft`).
   /// The account is pending: nothing is signed in. The answer is kept for the waiting screen.
-  Future<Map<String, dynamic>> registerWithGoogle(Map<String, dynamic> payload) async {
+  Future<PendingRegistration> registerWithGoogle(Map<String, dynamic> payload) async {
     final r = asMap(await api.post('/auth/google/register', data: payload));
-    await s.store.setPendingSignup(r);
-    return r;
+    return _keepPending(PendingRegistration.fromSignup(r, method: 'google'));
+  }
+
+  /// Step 1 of a sign-up with phone + password: sends a 6-digit code (`POST /auth/signup/otp`).
+  /// Returns the code itself when the server runs in development mode (`dev_code`).
+  Future<String?> requestSignupOtp(String phone) async {
+    final r = asMap(await api.post('/auth/signup/otp', data: {'phone': phone.trim()}));
+    return r['dev_code']?.toString();
+  }
+
+  /// Step 2: creates the pending account (`POST /auth/signup`, body built by `SignupDraft`).
+  /// After approval the person signs in with this phone number and password.
+  Future<PendingRegistration> registerWithPhone(Map<String, dynamic> payload) async {
+    final r = asMap(await api.post('/auth/signup', data: payload));
+    return _keepPending(PendingRegistration.fromSignup(r, method: 'phone', phone: payload['phone']?.toString()));
+  }
+
+  /// The sign-up waiting for approval that this device made (null when none is kept).
+  PendingRegistration? get pendingRegistration {
+    final raw = s.store.pendingSignup;
+    return raw == null ? null : PendingRegistration(raw);
+  }
+
+  Future<PendingRegistration> _keepPending(PendingRegistration reg) async {
+    await s.store.setPendingSignup(reg.raw);
+    return reg;
+  }
+
+  /// Uploads proof documents of one [kind] for the pending sign-up [reg] and keeps the list.
+  /// On `signup_expired` / `request_not_pending` the upload is closed locally, then the error is
+  /// rethrown for the screen to explain.
+  Future<PendingRegistration> uploadSignupProof(PendingRegistration reg, List<UploadFile> files, String kind,
+      {void Function(double)? onProgress}) async {
+    try {
+      final saved = await api.uploadSignupProof(files, token: reg.proofUploadToken, kind: kind, onProgress: onProgress);
+      return await _keepPending(reg.withDocuments(saved.map(ProofDocument.fromJson).toList()));
+    } on ApiError catch (e) {
+      if (e.code == 'signup_expired' || e.code == 'request_not_pending') await _keepPending(reg.closeProofUpload());
+      rethrow;
+    }
   }
 
   /// Public institution search for the sign-up form (`GET /auth/institutions?q=`, 2+ characters).

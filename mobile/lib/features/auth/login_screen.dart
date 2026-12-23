@@ -59,6 +59,14 @@ class _LoginScreenState extends State<LoginScreen> {
         if (code == null) return;
         await attempt(code);
       }
+    } on ApiError catch (e) {
+      if (!mounted) return;
+      // a sign-up made with phone + password that is not approved yet: show the waiting screen
+      if (e.code == 'account_pending_approval') {
+        context.push('/pending');
+      } else {
+        setState(() => _error = errorText(context.l, e));
+      }
     } catch (e) {
       if (mounted) setState(() => _error = errorText(context.l, e));
     } finally {
@@ -158,6 +166,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(l.googleFirstTimeHint, textAlign: TextAlign.center, style: t.textTheme.bodySmall),
+
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       child: Row(children: [
@@ -193,10 +202,21 @@ class _LoginScreenState extends State<LoginScreen> {
                       label: Text(_smsMode ? l.loginWithPassword : l.loginWithSms),
                     ),
                     const SizedBox(height: 16),
-                    Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                      Text(l.noAccount),
-                      TextButton(onPressed: () => context.push('/register'), child: Text(l.registerLink)),
-                    ]),
+                    // new here without Google: create an account with a mobile number + password
+                    Text(l.noAccount, textAlign: TextAlign.center),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      key: const Key('phone-signup'),
+                      onPressed: _busy ? null : () => context.push('/signup'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(52),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      ),
+                      icon: const Icon(Icons.phone_iphone),
+                      label: Text(l.signupWithPhone),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(l.signupWithPhoneHint, textAlign: TextAlign.center, style: t.textTheme.bodySmall),
                   ]),
                 ),
               ),

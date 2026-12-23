@@ -1996,4 +1996,149 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errNoDigitalCopy => 'Bu kitabın dijital kopyası yok';
+
+  @override
+  String get signupWithPhone => 'Cep numarasıyla hesap oluştur';
+
+  @override
+  String get signupWithPhoneHint => 'Google gerekmez: cep numaran ve bir şifre';
+
+  @override
+  String get whoAreYouPhoneHint =>
+      'Seni tanımlayanı seç, sonra bilgilerini ve cep numaranı gir.';
+
+  @override
+  String get useGoogleInstead => 'Ya da Google ile devam et';
+
+  @override
+  String get accountSection => 'Hesabın';
+
+  @override
+  String get accountSectionHint =>
+      'Talebin onaylandığında bu numara ve şifreyle giriş yaparsın.';
+
+  @override
+  String get mobileNumber => 'Cep telefonu';
+
+  @override
+  String get phoneHelper =>
+      'örn. +963912345678 veya 0912345678 (Suriye +963 otomatik eklenir)';
+
+  @override
+  String get phoneRequired => 'Cep numaranı gir';
+
+  @override
+  String get resendCode => 'Kodu tekrar gönder';
+
+  @override
+  String get codeNotSent => 'Önce kodu cep telefonuna gönder';
+
+  @override
+  String get codeInvalidFormat => '6 haneli kodu gir';
+
+  @override
+  String get emailInvalid => 'E-posta adresi geçerli değil';
+
+  @override
+  String get proofSection => 'Kim olduğunu kanıtla';
+
+  @override
+  String get proofSectionHint =>
+      'Bu bilgiler yönetimin talebini hızlıca doğrulamasına yardımcı olur. Gönderdikten sonra belgelerinin fotoğraflarını yükleyebilirsin.';
+
+  @override
+  String get licenseNo => 'Okul / üniversite ruhsat numarası';
+
+  @override
+  String get employeeNo => 'Personel numarası';
+
+  @override
+  String get jobTitle => 'Görev unvanı';
+
+  @override
+  String get nationalId => 'Kimlik numarası';
+
+  @override
+  String get proofNote => 'Yönetime not';
+
+  @override
+  String get proofTooLong => 'Bu metin çok uzun';
+
+  @override
+  String get proofUploadTitle => 'Kimliğini kanıtlayan belgeler';
+
+  @override
+  String get proofUploadIntro =>
+      'Belgelerinin fotoğraflarını veya PDF\'lerini yükle. İsteğe bağlıdır ama onayı çok hızlandırır.';
+
+  @override
+  String proofDeadline(String time) {
+    return '$time saatine kadar yükleyebilirsin';
+  }
+
+  @override
+  String proofKindName(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'id_card': 'Kimlik kartı',
+      'certificate': 'Diploma / sertifika',
+      'license': 'Okul veya üniversite ruhsatı',
+      'appointment_letter': 'Atama yazısı veya sözleşme',
+      'student_card': 'Öğrenci kartı',
+      'family_book': 'Aile cüzdanı',
+      'other': 'Diğer belge',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get proofAdd => 'Ekle';
+
+  @override
+  String proofUploadedTitle(int count) {
+    return 'Yüklenen belgeler ($count)';
+  }
+
+  @override
+  String get proofUploadedOk => 'Belge yüklendi';
+
+  @override
+  String get proofDone => 'Devam';
+
+  @override
+  String get proofLater => 'Sonra';
+
+  @override
+  String get proofClosed =>
+      'Bu talep için artık belge yüklenemez. Yönetim seninle iletişime geçebilir.';
+
+  @override
+  String get proofLimitReached => 'Sınıra ulaştın (10 belge).';
+
+  @override
+  String get uploadProofButton => 'Kanıt belgelerini yükle';
+
+  @override
+  String pendingLoginWithPhone(String phone) {
+    return 'Onaydan sonra $phone ve seçtiğin şifreyle giriş yap.';
+  }
+
+  @override
+  String pendingInstitutionReviews(String name) {
+    return '$name yönetimi talebini inceleyecek.';
+  }
+
+  @override
+  String get errProofExpired =>
+      'Belge yükleme süresi doldu (kayıttan 2 saat sonra).';
+
+  @override
+  String get errProofFileType => 'Yalnızca fotoğraf veya PDF dosyaları';
+
+  @override
+  String get errTooManyFiles =>
+      'Çok fazla dosya: tek seferde 5, talep başına 10.';
+
+  @override
+  String get errRequestNotPending =>
+      'Talebin zaten sonuçlandı; belge eklenemez.';
 }

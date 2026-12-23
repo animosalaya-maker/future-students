@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -3291,6 +3288,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This book has no digital copy'**
   String get errNoDigitalCopy;
+
+  /// No description provided for @signupWithPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up with your mobile number'**
+  String get signupWithPhone;
+
+  /// No description provided for @signupWithPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No Google needed: your mobile number and a password'**
+  String get signupWithPhoneHint;
+
+  /// No description provided for @whoAreYouPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what describes you, then fill in your details and mobile number.'**
+  String get whoAreYouPhoneHint;
+
+  /// No description provided for @useGoogleInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Or continue with Google'**
+  String get useGoogleInstead;
+
+  /// No description provided for @accountSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account'**
+  String get accountSection;
+
+  /// No description provided for @accountSectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Once your request is approved you sign in with this number and password.'**
+  String get accountSectionHint;
+
+  /// No description provided for @mobileNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get mobileNumber;
+
+  /// No description provided for @phoneHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. +963912345678 or 0912345678 (Syria +963 is added automatically)'**
+  String get phoneHelper;
+
+  /// No description provided for @phoneRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your mobile number'**
+  String get phoneRequired;
+
+  /// No description provided for @resendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the code again'**
+  String get resendCode;
+
+  /// No description provided for @codeNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the code to your mobile first'**
+  String get codeNotSent;
+
+  /// No description provided for @codeInvalidFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code'**
+  String get codeInvalidFormat;
+
+  /// No description provided for @emailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The email address is not valid'**
+  String get emailInvalid;
+
+  /// No description provided for @proofSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Prove who you are'**
+  String get proofSection;
+
+  /// No description provided for @proofSectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These details help the administration check your request quickly. After sending it you can upload photos of your documents.'**
+  String get proofSectionHint;
+
+  /// No description provided for @licenseNo.
+  ///
+  /// In en, this message translates to:
+  /// **'School / university licence number'**
+  String get licenseNo;
+
+  /// No description provided for @employeeNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee number'**
+  String get employeeNo;
+
+  /// No description provided for @jobTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Job title'**
+  String get jobTitle;
+
+  /// No description provided for @nationalId.
+  ///
+  /// In en, this message translates to:
+  /// **'National ID number'**
+  String get nationalId;
+
+  /// No description provided for @proofNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note for the administration'**
+  String get proofNote;
+
+  /// No description provided for @proofTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'This text is too long'**
+  String get proofTooLong;
+
+  /// No description provided for @proofUploadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents that prove who you are'**
+  String get proofUploadTitle;
+
+  /// No description provided for @proofUploadIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload photos or PDFs of your documents. It is optional, but it makes the approval much faster.'**
+  String get proofUploadIntro;
+
+  /// No description provided for @proofDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'You can upload until {time}'**
+  String proofDeadline(String time);
+
+  /// No description provided for @proofKindName.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, id_card{ID card} certificate{Degree / certificate} license{School or university licence} appointment_letter{Appointment letter or contract} student_card{Student card} family_book{Family booklet} other{Other document}}'**
+  String proofKindName(String kind);
+
+  /// No description provided for @proofAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get proofAdd;
+
+  /// No description provided for @proofUploadedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded documents ({count})'**
+  String proofUploadedTitle(int count);
+
+  /// No description provided for @proofUploadedOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Document uploaded'**
+  String get proofUploadedOk;
+
+  /// No description provided for @proofDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get proofDone;
+
+  /// No description provided for @proofLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get proofLater;
+
+  /// No description provided for @proofClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents can no longer be uploaded for this request. The administration may contact you for them.'**
+  String get proofClosed;
+
+  /// No description provided for @proofLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You reached the limit (10 documents).'**
+  String get proofLimitReached;
+
+  /// No description provided for @uploadProofButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload proof documents'**
+  String get uploadProofButton;
+
+  /// No description provided for @pendingLoginWithPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Once approved, sign in with {phone} and the password you chose.'**
+  String pendingLoginWithPhone(String phone);
+
+  /// No description provided for @pendingInstitutionReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'The administration of {name} will review your request.'**
+  String pendingInstitutionReviews(String name);
+
+  /// No description provided for @errProofExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The time to upload documents is over (2 hours after signing up).'**
+  String get errProofExpired;
+
+  /// No description provided for @errProofFileType.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos or PDF files only'**
+  String get errProofFileType;
+
+  /// No description provided for @errTooManyFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many files: 5 at a time and 10 per request.'**
+  String get errTooManyFiles;
+
+  /// No description provided for @errRequestNotPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request was already decided; documents can no longer be added.'**
+  String get errRequestNotPending;
 }
 
 class _AppLocalizationsDelegate

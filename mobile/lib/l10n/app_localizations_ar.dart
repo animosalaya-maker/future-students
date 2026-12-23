@@ -1985,4 +1985,149 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errNoDigitalCopy => 'لا توجد نسخة إلكترونية لهذا الكتاب';
+
+  @override
+  String get signupWithPhone => 'إنشاء حساب برقم الموبايل';
+
+  @override
+  String get signupWithPhoneHint =>
+      'بدون Google: رقم موبايلك وكلمة مرور تختارها';
+
+  @override
+  String get whoAreYouPhoneHint =>
+      'اختر ما يصفك، ثم أكمل بياناتك ورقم موبايلك.';
+
+  @override
+  String get useGoogleInstead => 'أو تابع بحساب Google';
+
+  @override
+  String get accountSection => 'حسابك';
+
+  @override
+  String get accountSectionHint =>
+      'بعد الموافقة على طلبك تدخل بهذا الرقم وكلمة المرور.';
+
+  @override
+  String get mobileNumber => 'رقم الموبايل';
+
+  @override
+  String get phoneHelper =>
+      'مثل ‎+963912345678 أو ‎0912345678 (رمز سوريا ‎+963 تلقائياً)';
+
+  @override
+  String get phoneRequired => 'أدخل رقم موبايلك';
+
+  @override
+  String get resendCode => 'إعادة إرسال الرمز';
+
+  @override
+  String get codeNotSent => 'أرسل الرمز إلى موبايلك أولاً';
+
+  @override
+  String get codeInvalidFormat => 'أدخل الرمز المكوّن من 6 أرقام';
+
+  @override
+  String get emailInvalid => 'البريد الإلكتروني غير صحيح';
+
+  @override
+  String get proofSection => 'أثبت من أنت';
+
+  @override
+  String get proofSectionHint =>
+      'تساعد هذه المعلومات الإدارة على التحقق من طلبك بسرعة. بعد إرسال الطلب يمكنك رفع صور وثائقك.';
+
+  @override
+  String get licenseNo => 'رقم ترخيص المدرسة / الجامعة';
+
+  @override
+  String get employeeNo => 'الرقم الوظيفي';
+
+  @override
+  String get jobTitle => 'المسمى الوظيفي';
+
+  @override
+  String get nationalId => 'الرقم الوطني';
+
+  @override
+  String get proofNote => 'ملاحظة للإدارة';
+
+  @override
+  String get proofTooLong => 'النص طويل جداً';
+
+  @override
+  String get proofUploadTitle => 'وثائق تثبت هويتك';
+
+  @override
+  String get proofUploadIntro =>
+      'ارفع صوراً أو ملفات PDF لوثائقك. هذا اختياري لكنه يسرّع الموافقة على طلبك كثيراً.';
+
+  @override
+  String proofDeadline(String time) {
+    return 'يمكنك الرفع حتى $time';
+  }
+
+  @override
+  String proofKindName(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'id_card': 'الهوية الشخصية',
+      'certificate': 'الشهادة',
+      'license': 'ترخيص المدرسة أو الجامعة',
+      'appointment_letter': 'قرار التعيين أو عقد العمل',
+      'student_card': 'البطاقة المدرسية أو الجامعية',
+      'family_book': 'دفتر العائلة',
+      'other': 'وثيقة أخرى',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get proofAdd => 'إضافة';
+
+  @override
+  String proofUploadedTitle(int count) {
+    return 'الوثائق المرفوعة ($count)';
+  }
+
+  @override
+  String get proofUploadedOk => 'تم رفع الوثيقة';
+
+  @override
+  String get proofDone => 'متابعة';
+
+  @override
+  String get proofLater => 'لاحقاً';
+
+  @override
+  String get proofClosed =>
+      'لم يعد بالإمكان رفع وثائق لهذا الطلب. قد تتواصل معك الإدارة لطلبها.';
+
+  @override
+  String get proofLimitReached => 'وصلت إلى الحد الأقصى (10 وثائق).';
+
+  @override
+  String get uploadProofButton => 'رفع وثائق الإثبات';
+
+  @override
+  String pendingLoginWithPhone(String phone) {
+    return 'بعد الموافقة ادخل برقم $phone وكلمة المرور التي اخترتها.';
+  }
+
+  @override
+  String pendingInstitutionReviews(String name) {
+    return 'ستراجع إدارة $name طلبك.';
+  }
+
+  @override
+  String get errProofExpired => 'انتهت مهلة رفع الوثائق (ساعتان بعد التسجيل).';
+
+  @override
+  String get errProofFileType => 'صور أو ملفات PDF فقط';
+
+  @override
+  String get errTooManyFiles =>
+      'ملفات كثيرة: 5 في المرة الواحدة و10 للطلب كله.';
+
+  @override
+  String get errRequestNotPending =>
+      'تمت مراجعة طلبك بالفعل، لا يمكن إضافة وثائق.';
 }

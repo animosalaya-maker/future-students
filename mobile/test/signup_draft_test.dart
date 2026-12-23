@@ -60,7 +60,7 @@ void main() {
     final d = draft(SignupRole.staff)
       ..institution = school
       ..fullName = 'ab'
-      ..phone = '0991234567';
+      ..phone = 'abc123';
     expect(d.validate(today: today), const [SignupIssue(SignupIssueKind.nameInvalid), SignupIssue(SignupIssueKind.phoneInvalid)]);
     d
       ..fullName = 'Abdo'

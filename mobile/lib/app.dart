@@ -25,6 +25,7 @@ import 'features/library/library_screens.dart';
 import 'features/messages/message_screens.dart';
 import 'features/notifications/notifications_screen.dart';
 import 'features/onboarding/onboarding_screens.dart';
+import 'features/onboarding/proof_upload_screen.dart';
 import 'features/onboarding/signup_draft.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/staff/leave_screens.dart';
@@ -39,7 +40,14 @@ final scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
 /// Screens reachable without a session (sign-in, sign-up and waiting for approval).
 bool isPublicLocation(String loc) =>
-    loc == '/login' || loc == '/register' || loc == '/pending' || loc == '/onboarding' || loc.startsWith('/onboarding/');
+    loc == '/login' ||
+    loc == '/register' ||
+    loc == '/pending' ||
+    loc == '/proof' ||
+    loc == '/onboarding' ||
+    loc.startsWith('/onboarding/') ||
+    loc == '/signup' ||
+    loc.startsWith('/signup/');
 
 GoRouter buildRouter(Session session) {
   String? q(GoRouterState s, String k) => s.uri.queryParameters[k];
@@ -75,6 +83,18 @@ GoRouter buildRouter(Session session) {
         redirect: (_, s) =>
             s.extra is GoogleSignup && SignupRole.values.any((r) => r.name == s.pathParameters['role']) ? null : '/login',
         builder: (_, s) => SignupFormScreen(signup: s.extra! as GoogleSignup, role: SignupRole.values.byName(s.pathParameters['role']!)),
+      ),
+      // Sign-up with phone + password (no Google): the same "who are you?" and forms.
+      GoRoute(path: '/signup', builder: (_, _) => const RolePickerScreen()),
+      GoRoute(
+        path: '/signup/:role',
+        redirect: (_, s) => SignupRole.values.any((r) => r.name == s.pathParameters['role']) ? null : '/signup',
+        builder: (_, s) => SignupFormScreen(role: SignupRole.values.byName(s.pathParameters['role']!)),
+      ),
+      // After any sign-up: optional proof documents (token from the sign-up answer, 2 h).
+      GoRoute(
+        path: '/proof',
+        builder: (_, s) => ProofUploadScreen(registration: s.extra is PendingRegistration ? s.extra! as PendingRegistration : null),
       ),
       GoRoute(
         path: '/pending',

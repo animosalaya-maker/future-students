@@ -90,6 +90,20 @@ Credentials (the Firebase project is easiest):
 
 The account must already exist in the institution with the same verified email (`no_account` otherwise).
 
+## Sign-up ("who are you?") without Google
+
+The login screen and the Google role picker offer **"إنشاء حساب برقم الموبايل"** (`/signup`): the same role
+picker and per-role forms as the Google flow, plus an account step — mobile number (a local `09…` number gets
+`+963`), `POST /auth/signup/otp` (the `dev_code` is shown in debug builds), the 6-digit code, a password
+(8+ characters, letters and digits) and an optional email → `POST /auth/signup`. Every form also has
+"prove who you are" fields (licence number for a new institution; employee number and job title for
+teachers / staff; national ID and a note for everyone) sent as `proof`.
+
+Both sign-up answers carry `proof_upload_token` (2 h): the app then opens the proof screen (`/proof`) with the
+documents suggested for the role (camera / gallery / PDF → `POST /auth/signup/proof` with `X-Signup-Token`).
+The token and the uploaded list are kept with the pending request on the device, so the waiting screen can
+reopen the upload until the token expires. After approval a phone sign-up signs in with phone + password.
+
 ## Building
 
 ```bash

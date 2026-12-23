@@ -2013,4 +2013,150 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errNoDigitalCopy => 'This book has no digital copy';
+
+  @override
+  String get signupWithPhone => 'Sign up with your mobile number';
+
+  @override
+  String get signupWithPhoneHint =>
+      'No Google needed: your mobile number and a password';
+
+  @override
+  String get whoAreYouPhoneHint =>
+      'Choose what describes you, then fill in your details and mobile number.';
+
+  @override
+  String get useGoogleInstead => 'Or continue with Google';
+
+  @override
+  String get accountSection => 'Your account';
+
+  @override
+  String get accountSectionHint =>
+      'Once your request is approved you sign in with this number and password.';
+
+  @override
+  String get mobileNumber => 'Mobile number';
+
+  @override
+  String get phoneHelper =>
+      'e.g. +963912345678 or 0912345678 (Syria +963 is added automatically)';
+
+  @override
+  String get phoneRequired => 'Enter your mobile number';
+
+  @override
+  String get resendCode => 'Send the code again';
+
+  @override
+  String get codeNotSent => 'Send the code to your mobile first';
+
+  @override
+  String get codeInvalidFormat => 'Enter the 6-digit code';
+
+  @override
+  String get emailInvalid => 'The email address is not valid';
+
+  @override
+  String get proofSection => 'Prove who you are';
+
+  @override
+  String get proofSectionHint =>
+      'These details help the administration check your request quickly. After sending it you can upload photos of your documents.';
+
+  @override
+  String get licenseNo => 'School / university licence number';
+
+  @override
+  String get employeeNo => 'Employee number';
+
+  @override
+  String get jobTitle => 'Job title';
+
+  @override
+  String get nationalId => 'National ID number';
+
+  @override
+  String get proofNote => 'Note for the administration';
+
+  @override
+  String get proofTooLong => 'This text is too long';
+
+  @override
+  String get proofUploadTitle => 'Documents that prove who you are';
+
+  @override
+  String get proofUploadIntro =>
+      'Upload photos or PDFs of your documents. It is optional, but it makes the approval much faster.';
+
+  @override
+  String proofDeadline(String time) {
+    return 'You can upload until $time';
+  }
+
+  @override
+  String proofKindName(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'id_card': 'ID card',
+      'certificate': 'Degree / certificate',
+      'license': 'School or university licence',
+      'appointment_letter': 'Appointment letter or contract',
+      'student_card': 'Student card',
+      'family_book': 'Family booklet',
+      'other': 'Other document',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get proofAdd => 'Add';
+
+  @override
+  String proofUploadedTitle(int count) {
+    return 'Uploaded documents ($count)';
+  }
+
+  @override
+  String get proofUploadedOk => 'Document uploaded';
+
+  @override
+  String get proofDone => 'Continue';
+
+  @override
+  String get proofLater => 'Later';
+
+  @override
+  String get proofClosed =>
+      'Documents can no longer be uploaded for this request. The administration may contact you for them.';
+
+  @override
+  String get proofLimitReached => 'You reached the limit (10 documents).';
+
+  @override
+  String get uploadProofButton => 'Upload proof documents';
+
+  @override
+  String pendingLoginWithPhone(String phone) {
+    return 'Once approved, sign in with $phone and the password you chose.';
+  }
+
+  @override
+  String pendingInstitutionReviews(String name) {
+    return 'The administration of $name will review your request.';
+  }
+
+  @override
+  String get errProofExpired =>
+      'The time to upload documents is over (2 hours after signing up).';
+
+  @override
+  String get errProofFileType => 'Photos or PDF files only';
+
+  @override
+  String get errTooManyFiles =>
+      'Too many files: 5 at a time and 10 per request.';
+
+  @override
+  String get errRequestNotPending =>
+      'Your request was already decided; documents can no longer be added.';
 }

@@ -57,6 +57,9 @@ class FileActions {
     return LocalAttachment(name: f.name, path: path, mimeType: 'application/pdf');
   }
 
+  /// Reads a chosen file for a custom upload (e.g. sign-up proof). Overridable in tests.
+  Future<UploadFile> read(LocalAttachment a) => a.toUpload();
+
   /// Uploads attachments that do not have an id yet and returns all ids, in order.
   Future<List<String>> uploadAll(List<LocalAttachment> items, {bool sensitive = false}) async {
     final pending = items.where((a) => a.uploadedId == null).toList();

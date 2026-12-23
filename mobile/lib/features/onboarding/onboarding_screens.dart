@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -23,16 +24,18 @@ IconData roleIcon(SignupRole r) => switch (r) {
     };
 
 // ====================================================================== "who are you?"
-/// Step 1 after a Google sign-in without an account: the person chooses who they are.
+/// Step 1 of a sign-up: the person chooses who they are. After a Google sign-in without an
+/// account [signup] carries the Google token; null for a sign-up with phone + password.
 class RolePickerScreen extends StatelessWidget {
-  const RolePickerScreen({super.key, required this.signup});
-  final GoogleSignup signup;
+  const RolePickerScreen({super.key, this.signup});
+  final GoogleSignup? signup;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l;
     final t = Theme.of(context);
-    final firstName = signup.fullName.trim().split(RegExp(r'\s+')).first;
+    final google = signup;
+    final firstName = google?.fullName.trim().split(RegExp(r'\s+')).first ?? '';
     final colors = [
       (t.colorScheme.primaryContainer, t.colorScheme.onPrimaryContainer),
       (t.colorScheme.secondaryContainer, t.colorScheme.onSecondaryContainer),
@@ -47,10 +50,10 @@ class RolePickerScreen extends StatelessWidget {
             child: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 24), children: [
               Text(l.whoAreYouTitle, textAlign: TextAlign.center, style: t.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
-              Text(l.whoAreYouHint(firstName), textAlign: TextAlign.center, style: t.textTheme.bodyLarge),
-              if (signup.email.isNotEmpty) ...[
+              Text(google == null ? l.whoAreYouPhoneHint : l.whoAreYouHint(firstName), textAlign: TextAlign.center, style: t.textTheme.bodyLarge),
+              if (google != null && google.email.isNotEmpty) ...[
                 const SizedBox(height: 4),
-                Text(l.googleAccountLine(signup.email), textAlign: TextAlign.center, style: t.textTheme.bodySmall),
+                Text(l.googleAccountLine(google.email), textAlign: TextAlign.center, style: t.textTheme.bodySmall),
               ],
               const SizedBox(height: 20),
               for (final (i, role) in SignupRole.values.indexed)
@@ -60,7 +63,9 @@ class RolePickerScreen extends StatelessWidget {
                     key: Key('role-${role.name}'),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
-                      onTap: () => context.push('/onboarding/${role.name}', extra: signup),
+                      onTap: () => google == null
+                          ? context.push('/signup/${role.name}')
+                          : context.push('/onboarding/${role.name}', extra: google),
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: Row(children: [
@@ -83,6 +88,14 @@ class RolePickerScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+              // the other way to sign up: phone + password without Google (and back)
+              if (google != null)
+                TextButton.icon(
+                  key: const Key('switch-to-phone'),
+                  onPressed: () => context.pushReplacement('/signup'),
+                  icon: const Icon(Icons.phone_iphone),
+                  label: Text(l.signupWithPhone),
+                ),
             ]),
           ),
         ),
@@ -92,10 +105,12 @@ class RolePickerScreen extends StatelessWidget {
 }
 
 // ====================================================================== form per role
-/// Step 2: the short form for the chosen role, sent to `POST /auth/google/register`.
+/// Step 2: the short form for the chosen role, with "prove who you are" details. With a Google
+/// [signup] it is sent to `POST /auth/google/register`; without one the person also verifies a
+/// phone number by SMS and chooses a password (`POST /auth/signup/otp` → `POST /auth/signup`).
 class SignupFormScreen extends StatefulWidget {
-  const SignupFormScreen({super.key, required this.signup, required this.role});
-  final GoogleSignup signup;
+  const SignupFormScreen({super.key, this.signup, required this.role});
+  final GoogleSignup? signup;
   final SignupRole role;
   @override
   State<SignupFormScreen> createState() => _SignupFormScreenState();
@@ -113,21 +128,37 @@ class _SignupFormScreenState extends State<SignupFormScreen> {
   final _newCity = TextEditingController();
   final _newPhone = TextEditingController();
   final _newAddress = TextEditingController();
+  final _licenseNo = TextEditingController();
+  final _nationalId = TextEditingController();
+  final _employeeNo = TextEditingController();
+  final _jobTitle = TextEditingController();
+  final _proofNote = TextEditingController();
+  final _email = TextEditingController();
+  final _code = TextEditingController();
+  final _password = TextEditingController();
+  final _confirm = TextEditingController();
   List<SignupIssue> _issues = const [];
   bool _submitted = false;
   bool _busy = false;
+  bool _sendingCode = false;
+  bool _obscure = true;
+  String? _devCode;
 
   @override
   void initState() {
     super.initState();
-    _draft = SignupDraft(signupToken: widget.signup.signupToken, role: widget.role, fullName: widget.signup.fullName);
-    _name = TextEditingController(text: widget.signup.fullName);
+    final fullName = widget.signup?.fullName ?? '';
+    _draft = SignupDraft(signupToken: widget.signup?.signupToken, role: widget.role, fullName: fullName);
+    _name = TextEditingController(text: fullName);
     if (widget.role == SignupRole.parent) _addChild();
   }
 
   @override
   void dispose() {
-    for (final c in [_name, _phone, _studentNo, _newName, _newCountry, _newCity, _newPhone, _newAddress, ..._childNos]) {
+    for (final c in [
+      _name, _phone, _studentNo, _newName, _newCountry, _newCity, _newPhone, _newAddress, ..._childNos, //
+      _licenseNo, _nationalId, _employeeNo, _jobTitle, _proofNote, _email, _code, _password, _confirm,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -156,13 +187,57 @@ class _SignupFormScreenState extends State<SignupFormScreen> {
       ..newCountry = _newCountry.text
       ..newCity = _newCity.text
       ..newPhone = _newPhone.text
-      ..newAddress = _newAddress.text;
+      ..newAddress = _newAddress.text
+      ..licenseNo = _licenseNo.text
+      ..nationalId = _nationalId.text
+      ..employeeNo = _employeeNo.text
+      ..jobTitle = _jobTitle.text
+      ..proofNote = _proofNote.text
+      ..email = _email.text
+      ..otpCode = _code.text
+      ..password = _password.text
+      ..passwordConfirm = _confirm.text;
     for (var i = 0; i < _childNos.length; i++) {
       _draft.children[i].studentNo = _childNos[i].text;
     }
   }
 
   bool _has(SignupIssueKind k, [int? child]) => _issues.contains(SignupIssue(k, child));
+
+  static const _phoneKinds = {SignupIssueKind.phoneRequired, SignupIssueKind.phoneInvalid, SignupIssueKind.codeNotSent};
+
+  /// Phone sign-up: checks the number, then asks the server to text a 6-digit code.
+  Future<void> _sendCode() async {
+    _sync();
+    final issue = _draft.phoneIssue();
+    setState(() => _issues = [..._issues.where((i) => !_phoneKinds.contains(i.kind)), ?issue]);
+    _form.currentState!.validate();
+    if (issue != null) return;
+    final phone = _draft.normalizedPhone;
+    setState(() => _sendingCode = true);
+    try {
+      final dev = await context.session.requestSignupOtp(phone);
+      if (!mounted) return;
+      setState(() {
+        _phone.text = phone;
+        _draft
+          ..phone = phone
+          ..codeSentTo = phone;
+        _devCode = kDebugMode ? dev : null;
+        _issues = _issues.where((i) => i.kind != SignupIssueKind.codeNotSent).toList();
+      });
+    } catch (e) {
+      if (mounted) showError(context, e);
+    } finally {
+      if (mounted) setState(() => _sendingCode = false);
+    }
+  }
+
+  void _changeNumber() => setState(() {
+        _draft.codeSentTo = null;
+        _devCode = null;
+        _code.clear();
+      });
 
   Future<void> _submit() async {
     _sync();
@@ -174,13 +249,18 @@ class _SignupFormScreenState extends State<SignupFormScreen> {
     if (!fieldsOk || _issues.isNotEmpty) return;
     setState(() => _busy = true);
     try {
-      final r = await context.session.registerWithGoogle(_draft.toPayload());
+      final session = context.session;
+      final reg = _draft.isPhoneSignup
+          ? await session.registerWithPhone(_draft.toPayload())
+          : await session.registerWithGoogle(_draft.toPayload());
       if (!mounted) return;
-      context.go('/pending', extra: PendingRegistration(r));
+      // step 3: proof documents (skipped when the server sent no upload token)
+      context.go(reg.canUploadProof() ? '/proof' : '/pending', extra: reg);
     } on ApiError catch (e) {
       if (!mounted) return;
       showError(context, e);
       if (e.code == 'signup_expired') context.go('/login');
+      if (e.code == 'invalid_code') _code.clear();
     } catch (e) {
       if (mounted) showError(context, e);
     } finally {
@@ -243,15 +323,17 @@ class _SignupFormScreenState extends State<SignupFormScreen> {
                 decoration: _deco(l.fullName, icon: Icons.person_outline),
                 validator: (_) => _has(SignupIssueKind.nameInvalid) ? l.fullNameInvalid : null,
               ),
-              gap,
-              TextFormField(
-                key: const Key('signup-phone'),
-                controller: _phone,
-                keyboardType: TextInputType.phone,
-                textDirection: TextDirection.ltr,
-                decoration: _deco('${l.phone} (${l.optional})', hint: _e164Hint, icon: Icons.phone_outlined),
-                validator: (_) => _has(SignupIssueKind.phoneInvalid) ? l.phoneInvalid : null,
-              ),
+              if (!_draft.isPhoneSignup) ...[
+                gap,
+                TextFormField(
+                  key: const Key('signup-phone'),
+                  controller: _phone,
+                  keyboardType: TextInputType.phone,
+                  textDirection: TextDirection.ltr,
+                  decoration: _deco('${l.phone} (${l.optional})', hint: _e164Hint, icon: Icons.phone_outlined, helper: l.phoneHelper),
+                  validator: (_) => _has(SignupIssueKind.phoneInvalid) ? l.phoneInvalid : null,
+                ),
+              ],
               if (widget.role == SignupRole.student) ...[
                 gap,
                 TextFormField(
@@ -262,6 +344,12 @@ class _SignupFormScreenState extends State<SignupFormScreen> {
                 ),
               ],
               if (widget.role == SignupRole.parent) ..._childrenFields(l, t),
+              const SizedBox(height: 20),
+              ..._proofFields(l, t, gap),
+              if (_draft.isPhoneSignup) ...[
+                const SizedBox(height: 20),
+                ..._accountFields(l, t, gap),
+              ],
               const SizedBox(height: 24),
               FilledButton.icon(
                 key: const Key('signup-submit'),
@@ -277,6 +365,150 @@ class _SignupFormScreenState extends State<SignupFormScreen> {
         ),
       ),
     );
+  }
+
+  /// "Prove who you are": typed details the approver sees (documents come after sending).
+  List<Widget> _proofFields(AppLocalizations l, ThemeData t, Widget gap) => [
+        _SectionTitle(l.proofSection),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Text(l.proofSectionHint, style: t.textTheme.bodySmall),
+        ),
+        if (_draft.isPrincipal) ...[
+          TextFormField(
+            key: const Key('proof-license'),
+            controller: _licenseNo,
+            textDirection: TextDirection.ltr,
+            decoration: _deco(l.licenseNo, icon: Icons.verified_outlined),
+            validator: (_) => _licenseNo.text.trim().length > 100 ? l.proofTooLong : null,
+          ),
+          gap,
+        ],
+        if (_draft.asksEmployment) ...[
+          TextFormField(
+            key: const Key('proof-employee-no'),
+            controller: _employeeNo,
+            textDirection: TextDirection.ltr,
+            decoration: _deco('${l.employeeNo} (${l.optional})', icon: Icons.badge_outlined),
+            validator: (_) => _employeeNo.text.trim().length > 50 ? l.proofTooLong : null,
+          ),
+          gap,
+          TextFormField(
+            key: const Key('proof-job-title'),
+            controller: _jobTitle,
+            decoration: _deco('${l.jobTitle} (${l.optional})', icon: Icons.work_outline),
+            validator: (_) => _jobTitle.text.trim().length > 100 ? l.proofTooLong : null,
+          ),
+          gap,
+        ],
+        TextFormField(
+          key: const Key('proof-national-id'),
+          controller: _nationalId,
+          textDirection: TextDirection.ltr,
+          keyboardType: TextInputType.number,
+          decoration: _deco('${l.nationalId} (${l.optional})', icon: Icons.perm_identity),
+          validator: (_) => _nationalId.text.trim().length > 50 ? l.proofTooLong : null,
+        ),
+        gap,
+        TextFormField(
+          key: const Key('proof-note'),
+          controller: _proofNote,
+          maxLines: 3,
+          maxLength: 1000,
+          decoration: _deco('${l.proofNote} (${l.optional})', icon: Icons.notes),
+          validator: (_) => _proofNote.text.trim().length > 1000 ? l.proofTooLong : null,
+        ),
+      ];
+
+  /// Phone sign-up: number → SMS code → password (+ optional email).
+  List<Widget> _accountFields(AppLocalizations l, ThemeData t, Widget gap) {
+    final sentTo = _draft.codeSentTo;
+    return [
+      _SectionTitle(l.accountSection),
+      Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Text(l.accountSectionHint, style: t.textTheme.bodySmall),
+      ),
+      TextFormField(
+        key: const Key('signup-phone'),
+        controller: _phone,
+        enabled: sentTo == null,
+        keyboardType: TextInputType.phone,
+        textDirection: TextDirection.ltr,
+        autofillHints: const [AutofillHints.telephoneNumber],
+        decoration: _deco(l.mobileNumber, hint: _e164Hint, icon: Icons.phone_iphone, helper: l.phoneHelper),
+        validator: (_) => _has(SignupIssueKind.phoneRequired)
+            ? l.phoneRequired
+            : (_has(SignupIssueKind.phoneInvalid) ? l.phoneInvalid : (_has(SignupIssueKind.codeNotSent) ? l.codeNotSent : null)),
+      ),
+      const SizedBox(height: 8),
+      if (sentTo == null)
+        FilledButton.tonalIcon(
+          key: const Key('signup-send-code'),
+          onPressed: _sendingCode || _busy ? null : _sendCode,
+          icon: _sendingCode
+              ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.sms_outlined),
+          label: Text(l.sendCode),
+        )
+      else ...[
+        Text(l.codeSent(sentTo), key: const Key('signup-code-sent')),
+        if (_devCode != null)
+          Text(l.devCode(_devCode!), key: const Key('signup-dev-code'), style: const TextStyle(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 8),
+        TextFormField(
+          key: const Key('signup-code'),
+          controller: _code,
+          keyboardType: TextInputType.number,
+          textDirection: TextDirection.ltr,
+          maxLength: 6,
+          autofillHints: const [AutofillHints.oneTimeCode],
+          decoration: _deco(l.codeLabel, icon: Icons.pin_outlined),
+          validator: (_) => _has(SignupIssueKind.codeInvalid) ? l.codeInvalidFormat : null,
+        ),
+        Wrap(spacing: 8, children: [
+          TextButton(key: const Key('signup-change-number'), onPressed: _busy ? null : _changeNumber, child: Text(l.changeNumber)),
+          TextButton(key: const Key('signup-resend-code'), onPressed: _busy || _sendingCode ? null : _resend, child: Text(l.resendCode)),
+        ]),
+      ],
+      gap,
+      TextFormField(
+        key: const Key('signup-password'),
+        controller: _password,
+        obscureText: _obscure,
+        autofillHints: const [AutofillHints.newPassword],
+        decoration: _deco(l.passwordLabel, icon: Icons.lock_outline, helper: l.passwordRules).copyWith(
+          suffixIcon: IconButton(
+            icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
+            onPressed: () => setState(() => _obscure = !_obscure),
+          ),
+        ),
+        validator: (_) => _has(SignupIssueKind.passwordWeak) ? l.passwordRules : null,
+      ),
+      gap,
+      TextFormField(
+        key: const Key('signup-password-confirm'),
+        controller: _confirm,
+        obscureText: _obscure,
+        decoration: _deco(l.confirmPassword, icon: Icons.lock_outline),
+        validator: (_) => _has(SignupIssueKind.passwordMismatch) ? l.passwordsDontMatch : null,
+      ),
+      gap,
+      TextFormField(
+        key: const Key('signup-email'),
+        controller: _email,
+        keyboardType: TextInputType.emailAddress,
+        textDirection: TextDirection.ltr,
+        autofillHints: const [AutofillHints.email],
+        decoration: _deco('${l.email} (${l.optional})', icon: Icons.alternate_email),
+        validator: (_) => _has(SignupIssueKind.emailInvalid) ? l.emailInvalid : null,
+      ),
+    ];
+  }
+
+  Future<void> _resend() async {
+    _changeNumber();
+    await _sendCode();
   }
 
   List<Widget> _institutionFields(AppLocalizations l, ThemeData t) => [
@@ -618,7 +850,9 @@ class _InstitutionPickerState extends State<InstitutionPicker> {
 }
 
 // ====================================================================== waiting for approval
-/// Shown after a Google sign-up, and whenever Google sign-in answers `account_pending_approval`.
+/// Shown after a sign-up (Google or phone), and whenever a sign-in answers `account_pending_approval`.
+/// Offers the proof upload while its token is valid. After approval the person signs in with Google
+/// or with phone + password, depending on how they signed up.
 class PendingApprovalScreen extends StatefulWidget {
   const PendingApprovalScreen({super.key, this.registration});
 
@@ -636,10 +870,13 @@ class _PendingApprovalScreenState extends State<PendingApprovalScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_reg == null) {
-      final stored = context.services.store.pendingSignup;
-      _reg = widget.registration ?? (stored == null ? null : PendingRegistration(stored));
-    }
+    _reg ??= widget.registration ?? context.session.pendingRegistration;
+  }
+
+  Future<void> _uploadProof() async {
+    await context.push('/proof', extra: _reg);
+    // the proof screen keeps its uploads on the device: show the fresh list
+    if (mounted) setState(() => _reg = context.session.pendingRegistration ?? _reg);
   }
 
   Future<void> _checkAgain() async {
@@ -679,10 +916,15 @@ class _PendingApprovalScreenState extends State<PendingApprovalScreen> {
       body = l.pendingGeneric;
     } else if (reg.waitsForPlatform) {
       body = l.pendingByPlatform(reg.institutionName);
+    } else if (reg.isPhoneSignup) {
+      body = l.pendingInstitutionReviews(reg.institutionName);
     } else {
       body = l.pendingByInstitution(reg.institutionName);
     }
     final links = reg?.childLinks ?? const [];
+    final byPhone = reg?.isPhoneSignup ?? false;
+    final docs = reg?.documents ?? const <ProofDocument>[];
+    final canUpload = reg?.canUploadProof() ?? false;
     return Scaffold(
       appBar: AppBar(automaticallyImplyLeading: false, actions: const [LanguageMenuButton()]),
       body: SafeArea(
@@ -701,6 +943,15 @@ class _PendingApprovalScreenState extends State<PendingApprovalScreen> {
               Text(l.pendingTitle, key: const Key('pending-title'), textAlign: TextAlign.center, style: t.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
               Text(body, key: const Key('pending-body'), textAlign: TextAlign.center, style: t.textTheme.bodyLarge),
+              if (byPhone && reg!.loginPhone.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  l.pendingLoginWithPhone('\u2066${reg.loginPhone}\u2069'),
+                  key: const Key('pending-login-phone'),
+                  textAlign: TextAlign.center,
+                  style: t.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
+                ),
+              ],
               if (reg != null) ...[
                 const SizedBox(height: 16),
                 Card(
@@ -732,14 +983,39 @@ class _PendingApprovalScreenState extends State<PendingApprovalScreen> {
                     title: Text(c.found ? l.childFound(c.studentNo) : l.childNotFound(c.studentNo)),
                   ),
               ],
+              if (reg != null && (canUpload || docs.isNotEmpty)) ...[
+                const SizedBox(height: 12),
+                Card(
+                  key: const Key('pending-proof'),
+                  color: t.colorScheme.secondaryContainer,
+                  child: ListTile(
+                    leading: Icon(Icons.verified_user_outlined, color: t.colorScheme.onSecondaryContainer),
+                    title: Text(docs.isEmpty ? l.proofUploadTitle : l.proofUploadedTitle(docs.length)),
+                    subtitle: canUpload ? Text(l.proofUploadIntro) : null,
+                    trailing: canUpload
+                        ? FilledButton.tonal(key: const Key('pending-upload-proof'), onPressed: _busy ? null : _uploadProof, child: Text(l.proofAdd))
+                        : Icon(Icons.check_circle, color: Colors.green.shade700),
+                  ),
+                ),
+              ],
               const SizedBox(height: 24),
-              FilledButton.icon(
-                key: const Key('pending-check'),
-                onPressed: _busy ? null : _checkAgain,
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-                icon: _busy ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.refresh),
-                label: Text(l.checkAgain),
-              ),
+              if (byPhone)
+                // after approval: sign in with phone + password on the login screen
+                FilledButton.icon(
+                  key: const Key('pending-login'),
+                  onPressed: _busy ? null : () => context.go('/login'),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                  icon: const Icon(Icons.login),
+                  label: Text(l.loginButton),
+                )
+              else
+                FilledButton.icon(
+                  key: const Key('pending-check'),
+                  onPressed: _busy ? null : _checkAgain,
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                  icon: _busy ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.refresh),
+                  label: Text(l.checkAgain),
+                ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 key: const Key('pending-signout'),
