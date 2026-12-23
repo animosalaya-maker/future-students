@@ -42,3 +42,18 @@ export function verifySignature(fileId, exp, sig) {
   const given = Buffer.from(String(sig));
   return expected.length === given.length && crypto.timingSafeEqual(expected, given);
 }
+
+// magic-byte sniffing so a renamed executable can't pass as a PDF/image
+export function sniffMime(buf, declared) {
+  const hex = buf.subarray(0, 8).toString('hex');
+  if (hex.startsWith('25504446')) return 'application/pdf';
+  if (hex.startsWith('ffd8ff')) return 'image/jpeg';
+  if (hex.startsWith('89504e47')) return 'image/png';
+  if (buf.subarray(0, 4).toString() === 'RIFF' && buf.subarray(8, 12).toString() === 'WEBP') return 'image/webp';
+  if (buf.subarray(4, 12).toString().startsWith('ftyphei')) return 'image/heic';
+  if (hex.startsWith('504b0304') && declared.includes('openxmlformats')) return declared; // docx/xlsx (zip)
+  if (hex.startsWith('d0cf11e0') && declared === 'application/msword') return declared;
+  if (declared === 'text/csv' && !buf.includes(0)) return declared;
+  return null;
+}
+

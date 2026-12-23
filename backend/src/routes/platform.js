@@ -4,6 +4,7 @@ import { audit } from '../lib/audit.js';
 import { notify } from '../lib/notify.js';
 import { conflict, notFound } from '../lib/errors.js';
 import { hashPassword, randomToken } from '../lib/password.js';
+import { signedUrl } from '../lib/storage.js';
 import { parse, phone, uuid, z } from '../lib/validate.js';
 import { requirePerm } from '../middleware/auth.js';
 import { platformInsightsRouter } from './platform-insights.js';
@@ -133,6 +134,23 @@ platformRouter.post('/institutions/:id/reject', async (req, res) => {
     await audit(db, { ...req.ctx, institutionId: id }, 'institution.rejected', 'institution', id, { note });
   });
   res.json({ ok: true });
+});
+
+/** Proof documents uploaded by the applicant of a new institution, with 5-minute links. Viewing is audited. */
+platformRouter.get('/institutions/:id/signup-documents', async (req, res) => {
+  const id = parse(uuid, req.params.id);
+  const out = await system(async (db) => {
+    const inst = (await db.query('SELECT principal_user_id, approval_status FROM institutions WHERE id = $1', [id])).rows[0];
+    if (!inst) throw notFound();
+    const app = (await db.query('SELECT full_name, email, phone, phone_verified_at, signup_note, created_at FROM users WHERE id = $1', [inst.principal_user_id])).rows[0] || null;
+    const docs = (await db.query(
+      `SELECT d.id, d.kind, d.created_at, f.id AS file_id, f.original_name, f.mime_type, f.size_bytes
+         FROM signup_documents d JOIN files f ON f.id = d.file_id WHERE d.institution_id = $1 AND d.user_id = $2 ORDER BY d.created_at`,
+      [id, inst.principal_user_id])).rows.map((d) => ({ ...d, link: signedUrl(d.file_id).url }));
+    if (docs.length) await audit(db, { ...req.ctx, institutionId: id }, 'platform.signup_documents_viewed', 'institution', id, { count: docs.length });
+    return { applicant: app, documents: docs };
+  });
+  res.json(out);
 });
 
 // Create the principal / president account of an institution.

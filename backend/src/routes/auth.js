@@ -2,13 +2,16 @@ import crypto from 'node:crypto';
 import { Router } from 'express';
 import jwt from 'jsonwebtoken';
 import { config } from '../config.js';
-import { system } from '../db.js';
+import multer from 'multer';
+import { system, withTx } from '../db.js';
 import { audit } from '../lib/audit.js';
 import { badRequest, conflict, forbidden, notFound, tooMany, unauthorized } from '../lib/errors.js';
 import { notify, usersWithRoles } from '../lib/notify.js';
 import { hashPassword, isStrongPassword, sha256, verifyPassword } from '../lib/password.js';
 import { checkLoginThrottle, issueSession, loadRoles, publicUser, recordLoginAttempt } from '../lib/session.js';
 import { sendSms } from '../lib/sms.js';
+import { PROOF_KINDS, createSignup, signupFields } from '../lib/signup.js';
+import { putObject, sniffMime } from '../lib/storage.js';
 import { parse, phone, z } from '../lib/validate.js';
 import { authenticate } from '../middleware/auth.js';
 
@@ -181,109 +184,90 @@ authRouter.get('/institutions', async (req, res) => {
       ORDER BY i.name LIMIT 20`, [`%${qs}%`])).rows));
 });
 
-const SIGNUP_ROLES = ['parent', 'student', 'teacher', 'staff', 'principal'];
-
-/**
- * Finish a Google sign-up after the person chose who they are. The account is created as `pending`:
- * - parent / student / teacher / staff join an existing institution and wait for its administration;
- *   a parent can name children (student number + date of birth) -> unverified link requests.
- * - principal applies for a NEW school/university, which waits for the platform admin.
- */
+/** Finish a Google sign-up after the person chose who they are (account stays pending until approved). */
 authRouter.post('/google/register', async (req, res) => {
-  const b = parse(z.object({
-    signup_token: z.string().min(20),
-    role: z.enum(SIGNUP_ROLES),
-    full_name: z.string().min(3).max(150).optional(),
-    phone: phone.optional(),
-    locale: z.enum(['ar', 'en', 'tr']).optional(),
-    institution_code: z.string().min(2).max(50).optional(),
-    student_no: z.string().max(50).optional(),
-    children: z.array(z.object({ student_no: z.string().min(1).max(50), date_of_birth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), relation: z.enum(['father', 'mother', 'guardian']).default('guardian') })).max(10).optional(),
-    new_institution: z.object({
-      name: z.string().min(3).max(200), type: z.enum(['school', 'university']),
-      country: z.string().max(80).optional(), city: z.string().max(80).optional(), phone: z.string().max(30).optional(), address: z.string().max(300).optional(),
-    }).optional(),
-  }), req.body);
-
+  const b = parse(z.object({ signup_token: z.string().min(20), phone: phone.optional(), ...signupFields }), req.body);
   let g;
   try {
     g = jwt.verify(b.signup_token, config.jwtSecret, { issuer: 'edu-platform' });
   } catch { throw unauthorized('signup_expired', 'Sign in with Google again'); }
   if (g.purpose !== 'google_signup') throw unauthorized('signup_expired');
-  const fullName = b.full_name || g.name;
+  const out = await system((db) => createSignup(db, req, b, {
+    method: 'google', name: g.name, email: g.email, google_sub: g.sub, phone: b.phone || null,
+  }));
+  res.status(201).json(out);
+});
 
+// ------------------------------------------------------------- sign-up with phone (+ optional email) and password
+const signupHash = (phoneNo, code) => sha256(`signup:${phoneNo}:${code}`);
+
+/** Step 1: send a 6-digit code to the phone the person will sign up with. */
+authRouter.post('/signup/otp', async (req, res) => {
+  const { phone: p } = parse(z.object({ phone }), req.body);
   const out = await system(async (db) => {
-    let inst;
-    let role = b.role;
-    if (b.role === 'principal') {
-      if (!b.new_institution) throw badRequest('new_institution_required');
-      const code = `${b.new_institution.type === 'university' ? 'uni' : 'school'}-${crypto.randomBytes(3).toString('hex')}`;
-      inst = (await db.query(
-        `INSERT INTO institutions (code, name, type, country, city, phone, address, email, is_active, approval_status, subscription_status)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,false,'pending','trial') RETURNING *`,
-        [code, b.new_institution.name, b.new_institution.type, b.new_institution.country, b.new_institution.city, b.new_institution.phone, b.new_institution.address, g.email])).rows[0];
-      await db.query('INSERT INTO institution_settings (institution_id, default_locale) VALUES ($1, $2)', [inst.id, b.locale || 'ar']);
-      role = inst.type === 'university' ? 'university_president' : 'school_principal';
-    } else {
-      if (!b.institution_code) throw badRequest('institution_code_required');
-      inst = (await db.query(
-        `SELECT i.*, s.allow_self_registration FROM institutions i JOIN institution_settings s ON s.institution_id = i.id
-          WHERE i.code = $1 AND i.is_active AND i.approval_status = 'approved'`, [b.institution_code])).rows[0];
-      if (!inst) throw notFound('institution_not_found');
-      if (!inst.allow_self_registration) throw forbidden('registration_closed', 'This institution does not accept sign-ups; ask it to create your account');
-      if (role === 'teacher' && inst.type === 'university') role = 'professor';
-    }
+    const recent = (await db.query("SELECT count(*)::int AS n FROM otp_codes WHERE phone = $1 AND created_at > now() - interval '10 minutes'", [p])).rows[0].n;
+    if (recent >= 3) throw tooMany('otp_rate_limited', 'Too many codes requested. Wait 10 minutes.');
+    const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
+    await db.query('INSERT INTO otp_codes (phone, code_hash, expires_at) VALUES ($1,$2, now() + make_interval(mins => $3))', [p, signupHash(p, code), config.otp.ttlMinutes]);
+    await sendSms(p, `رمز تأكيد التسجيل: ${code}`);
+    return { sent: true, expires_in_seconds: config.otp.ttlMinutes * 60, ...(config.otp.devEcho ? { dev_code: code } : {}) };
+  });
+  res.json(out);
+});
 
-    const dup = await db.query('SELECT 1 FROM users WHERE institution_id = $1 AND (google_sub = $2 OR email = $3 OR ($4::text IS NOT NULL AND phone = $4))',
-      [inst.id, g.sub, g.email, b.phone || null]);
-    if (dup.rows.length) throw conflict('duplicate_account', 'You already have an account in this institution');
-
-    const u = (await db.query(
-      `INSERT INTO users (institution_id, full_name, email, phone, google_sub, status, locale, signup_note)
-       VALUES ($1,$2,$3,$4,$5,'pending',$6,$7) RETURNING *`,
-      [inst.id, fullName, g.email, b.phone || null, g.sub, b.locale || 'ar', { role: b.role, student_no: b.student_no || null, children: b.children || [] }])).rows[0];
-    await db.query('INSERT INTO user_roles (user_id, role, institution_id) VALUES ($1,$2,$3)', [u.id, role, inst.id]);
-    let studentNoTaken = false;
-    if (role === 'student') {
-      const taken = Boolean(b.student_no && (await db.query('SELECT 1 FROM students WHERE institution_id = $1 AND student_no = $2', [inst.id, b.student_no])).rows.length);
-      studentNoTaken = taken;
-      await db.query('INSERT INTO students (user_id, institution_id, student_no, is_minor) VALUES ($1,$2,$3,$4)', [u.id, inst.id, taken ? null : b.student_no || null, inst.type !== 'university']);
+/** Step 2: create the pending account with the verified phone and a password. */
+authRouter.post('/signup', async (req, res) => {
+  const b = parse(z.object({
+    phone, otp_code: z.string().regex(/^\d{6}$/), password: z.string().max(200), email: z.string().email().max(200).optional(),
+    ...signupFields, full_name: z.string().trim().min(3).max(150),
+  }), req.body);
+  if (!isStrongPassword(b.password)) throw badRequest('weak_password', 'Password must be 8+ characters with letters and numbers');
+  const out = await system(async (db) => {
+    await checkLoginThrottle(db, `signup:${b.phone}`, req.ip);
+    const otp = (await db.query(
+      'SELECT * FROM otp_codes WHERE phone = $1 AND consumed_at IS NULL AND expires_at > now() ORDER BY created_at DESC LIMIT 1 FOR UPDATE', [b.phone])).rows[0];
+    if (!otp || otp.attempts >= config.otp.maxAttempts || otp.code_hash !== signupHash(b.phone, b.otp_code)) {
+      if (otp) await db.query('UPDATE otp_codes SET attempts = attempts + 1 WHERE id = $1', [otp.id]);
+      await recordLoginAttempt(db, `signup:${b.phone}`, req.ip, false);
+      return { error: unauthorized('invalid_code', 'Invalid or expired code') };
     }
-    if (role === 'teacher' || role === 'professor') await db.query('INSERT INTO teachers (user_id, institution_id) VALUES ($1,$2)', [u.id, inst.id]);
+    await db.query('UPDATE otp_codes SET consumed_at = now() WHERE id = $1', [otp.id]);
+    return createSignup(db, req, b, {
+      method: 'phone', phone: b.phone, phone_verified: true, email: b.email?.toLowerCase() || null, password_hash: await hashPassword(b.password),
+    });
+  });
+  if (out.error) throw out.error; // the failed attempt is committed
+  res.status(201).json(out);
+});
 
-    const childLinks = [];
-    if (role === 'parent') {
-      await db.query('INSERT INTO parents (user_id, institution_id) VALUES ($1,$2)', [u.id, inst.id]);
-      for (const c of b.children || []) {
-        const s = (await db.query('SELECT user_id FROM students WHERE institution_id = $1 AND student_no = $2 AND date_of_birth = $3', [inst.id, c.student_no, c.date_of_birth])).rows[0];
-        if (s) {
-          await db.query(`INSERT INTO parent_student_relations (institution_id, parent_user_id, student_user_id, relation)
-                          VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING`, [inst.id, u.id, s.user_id, c.relation]);
-        }
-        childLinks.push({ student_no: c.student_no, found: Boolean(s) }); // linked only after staff verify
-      }
+/** Step 3 (any method): upload proof documents for the pending request, with the token returned at sign-up. */
+const proofUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: Math.min(config.maxUploadBytes, 10 * 1024 * 1024), files: 5 } });
+authRouter.post('/signup/proof', proofUpload.array('files', 5), async (req, res) => {
+  const token = String(req.headers['x-signup-token'] || req.body?.token || '');
+  let t;
+  try { t = jwt.verify(token, config.jwtSecret, { issuer: 'edu-platform' }); } catch { throw unauthorized('signup_expired', 'Upload time is over; sign in to continue'); }
+  if (t.purpose !== 'signup_proof') throw unauthorized('signup_expired');
+  if (!req.files?.length) throw badRequest('no_files');
+  const kind = PROOF_KINDS.includes(req.body?.kind) ? req.body.kind : 'other';
+  const out = await withTx({ institutionId: t.inst }, async (db) => {
+    const u = (await db.query("SELECT id, status FROM users WHERE id = $1 AND status = 'pending'", [t.sub])).rows[0];
+    if (!u) throw forbidden('request_not_pending', 'This request was already decided');
+    const count = (await db.query('SELECT count(*)::int AS n FROM signup_documents WHERE user_id = $1', [u.id])).rows[0].n;
+    if (count + req.files.length > 10) throw badRequest('too_many_files', 'At most 10 documents per request');
+    const saved = [];
+    for (const f of req.files) {
+      const mime = sniffMime(f.buffer, f.mimetype);
+      if (!mime || !['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'application/pdf'].includes(mime)) throw badRequest('file_type_not_allowed', `${f.originalname}: photos or PDF only`);
+      const key = putObject(t.inst, f.buffer);
+      const file = (await db.query(
+        `INSERT INTO files (institution_id, uploaded_by, original_name, mime_type, size_bytes, storage_key, is_sensitive)
+         VALUES ($1,$2,$3,$4,$5,$6,true) RETURNING id, original_name, mime_type, size_bytes`,
+        [t.inst, u.id, f.originalname.slice(0, 200), mime, f.size, key])).rows[0];
+      await db.query('INSERT INTO signup_documents (institution_id, user_id, file_id, kind) VALUES ($1,$2,$3,$4)', [t.inst, u.id, file.id, kind]);
+      saved.push({ ...file, kind });
     }
-
-    const actx = { institutionId: inst.id, userId: u.id, name: u.full_name, roles: [role], ip: req.ip };
-    if (b.role === 'principal') {
-      await db.query('UPDATE institutions SET principal_user_id = $1 WHERE id = $2', [u.id, inst.id]);
-      await audit(db, actx, 'institution.applied', 'institution', inst.id, { name: inst.name, type: inst.type });
-      const supers = (await db.query("SELECT user_id FROM user_roles WHERE role = 'super_admin'")).rows.map((r) => r.user_id);
-      await notify(db, null, supers, { type: 'institution_application', title: 'طلب تسجيل مؤسسة جديدة', body: `${inst.name} – ${u.full_name}`, data: { institution_id: inst.id } });
-    } else {
-      await audit(db, actx, 'user.self_registered', 'user', u.id, { role, method: 'google', children: childLinks });
-      await db.query("SELECT set_config('app.institution_id', $1, true)", [inst.id]);
-      const admins = await usersWithRoles(db, ['school_principal', 'university_president', 'vice_principal', 'staff']);
-      await notify(db, inst.id, admins, { type: 'registration_pending', title: 'طلب تسجيل جديد', body: `${u.full_name} (${role})`, data: { user_id: u.id } });
-    }
-    return {
-      status: 'pending',
-      waiting_for: b.role === 'principal' ? 'platform' : 'institution',
-      role,
-      institution: { name: inst.name, code: inst.code, type: inst.type },
-      child_links: childLinks,
-      student_no_taken: studentNoTaken, // number kept off the account; the school assigns it
-    };
+    await audit(db, { institutionId: t.inst, userId: u.id, ip: req.ip }, 'user.signup_proof_uploaded', 'user', u.id, { files: saved.length, kind });
+    return saved;
   });
   res.status(201).json(out);
 });

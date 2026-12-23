@@ -5,25 +5,11 @@ import { system } from '../db.js';
 import { audit } from '../lib/audit.js';
 import { badRequest, forbidden, notFound } from '../lib/errors.js';
 import { canViewStudent, teachesSection, visibleSectionIds } from '../lib/scope.js';
-import { ALLOWED_MIME, putObject, readStream, signedUrl, verifySignature } from '../lib/storage.js';
+import { ALLOWED_MIME, putObject, readStream, signedUrl, sniffMime, verifySignature } from '../lib/storage.js';
 import { parse, uuid } from '../lib/validate.js';
 
 export const filesRouter = Router();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: config.maxUploadBytes, files: 10 } });
-
-// magic-byte sniffing so a renamed executable can't pass as a PDF/image
-function sniff(buf, declared) {
-  const hex = buf.subarray(0, 8).toString('hex');
-  if (hex.startsWith('25504446')) return 'application/pdf';
-  if (hex.startsWith('ffd8ff')) return 'image/jpeg';
-  if (hex.startsWith('89504e47')) return 'image/png';
-  if (buf.subarray(0, 4).toString() === 'RIFF' && buf.subarray(8, 12).toString() === 'WEBP') return 'image/webp';
-  if (buf.subarray(4, 12).toString().startsWith('ftyphei')) return 'image/heic';
-  if (hex.startsWith('504b0304') && declared.includes('openxmlformats')) return declared; // docx/xlsx (zip)
-  if (hex.startsWith('d0cf11e0') && declared === 'application/msword') return declared;
-  if (declared === 'text/csv' && !buf.includes(0)) return declared;
-  return null;
-}
 
 /** Upload one or more files (field "files"). ?sensitive=true marks medical/private documents. */
 filesRouter.post('/', upload.array('files', 10), async (req, res) => {
@@ -32,7 +18,7 @@ filesRouter.post('/', upload.array('files', 10), async (req, res) => {
   const out = await req.tx(async (db) => {
     const saved = [];
     for (const f of req.files) {
-      const mime = sniff(f.buffer, f.mimetype);
+      const mime = sniffMime(f.buffer, f.mimetype);
       if (!mime || !ALLOWED_MIME.has(mime)) throw badRequest('file_type_not_allowed', `${f.originalname}: allowed types are images, PDF, Word, Excel`);
       const key = putObject(req.ctx.institutionId, f.buffer);
       const r = (await db.query(
@@ -56,6 +42,9 @@ export async function canAccessFile(db, ctx, fileId) {
   const f = (await db.query('SELECT * FROM files WHERE id = $1', [fileId])).rows[0];
   if (!f) return null;
   if (f.uploaded_by === ctx.userId || ctx.isAdmin) return f;
+
+  const proof = (await db.query('SELECT 1 FROM signup_documents WHERE file_id = $1', [fileId])).rows[0];
+  if (proof) return ctx.perms.has('users.manage') ? f : false;
 
   const absence = (await db.query(
     'SELECT r.student_user_id, r.section_id FROM absence_attachments a JOIN absence_requests r ON r.id = a.absence_request_id WHERE a.file_id = $1', [fileId])).rows[0];

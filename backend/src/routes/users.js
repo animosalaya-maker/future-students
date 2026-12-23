@@ -39,7 +39,8 @@ usersRouter.get('/', requirePerm('users.view', 'users.manage'), async (req, res)
   const status = req.query.status || null;
   const sectionId = req.query.section_id || null;
   const rows = await req.tx(async (db) => (await db.query(
-    `SELECT u.id, u.full_name, u.email, u.phone, u.status, u.last_active_at, u.created_at, u.signup_note,
+    `SELECT u.id, u.full_name, u.email, u.phone, u.status, u.last_active_at, u.created_at, u.signup_note, u.phone_verified_at,
+            (SELECT count(*) FROM signup_documents d WHERE d.user_id = u.id)::int AS proof_count,
             array_agg(DISTINCT r.role) AS roles,
             st.student_no, e.section_id, (c.name || ' – ' || s.name) AS section_name
        FROM users u JOIN user_roles r ON r.user_id = u.id
@@ -69,6 +70,14 @@ usersRouter.post('/', requirePerm('users.manage'), async (req, res) => {
     return r;
   });
   res.status(201).json(out);
+});
+
+/** Proof documents a person uploaded with their sign-up request (open each with GET /api/files/:id/link). */
+usersRouter.get('/:id/signup-documents', requirePerm('users.manage'), async (req, res) => {
+  const id = parse(uuid, req.params.id);
+  res.json(await req.tx(async (db) => (await db.query(
+    `SELECT d.id, d.kind, d.created_at, f.id AS file_id, f.original_name, f.mime_type, f.size_bytes
+       FROM signup_documents d JOIN files f ON f.id = d.file_id WHERE d.user_id = $1 ORDER BY d.created_at`, [id])).rows));
 });
 
 usersRouter.get('/:id', requirePerm('users.view', 'users.manage'), async (req, res) => {
