@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -70,7 +69,7 @@ class PushService {
 
   Future<void> _send(ApiClient api, String token) async {
     try {
-      await api.post('/me/devices', data: {'token': token, 'platform': Platform.isIOS ? 'ios' : 'android'});
+      await api.post('/me/devices', data: {'token': token, 'platform': kIsWeb ? 'web' : (defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android')});
     } catch (e) {
       debugPrint('Device token not registered: $e');
     }

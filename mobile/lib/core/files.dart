@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -6,10 +8,13 @@ import 'api_client.dart';
 
 /// A file chosen on the device that is not uploaded yet (or was uploaded as [uploadedId]).
 class LocalAttachment {
-  LocalAttachment({required this.name, required this.path, this.mimeType, this.uploadedId});
+  LocalAttachment({required this.name, required this.path, this.mimeType, this.uploadedId, this.bytes});
 
   final String name;
   final String path;
+
+  /// File content kept in memory where there is no file path (the browser version of the app).
+  final Uint8List? bytes;
   final String? mimeType;
 
   /// Set once uploaded, so a retry after a network failure does not upload twice.
@@ -21,7 +26,8 @@ class LocalAttachment {
   static LocalAttachment fromJson(Map<String, dynamic> j) =>
       LocalAttachment(name: j['name'] as String, path: j['path'] as String, mimeType: j['mime'] as String?, uploadedId: j['id'] as String?);
 
-  Future<UploadFile> toUpload() async => UploadFile(name: name, bytes: await XFile(path).readAsBytes(), mimeType: mimeType ?? _guessMime(name));
+  Future<UploadFile> toUpload() async =>
+      UploadFile(name: name, bytes: bytes ?? await XFile(path).readAsBytes(), mimeType: mimeType ?? _guessMime(name));
 }
 
 String? _guessMime(String name) {
@@ -52,8 +58,10 @@ class FileActions {
 
   Future<LocalAttachment?> pickPdf() async {
     final f = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: const ['pdf']);
-    final path = f?.path;
-    if (f == null || path == null) return null;
+    if (f == null) return null;
+    final path = f.path;
+    // in the browser a picked file has no path: keep its bytes instead
+    if (path == null) return LocalAttachment(name: f.name, path: f.name, mimeType: 'application/pdf', bytes: await f.readAsBytes());
     return LocalAttachment(name: f.name, path: path, mimeType: 'application/pdf');
   }
 
