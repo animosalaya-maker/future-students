@@ -199,6 +199,11 @@ authRouter.post('/google/register', async (req, res) => {
 });
 
 // ------------------------------------------------------------- sign-up with phone (+ optional email) and password
+/** What the sign-up screens should offer (public). */
+authRouter.get('/signup/options', (_req, res) => {
+  res.json({ phone_verification: config.signupPhoneVerification, google: config.googleClientIds.length > 0 });
+});
+
 const signupHash = (phoneNo, code) => sha256(`signup:${phoneNo}:${code}`);
 
 /** Step 1: send a 6-digit code to the phone the person will sign up with. */
@@ -218,12 +223,15 @@ authRouter.post('/signup/otp', async (req, res) => {
 /** Step 2: create the pending account with the verified phone and a password. */
 authRouter.post('/signup', async (req, res) => {
   const b = parse(z.object({
-    phone, otp_code: z.string().regex(/^\d{6}$/), password: z.string().max(200), email: z.string().email().max(200).optional(),
+    phone, otp_code: z.string().regex(/^\d{6}$/).optional(), password: z.string().max(200), email: z.string().email().max(200).optional(),
     ...signupFields, full_name: z.string().trim().min(3).max(150),
   }), req.body);
   if (!isStrongPassword(b.password)) throw badRequest('weak_password', 'Password must be 8+ characters with letters and numbers');
   const out = await system(async (db) => {
     await checkLoginThrottle(db, `signup:${b.phone}`, req.ip);
+    const identity = { method: 'phone', phone: b.phone, email: b.email?.toLowerCase() || null, password_hash: await hashPassword(b.password) };
+    if (!config.signupPhoneVerification && !b.otp_code) return createSignup(db, req, b, { ...identity, phone_verified: false });
+    if (!b.otp_code) throw badRequest('code_required', 'Enter the code sent to your phone');
     const otp = (await db.query(
       'SELECT * FROM otp_codes WHERE phone = $1 AND consumed_at IS NULL AND expires_at > now() ORDER BY created_at DESC LIMIT 1 FOR UPDATE', [b.phone])).rows[0];
     if (!otp || otp.attempts >= config.otp.maxAttempts || otp.code_hash !== signupHash(b.phone, b.otp_code)) {
@@ -232,9 +240,7 @@ authRouter.post('/signup', async (req, res) => {
       return { error: unauthorized('invalid_code', 'Invalid or expired code') };
     }
     await db.query('UPDATE otp_codes SET consumed_at = now() WHERE id = $1', [otp.id]);
-    return createSignup(db, req, b, {
-      method: 'phone', phone: b.phone, phone_verified: true, email: b.email?.toLowerCase() || null, password_hash: await hashPassword(b.password),
-    });
+    return createSignup(db, req, b, { ...identity, phone_verified: true });
   });
   if (out.error) throw out.error; // the failed attempt is committed
   res.status(201).json(out);

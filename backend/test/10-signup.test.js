@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { PDF, as, q, request, setup, teardown } from './helpers.js';
+import { config } from '../src/config.js'; // after helpers: they set the test environment first
 
 before(setup);
 after(teardown);
@@ -129,5 +130,29 @@ describe('upload details', () => {
     for (let i = 0; i < 6; i++) form.append('files', new Blob([PDF], { type: 'application/pdf' }), `f${i}.pdf`);
     const many = await request('POST', '/api/auth/signup/proof', { form, headers: { 'x-signup-token': r.body.proof_upload_token } });
     assert.equal(many.body.error.code, 'too_many_files');
+  });
+});
+
+describe('sign-up options', () => {
+  it('tells the screens whether a code is needed; without a code it is refused while verification is on', async () => {
+    const o = await request('GET', '/api/auth/signup/options');
+    assert.equal(o.body.phone_verification, true);
+    const r = await request('POST', '/api/auth/signup', { body: { phone: '+963944000021', password: 'Staff1234', role: 'staff', full_name: 'موظف بلا رمز', institution_code: 'demo-school' } });
+    assert.equal(r.body.error.code, 'code_required');
+  });
+
+  it('while SMS is not connected (verification off) sign-up works without a code; the phone stays unverified and approval is still needed', async () => {
+    config.signupPhoneVerification = false;
+    try {
+      assert.equal((await request('GET', '/api/auth/signup/options')).body.phone_verification, false);
+      const r = await request('POST', '/api/auth/signup', { body: { phone: '+963944000022', password: 'Staff1234', role: 'staff', full_name: 'موظف بلا رمز', institution_code: 'demo-school' } });
+      assert.equal(r.status, 201, JSON.stringify(r.body));
+      assert.equal(r.body.status, 'pending');
+      const u = (await q("SELECT status, phone_verified_at FROM users WHERE phone = '+963944000022'"))[0];
+      assert.equal(u.status, 'pending');
+      assert.equal(u.phone_verified_at, null);
+      const login = await request('POST', '/api/auth/login', { body: { identifier: '+963944000022', password: 'Staff1234' } });
+      assert.equal(login.body.error.code, 'account_pending_approval');
+    } finally { config.signupPhoneVerification = true; }
   });
 });

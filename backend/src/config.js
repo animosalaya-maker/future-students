@@ -24,6 +24,9 @@ export const config = {
   corsOrigins: (env.CORS_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean),
   login: { maxFailures: Number(env.LOGIN_MAX_FAILURES || 5), windowMinutes: Number(env.LOGIN_WINDOW_MIN || 15) },
   otp: { ttlMinutes: 5, maxAttempts: 5, devEcho: !isProd && env.OTP_DEV_ECHO !== 'false' },
+  // SIGNUP_PHONE_VERIFICATION=off: sign-up without an SMS code until an SMS provider is connected
+  // (accounts still wait for approval; the phone is shown as not verified)
+  signupPhoneVerification: env.SIGNUP_PHONE_VERIFICATION !== 'off',
   googleClientIds: (env.GOOGLE_CLIENT_IDS || '').split(',').map((s) => s.trim()).filter(Boolean),
   sms: {
     provider: env.SMS_PROVIDER || 'console',

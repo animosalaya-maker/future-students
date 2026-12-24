@@ -497,17 +497,18 @@ function drawAccount() {
       const c = pwChecks(secret.password);
       const problems = [];
       if (mark(local, !phoneOk(p))) problems.push(t('su.phone_bad'));
-      else if (!secret.sentTo || secret.sentTo !== p) problems.push(t('su.send_code_first'));
-      else if (mark(code, !/^\d{6}$/.test(secret.otp))) problems.push(t('su.code_bad'));
+      else if (phoneVerification && (!secret.sentTo || secret.sentTo !== p)) problems.push(t('su.send_code_first'));
+      else if (phoneVerification && mark(code, !/^\d{6}$/.test(secret.otp))) problems.push(t('su.code_bad'));
       if (mark(pw, !(c.len && c.letter && c.digit))) problems.push(t('su.err.weak_password'));
       else if (mark(pw2, secret.confirm !== secret.password)) problems.push(t('su.pw_mismatch'));
       if (problems.length) { mount(err, alertBox('danger', h('ul.su-problems', problems.map((x) => h('li', x))))); err.scrollIntoView({ block: 'nearest' }); return; }
-      const body = { ...requestBody(), phone: p, otp_code: secret.otp, password: secret.password };
+      const body = { ...requestBody(), phone: p, password: secret.password };
+      if (phoneVerification) body.otp_code = secret.otp;
       if (S.person.email.trim()) body.email = S.person.email.trim();
       busy(submit, () => send('/auth/signup', body, 'phone'));
     },
   },
-  h('div', h('h1', t('su.account_title')), h('p.muted', t('su.account_text'))),
+  h('div', h('h1', t('su.account_title')), h('p.muted', t(phoneVerification ? 'su.account_text' : 'su.account_text_nocode'))),
   summary(),
   googleOn ? googleBox(err) : null,
   err,
@@ -515,7 +516,7 @@ function drawAccount() {
     h('div.stack-sm',
       h('div.su-phone', { dir: 'ltr' }, prefix, local),
       preview,
-      sendBtn, sendInfo, codeField)),
+      phoneVerification ? [sendBtn, sendInfo, codeField] : null)),
   h('fieldset.fieldset', h('legend', t('su.password')),
     h('div.form-grid',
       field(t('su.password'), h('div.su-pw', pw, showPw)),
@@ -689,5 +690,10 @@ function drawDone() {
       h('button.btn-link', { type: 'button', onclick: restart }, t('su.new_request'))))));
 }
 
+// whether the SMS code step is on (it is off until an SMS provider is connected)
+let phoneVerification = true;
 initLang(params.get('lang') || navigator.language?.slice(0, 2));
-draw();
+api('/auth/signup/options', { auth: false })
+  .then((o) => { phoneVerification = o.phone_verification !== false; })
+  .catch(() => {})
+  .finally(draw);
