@@ -4,8 +4,4 @@ node_modules
 backend/storage
 backend/.test-storage
 docs/screenshots
-mobile/build
-mobile/.dart_tool
-mobile/android
-mobile/ios
-mobile/test
+mobile

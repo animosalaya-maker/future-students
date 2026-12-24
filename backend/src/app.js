@@ -127,7 +127,7 @@ export function createApp() {
   app.use('/dashboard', express.static(dashDir, { index: 'index.html', maxAge: config.isProd ? '1h' : 0 }));
   // the app (parents, students, teachers) in the browser, installable on phones. Every file is revalidated on
   // each visit (cheap 304s), so a new deployment reaches everyone immediately; build.json tells open apps to reload.
-  const webAppDir = process.env.WEB_APP_DIR || path.resolve(new URL('../../mobile/build/web', import.meta.url).pathname);
+  const webAppDir = process.env.WEB_APP_DIR || path.resolve(new URL('../../webapp', import.meta.url).pathname);
   app.get('/app', (req, res, next) => (req.originalUrl === '/app' ? res.redirect(301, '/app/') : next()));
   app.use('/app', express.static(webAppDir, {
     index: 'index.html',
