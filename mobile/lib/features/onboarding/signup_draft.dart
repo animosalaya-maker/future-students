@@ -180,6 +180,9 @@ class SignupDraft {
   /// The phone number a code was sent to (null until "send code" succeeded).
   String? codeSentTo;
 
+  /// False while the server signs people up without an SMS code (`GET /auth/signup/options`).
+  bool codeRequired = true;
+
   // "prove who you are" (typed details; documents are uploaded after the request)
   String nationalId = '';
   String employeeNo = '';
@@ -232,7 +235,9 @@ class SignupDraft {
     if (isPhoneSignup) {
       final e = email.trim();
       if (e.isNotEmpty && (!_email.hasMatch(e) || e.length > 200)) out.add(const SignupIssue(SignupIssueKind.emailInvalid));
-      if (pi == null && codeSentTo != normalizedPhone) {
+      if (!codeRequired) {
+        // no SMS code step (the phone stays unverified until SMS is connected)
+      } else if (pi == null && codeSentTo != normalizedPhone) {
         out.add(const SignupIssue(SignupIssueKind.codeNotSent));
       } else if (pi == null && !isOtpCode(otpCode)) {
         out.add(const SignupIssue(SignupIssueKind.codeInvalid));
@@ -301,7 +306,7 @@ class SignupDraft {
       if (!isPhoneSignup) 'signup_token': signupToken,
       if (isPhoneSignup) ...{
         'phone': normalizedPhone,
-        'otp_code': _westernDigits(otpCode.trim()),
+        if (codeRequired) 'otp_code': _westernDigits(otpCode.trim()),
         'password': password,
         'email': ?opt(email)?.toLowerCase(),
       } else

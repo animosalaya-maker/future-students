@@ -24,13 +24,16 @@ class SettingsScreen extends StatelessWidget {
     final me = session.me!;
     final inst = me.institution;
     final mandatory = inst?.mandatoryNotificationTypes.toSet() ?? {};
-    final types = <String>{
-      if (me.isParent) ..._prefTypesByRole['parent']!,
-      if (me.isStudent) ..._prefTypesByRole['student']!,
-      if (me.isTeacher) ..._prefTypesByRole['teacher']!,
-      if (me.isAdmin) ..._prefTypesByRole['admin']!,
-      if (me.isStaffOnly) ...['announcement', 'message'],
-    }.where((t) => !mandatory.contains(t)).toList();
+    // the platform owner only gets notifications about new institution applications
+    final types = me.isSuperAdmin
+        ? const ['institution_application']
+        : <String>{
+            if (me.isParent) ..._prefTypesByRole['parent']!,
+            if (me.isStudent) ..._prefTypesByRole['student']!,
+            if (me.isTeacher) ..._prefTypesByRole['teacher']!,
+            if (me.isAdmin) ..._prefTypesByRole['admin']!,
+            if (me.isStaffOnly) ...['announcement', 'message'],
+          }.where((t) => !mandatory.contains(t)).toList();
     final prefs = me.notificationPrefs;
     final push = context.services.push;
 

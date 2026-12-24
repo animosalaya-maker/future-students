@@ -1606,7 +1606,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifType.
   ///
   /// In en, this message translates to:
-  /// **'{type, select, assignment_created{New homework} assignment_updated{Homework changed} assignment_due_soon{Homework due soon} assignment_graded{Homework graded} submission_received{Submission received} timetable_changed{Timetable changes} announcement{Announcements} absence_recorded{Absence recorded} absence_request_submitted{New absence requests} absence_request_decided{Absence request decisions} absence_request_reopened{Absence request reopened} absence_request_cancelled{Absence request cancelled} absence_approved_info{Approved absences} exam_scheduled{Exams scheduled} exam_results{Exam results} exam_needs_grading{Exams to grade} grade_published{New grades} message{Messages} admin_message{Messages from administration} message_reported{Reported messages} registration_pending{Registrations to approve} account_approved{Account approved} parent_link_verified{Child link verified} certificate_issued{Certificates} other{{type}}}'**
+  /// **'{type, select, assignment_created{New homework} assignment_updated{Homework changed} assignment_due_soon{Homework due soon} assignment_graded{Homework graded} submission_received{Submission received} timetable_changed{Timetable changes} announcement{Announcements} absence_recorded{Absence recorded} absence_request_submitted{New absence requests} absence_request_decided{Absence request decisions} absence_request_reopened{Absence request reopened} absence_request_cancelled{Absence request cancelled} absence_approved_info{Approved absences} exam_scheduled{Exams scheduled} exam_results{Exam results} exam_needs_grading{Exams to grade} grade_published{New grades} message{Messages} admin_message{Messages from administration} message_reported{Reported messages} registration_pending{Registrations to approve} account_approved{Account approved} parent_link_verified{Child link verified} certificate_issued{Certificates} institution_application{New institution applications} institution_approved{Institution approved} other{{type}}}'**
   String notifType(String type);
 
   /// No description provided for @pushUnavailable.
@@ -3522,6 +3522,516 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your request was already decided; documents can no longer be added.'**
   String get errRequestNotPending;
+
+  /// No description provided for @ownNavHome.
+  ///
+  /// In en, this message translates to:
+  /// **'My dashboard'**
+  String get ownNavHome;
+
+  /// No description provided for @ownNavApplications.
+  ///
+  /// In en, this message translates to:
+  /// **'Applications'**
+  String get ownNavApplications;
+
+  /// No description provided for @ownNavTeachers.
+  ///
+  /// In en, this message translates to:
+  /// **'Teachers'**
+  String get ownNavTeachers;
+
+  /// No description provided for @ownNavInstitutions.
+  ///
+  /// In en, this message translates to:
+  /// **'Institutions'**
+  String get ownNavInstitutions;
+
+  /// No description provided for @ownStat.
+  ///
+  /// In en, this message translates to:
+  /// **'{key, select, pending_applications{New institution applications} schools{Schools} universities{Universities} teachers{Teachers} students{Students} parents{Parents} active_today{Active today} active_7d{Active in 7 days} pending_users{Accounts awaiting approval} suspended_institutions{Suspended institutions} revenue_this_month{Revenue this month} revenue_total{Total revenue} active_subscriptions{Active subscriptions} subscriptions_ending_30d{Subscriptions ending in 30 days} open_errors{Open errors} other{{key}}}'**
+  String ownStat(String key);
+
+  /// No description provided for @ownPendingBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new institution application is waiting for you} other{{count} new institution applications are waiting for you}}'**
+  String ownPendingBanner(int count);
+
+  /// No description provided for @ownReviewNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Review now'**
+  String get ownReviewNow;
+
+  /// No description provided for @ownGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'New users, last 12 months'**
+  String get ownGrowth;
+
+  /// No description provided for @ownTopInstitutions.
+  ///
+  /// In en, this message translates to:
+  /// **'Most active institutions'**
+  String get ownTopInstitutions;
+
+  /// No description provided for @ownRecentActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent activity'**
+  String get ownRecentActivity;
+
+  /// No description provided for @ownInstitutionCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{students} students • {teachers} teachers • {active} active this week'**
+  String ownInstitutionCounts(int students, int teachers, int active);
+
+  /// No description provided for @ownNoApplications.
+  ///
+  /// In en, this message translates to:
+  /// **'No new applications'**
+  String get ownNoApplications;
+
+  /// No description provided for @ownApplicant.
+  ///
+  /// In en, this message translates to:
+  /// **'Applicant'**
+  String get ownApplicant;
+
+  /// No description provided for @ownInstitutionData.
+  ///
+  /// In en, this message translates to:
+  /// **'Institution details'**
+  String get ownInstitutionData;
+
+  /// No description provided for @ownTypedProof.
+  ///
+  /// In en, this message translates to:
+  /// **'Written proof'**
+  String get ownTypedProof;
+
+  /// No description provided for @ownNoTypedProof.
+  ///
+  /// In en, this message translates to:
+  /// **'The applicant wrote no proof'**
+  String get ownNoTypedProof;
+
+  /// No description provided for @ownDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded documents'**
+  String get ownDocuments;
+
+  /// No description provided for @ownNoDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'The applicant uploaded no documents. Verify them another way before approving.'**
+  String get ownNoDocuments;
+
+  /// No description provided for @ownLinksValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Document links are valid for 5 minutes — tap “Refresh” if they expired.'**
+  String get ownLinksValid;
+
+  /// No description provided for @ownRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get ownRefresh;
+
+  /// No description provided for @ownApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get ownApprove;
+
+  /// No description provided for @ownReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get ownReject;
+
+  /// No description provided for @ownApproveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve the application'**
+  String get ownApproveTitle;
+
+  /// No description provided for @ownApproveInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'The institution and its principal\'s account will be activated, and they get a notification with the institution code.'**
+  String get ownApproveInfo;
+
+  /// No description provided for @ownCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Institution code'**
+  String get ownCode;
+
+  /// No description provided for @ownCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowercase letters, digits and dashes (2–40)'**
+  String get ownCodeHint;
+
+  /// No description provided for @ownCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid code'**
+  String get ownCodeInvalid;
+
+  /// No description provided for @ownCodeTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This code is used by another institution'**
+  String get ownCodeTaken;
+
+  /// No description provided for @ownApproveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get ownApproveNote;
+
+  /// No description provided for @ownApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} approved — code: {code}'**
+  String ownApproved(String name, String code);
+
+  /// No description provided for @ownRejectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject the application'**
+  String get ownRejectTitle;
+
+  /// No description provided for @ownRejectReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get ownRejectReason;
+
+  /// No description provided for @ownRejectTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reason of at least 3 characters'**
+  String get ownRejectTooShort;
+
+  /// No description provided for @ownRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was rejected'**
+  String ownRejected(String name);
+
+  /// No description provided for @ownAlreadyDecided.
+  ///
+  /// In en, this message translates to:
+  /// **'This application was already decided'**
+  String get ownAlreadyDecided;
+
+  /// No description provided for @ownNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Application not found'**
+  String get ownNotFound;
+
+  /// No description provided for @ownAppliedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied on'**
+  String get ownAppliedAt;
+
+  /// No description provided for @ownMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'{method, select, google{Google account} phone{Phone number} other{{method}}}'**
+  String ownMethod(String method);
+
+  /// No description provided for @ownSignupMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-up method'**
+  String get ownSignupMethod;
+
+  /// No description provided for @ownPhoneVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'verified'**
+  String get ownPhoneVerified;
+
+  /// No description provided for @ownPhoneUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'not verified'**
+  String get ownPhoneUnverified;
+
+  /// No description provided for @ownName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get ownName;
+
+  /// No description provided for @ownPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get ownPhone;
+
+  /// No description provided for @ownEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get ownEmail;
+
+  /// No description provided for @ownType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get ownType;
+
+  /// No description provided for @ownPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get ownPlace;
+
+  /// No description provided for @ownAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get ownAddress;
+
+  /// No description provided for @ownInstStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{status, select, pending{Awaiting approval} rejected{Rejected} active{Active} suspended{Suspended} other{{status}}}'**
+  String ownInstStatus(String status);
+
+  /// No description provided for @ownSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'{status, select, trial{Trial} active{Subscribed} past_due{Payment overdue} suspended{Subscription suspended} expired{Subscription expired} other{{status}}}'**
+  String ownSubscription(String status);
+
+  /// No description provided for @ownDecisionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Decision note'**
+  String get ownDecisionNote;
+
+  /// No description provided for @ownUserStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{status, select, active{Active} pending{Awaiting approval} suspended{Suspended} other{{status}}}'**
+  String ownUserStatus(String status);
+
+  /// No description provided for @ownAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get ownAll;
+
+  /// No description provided for @ownSchoolsFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Schools'**
+  String get ownSchoolsFilter;
+
+  /// No description provided for @ownUniversitiesFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Universities'**
+  String get ownUniversitiesFilter;
+
+  /// No description provided for @ownSearchTeachers.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, email, phone, subject or institution'**
+  String get ownSearchTeachers;
+
+  /// No description provided for @ownSearchInstitutions.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or code'**
+  String get ownSearchInstitutions;
+
+  /// No description provided for @ownShowing.
+  ///
+  /// In en, this message translates to:
+  /// **'{shown} of {total}'**
+  String ownShowing(int shown, int total);
+
+  /// No description provided for @ownNoTeachers.
+  ///
+  /// In en, this message translates to:
+  /// **'No teachers'**
+  String get ownNoTeachers;
+
+  /// No description provided for @ownNoInstitutions.
+  ///
+  /// In en, this message translates to:
+  /// **'No institutions'**
+  String get ownNoInstitutions;
+
+  /// No description provided for @ownTeacherSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{key, select, total{Teachers} professors{Professors} active{Active} pending{Awaiting approval} active_7d{Active in 7 days} other{{key}}}'**
+  String ownTeacherSummary(String key);
+
+  /// No description provided for @ownWork.
+  ///
+  /// In en, this message translates to:
+  /// **'{key, select, weekly_periods{Weekly periods} sections_count{Sections} homework_30d{Homework, 30 days} absences_90d{Absences, 90 days} covers_90d{Covers, 90 days} homework_total{Homework} exams_total{Exams} grades_entered{Grades entered} attendance_records{Attendance records} ungraded_submissions{Submissions to grade} absence_requests_decided{Absence requests decided} other{{key}}}'**
+  String ownWork(String key);
+
+  /// No description provided for @ownLastActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Last active'**
+  String get ownLastActive;
+
+  /// No description provided for @ownLastLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sign-in'**
+  String get ownLastLogin;
+
+  /// No description provided for @ownRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered'**
+  String get ownRegistered;
+
+  /// No description provided for @ownNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get ownNever;
+
+  /// No description provided for @ownSpecialization.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialization'**
+  String get ownSpecialization;
+
+  /// No description provided for @ownMaxWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Max periods per week'**
+  String get ownMaxWeek;
+
+  /// No description provided for @ownWorkDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Work days'**
+  String get ownWorkDays;
+
+  /// No description provided for @ownAllDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get ownAllDays;
+
+  /// No description provided for @ownProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get ownProfile;
+
+  /// No description provided for @ownTeaching.
+  ///
+  /// In en, this message translates to:
+  /// **'Subjects and sections'**
+  String get ownTeaching;
+
+  /// No description provided for @ownTeachingLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{ppw} periods/week • homework {hw} • exams {exams}'**
+  String ownTeachingLine(String ppw, String hw, String exams);
+
+  /// No description provided for @ownTimetable.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly timetable'**
+  String get ownTimetable;
+
+  /// No description provided for @ownPeriodN.
+  ///
+  /// In en, this message translates to:
+  /// **'Period {n}'**
+  String ownPeriodN(String n);
+
+  /// No description provided for @ownBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get ownBlocked;
+
+  /// No description provided for @ownAbsences.
+  ///
+  /// In en, this message translates to:
+  /// **'Absences'**
+  String get ownAbsences;
+
+  /// No description provided for @ownCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'{covered} of {lessons} covered'**
+  String ownCovered(int covered, int lessons);
+
+  /// No description provided for @ownCovers.
+  ///
+  /// In en, this message translates to:
+  /// **'Covers'**
+  String get ownCovers;
+
+  /// No description provided for @ownInsteadOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Instead of {name}'**
+  String ownInsteadOf(String name);
+
+  /// No description provided for @ownLeaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves'**
+  String get ownLeaves;
+
+  /// No description provided for @ownActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent activity'**
+  String get ownActivity;
+
+  /// No description provided for @ownNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get ownNothing;
+
+  /// No description provided for @ownInstitutionTeachers.
+  ///
+  /// In en, this message translates to:
+  /// **'Teachers of this institution'**
+  String get ownInstitutionTeachers;
+
+  /// No description provided for @ownOpenApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the application'**
+  String get ownOpenApplication;
+
+  /// No description provided for @ownWebHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions, plans, the audit log and the rest are in the web dashboard.'**
+  String get ownWebHint;
 }
 
 class _AppLocalizationsDelegate

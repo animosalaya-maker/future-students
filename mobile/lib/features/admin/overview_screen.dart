@@ -34,7 +34,7 @@ class OverviewScreen extends StatelessWidget {
                     Icon(icon, color: color ?? t.colorScheme.primary),
                     const Spacer(),
                     Text('${toInt(v) ?? 0}', style: t.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold, color: color)),
-                    Text(label, maxLines: 2, overflow: TextOverflow.ellipsis),
+                    Flexible(child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis)),
                   ]),
                 ),
               ),

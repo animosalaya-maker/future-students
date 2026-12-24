@@ -160,6 +160,15 @@ class Session extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Step 1 of a sign-up with phone + password: sends a 6-digit code (`POST /auth/signup/otp`).
   /// Returns the code itself when the server runs in development mode (`dev_code`).
+  /// Whether phone sign-up asks for an SMS code (off until an SMS provider is connected).
+  Future<bool> signupNeedsCode() async {
+    try {
+      return asMap(await api.get('/auth/signup/options'))['phone_verification'] != false;
+    } catch (_) {
+      return true;
+    }
+  }
+
   Future<String?> requestSignupOtp(String phone) async {
     final r = asMap(await api.post('/auth/signup/otp', data: {'phone': phone.trim()}));
     return r['dev_code']?.toString();

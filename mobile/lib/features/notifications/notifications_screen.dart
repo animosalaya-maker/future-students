@@ -15,6 +15,8 @@ bool changesTimetable(Map<String, dynamic> data) => timetableNotificationTypes.c
 /// Where tapping a notification (in-app or push) leads, from the ids in its `data`.
 String? routeForNotification(Map<String, dynamic> data) {
   final type = str(data['type']);
+  // platform owner only (the router sends anybody else home)
+  if (type == 'institution_application' && data['institution_id'] != null) return '/platform/applications/${data['institution_id']}';
   final sid = data['student_id'] == null ? '' : '?student_id=${data['student_id']}';
   if (type.startsWith('fee_')) return '/fees$sid';
   if (type.startsWith('bus_')) return '/bus$sid';
@@ -54,6 +56,7 @@ IconData _iconFor(String type) {
   if (type.startsWith('leave_')) return Icons.beach_access;
   if (type.startsWith('booking_')) return Icons.meeting_room;
   if (type == 'grade_published') return Icons.grade;
+  if (type.startsWith('institution_')) return Icons.domain_add;
   return Icons.notifications;
 }
 

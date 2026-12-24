@@ -151,6 +151,11 @@ class _SignupFormScreenState extends State<SignupFormScreen> {
     _draft = SignupDraft(signupToken: widget.signup?.signupToken, role: widget.role, fullName: fullName);
     _name = TextEditingController(text: fullName);
     if (widget.role == SignupRole.parent) _addChild();
+    if (_draft.isPhoneSignup) {
+      context.session.signupNeedsCode().then((v) {
+        if (mounted && v != _draft.codeRequired) setState(() => _draft.codeRequired = v);
+      });
+    }
   }
 
   @override
@@ -432,7 +437,7 @@ class _SignupFormScreenState extends State<SignupFormScreen> {
       TextFormField(
         key: const Key('signup-phone'),
         controller: _phone,
-        enabled: sentTo == null,
+        enabled: sentTo == null || !_draft.codeRequired,
         keyboardType: TextInputType.phone,
         textDirection: TextDirection.ltr,
         autofillHints: const [AutofillHints.telephoneNumber],
@@ -442,7 +447,9 @@ class _SignupFormScreenState extends State<SignupFormScreen> {
             : (_has(SignupIssueKind.phoneInvalid) ? l.phoneInvalid : (_has(SignupIssueKind.codeNotSent) ? l.codeNotSent : null)),
       ),
       const SizedBox(height: 8),
-      if (sentTo == null)
+      if (!_draft.codeRequired)
+        const SizedBox.shrink()
+      else if (sentTo == null)
         FilledButton.tonalIcon(
           key: const Key('signup-send-code'),
           onPressed: _sendingCode || _busy ? null : _sendCode,

@@ -84,6 +84,13 @@ class FileActions {
     return items.map((a) => a.uploadedId!).toList();
   }
 
+  /// Opens a ready link (e.g. a signed 5-minute URL from the API) outside the app.
+  /// Relative URLs are resolved against the API host. Overridable in tests.
+  Future<void> openUrl(String url) async {
+    final u = Uri.parse(url);
+    await launchUrl(u.hasScheme ? u : Uri.parse(api.baseUrl).resolveUri(u), mode: LaunchMode.externalApplication);
+  }
+
   /// Gets a 5-minute signed link and opens it outside the app (browser / viewer).
   Future<void> open(String fileId) async {
     final uri = await api.fileLink(fileId);

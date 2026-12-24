@@ -13,6 +13,10 @@ import '../announcements/announcement_screens.dart';
 import '../exams/exam_screens.dart';
 import '../homework/homework_screens.dart';
 import '../messages/message_screens.dart';
+import '../platform/application_screens.dart';
+import '../platform/institution_screens.dart';
+import '../platform/owner_home.dart';
+import '../platform/teacher_screens.dart';
 import '../teacher/classes_screen.dart';
 import '../timetable/timetable_screen.dart';
 
@@ -34,6 +38,16 @@ class _HomeShellState extends State<HomeShell> {
   int _index = 0;
 
   List<_Tab> _tabs(AppLocalizations l, Me me) {
+    // The platform owner gets the owner home; nobody else ever sees it.
+    if (me.isSuperAdmin) {
+      return [
+        _Tab(l.ownNavHome, Icons.space_dashboard_outlined, OwnerDashboard(onOpenTab: (i) => setState(() => _index = i))),
+        _Tab(l.ownNavApplications, Icons.inbox_outlined, const ApplicationsTab()),
+        _Tab(l.ownNavTeachers, Icons.co_present_outlined, const PlatformTeachersView()),
+        _Tab(l.ownNavInstitutions, Icons.domain_outlined, const InstitutionsTab()),
+        _Tab(l.navMore, Icons.menu, const OwnerMoreTab()),
+      ];
+    }
     final more = _Tab(l.navMore, Icons.menu, const _MoreTab());
     if (me.isAdmin) {
       return [
@@ -89,7 +103,7 @@ class _HomeShellState extends State<HomeShell> {
     if (_index >= tabs.length) _index = 0;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_index == 0 ? (me.institution?.name ?? l.appTitle) : tabs[_index].label),
+        title: Text(_index == 0 && !me.isSuperAdmin ? (me.institution?.name ?? l.appTitle) : tabs[_index].label),
         actions: [
           IconButton(
             tooltip: l.notifications,

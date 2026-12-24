@@ -27,6 +27,11 @@ import 'features/notifications/notifications_screen.dart';
 import 'features/onboarding/onboarding_screens.dart';
 import 'features/onboarding/proof_upload_screen.dart';
 import 'features/onboarding/signup_draft.dart';
+import 'features/platform/application_screens.dart';
+import 'features/platform/institution_screens.dart';
+import 'features/platform/owner_widgets.dart';
+import 'features/platform/platform_api.dart';
+import 'features/platform/teacher_screens.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/staff/leave_screens.dart';
 import 'features/substitutions/substitution_screens.dart';
@@ -64,6 +69,8 @@ GoRouter buildRouter(Session session) {
         case AuthStatus.loggedIn:
           if (session.me?.mustChangePassword ?? false) return loc == '/force-password' ? null : '/force-password';
           if (isPublicLocation(loc) || loc == '/splash' || loc == '/force-password') return '/';
+          // the owner section exists only for the platform owner
+          if (isOwnerLocation(loc) && !(session.me?.isSuperAdmin ?? false)) return '/';
           return null;
       }
     },
@@ -133,6 +140,17 @@ GoRouter buildRouter(Session session) {
       GoRoute(path: '/messages', builder: (_, _) => const ConversationsScreen()),
       GoRoute(path: '/messages/new', builder: (_, _) => const ContactsScreen()),
       GoRoute(path: '/messages/:userId', builder: (_, s) => ThreadScreen(userId: s.pathParameters['userId']!, name: q(s, 'name'))),
+      // Platform owner (super_admin only; see the redirect above).
+      GoRoute(
+        path: '/platform/applications/:id',
+        builder: (_, s) => ApplicationDetailScreen(id: s.pathParameters['id']!, initial: s.extra is PlatformInstitution ? s.extra! as PlatformInstitution : null),
+      ),
+      GoRoute(
+        path: '/platform/institutions/:id',
+        builder: (_, s) => InstitutionDetailScreen(id: s.pathParameters['id']!, initial: s.extra is PlatformInstitution ? s.extra! as PlatformInstitution : null),
+      ),
+      GoRoute(path: '/platform/teachers', builder: (_, s) => PlatformTeachersScreen(institutionId: q(s, 'institution_id'), title: q(s, 'name'))),
+      GoRoute(path: '/platform/teachers/:id', builder: (_, s) => PlatformTeacherDetailScreen(id: s.pathParameters['id']!)),
       GoRoute(path: '/classes/:id', builder: (_, s) => ClassDetailScreen(id: s.pathParameters['id']!, name: q(s, 'name'))),
     ],
   );

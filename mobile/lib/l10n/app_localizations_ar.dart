@@ -918,6 +918,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'account_approved': 'الموافقة على الحساب',
       'parent_link_verified': 'توثيق ربط الابن',
       'certificate_issued': 'الشهادات',
+      'institution_application': 'طلبات مؤسسات جديدة',
+      'institution_approved': 'قبول المؤسسة',
       'other': '$type',
     });
     return '$_temp0';
@@ -2130,4 +2132,362 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get errRequestNotPending =>
       'تمت مراجعة طلبك بالفعل، لا يمكن إضافة وثائق.';
+
+  @override
+  String get ownNavHome => 'لوحتي';
+
+  @override
+  String get ownNavApplications => 'الطلبات';
+
+  @override
+  String get ownNavTeachers => 'الأساتذة';
+
+  @override
+  String get ownNavInstitutions => 'المؤسسات';
+
+  @override
+  String ownStat(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'pending_applications': 'طلبات مؤسسات جديدة',
+      'schools': 'المدارس',
+      'universities': 'الجامعات',
+      'teachers': 'الأساتذة',
+      'students': 'الطلاب',
+      'parents': 'أولياء الأمور',
+      'active_today': 'نشطون اليوم',
+      'active_7d': 'نشطون خلال 7 أيام',
+      'pending_users': 'حسابات بانتظار الموافقة',
+      'suspended_institutions': 'مؤسسات موقوفة',
+      'revenue_this_month': 'إيرادات هذا الشهر',
+      'revenue_total': 'إجمالي الإيرادات',
+      'active_subscriptions': 'اشتراكات فعّالة',
+      'subscriptions_ending_30d': 'اشتراكات تنتهي خلال 30 يوماً',
+      'open_errors': 'أخطاء مفتوحة',
+      'other': '$key',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String ownPendingBanner(int count) {
+    return 'طلبات مؤسسات جديدة بانتظار مراجعتك: $count';
+  }
+
+  @override
+  String get ownReviewNow => 'راجعها الآن';
+
+  @override
+  String get ownGrowth => 'المستخدمون الجدد آخر 12 شهراً';
+
+  @override
+  String get ownTopInstitutions => 'أنشط المؤسسات';
+
+  @override
+  String get ownRecentActivity => 'آخر النشاطات';
+
+  @override
+  String ownInstitutionCounts(int students, int teachers, int active) {
+    return '$students طالب • $teachers أستاذ • $active نشط هذا الأسبوع';
+  }
+
+  @override
+  String get ownNoApplications => 'لا توجد طلبات جديدة';
+
+  @override
+  String get ownApplicant => 'مقدّم الطلب';
+
+  @override
+  String get ownInstitutionData => 'بيانات المؤسسة';
+
+  @override
+  String get ownTypedProof => 'الإثبات المكتوب';
+
+  @override
+  String get ownNoTypedProof => 'لم يكتب مقدّم الطلب أي إثبات';
+
+  @override
+  String get ownDocuments => 'الوثائق المرفوعة';
+
+  @override
+  String get ownNoDocuments =>
+      'لم يرفع مقدّم الطلب أي وثيقة. تأكّد منه بطريقة أخرى قبل القبول.';
+
+  @override
+  String get ownLinksValid =>
+      'روابط الوثائق صالحة 5 دقائق — اضغط «تحديث» إذا انتهت.';
+
+  @override
+  String get ownRefresh => 'تحديث';
+
+  @override
+  String get ownApprove => 'قبول';
+
+  @override
+  String get ownReject => 'رفض';
+
+  @override
+  String get ownApproveTitle => 'قبول طلب المؤسسة';
+
+  @override
+  String get ownApproveInfo =>
+      'ستُفعَّل المؤسسة وحساب مديرها، ويصله إشعار برمز المؤسسة.';
+
+  @override
+  String get ownCode => 'رمز المؤسسة';
+
+  @override
+  String get ownCodeHint => 'أحرف إنكليزية صغيرة وأرقام وشرطة (2–40)';
+
+  @override
+  String get ownCodeInvalid => 'رمز غير صالح';
+
+  @override
+  String get ownCodeTaken => 'هذا الرمز مستخدم لمؤسسة أخرى';
+
+  @override
+  String get ownApproveNote => 'ملاحظة (اختياري)';
+
+  @override
+  String ownApproved(String name, String code) {
+    return 'تم قبول $name — الرمز: $code';
+  }
+
+  @override
+  String get ownRejectTitle => 'رفض طلب المؤسسة';
+
+  @override
+  String get ownRejectReason => 'سبب الرفض';
+
+  @override
+  String get ownRejectTooShort => 'اكتب سبباً من 3 أحرف على الأقل';
+
+  @override
+  String ownRejected(String name) {
+    return 'تم رفض طلب $name';
+  }
+
+  @override
+  String get ownAlreadyDecided => 'تم البتّ في هذا الطلب مسبقاً';
+
+  @override
+  String get ownNotFound => 'هذا الطلب غير موجود';
+
+  @override
+  String get ownAppliedAt => 'تاريخ الطلب';
+
+  @override
+  String ownMethod(String method) {
+    String _temp0 = intl.Intl.selectLogic(method, {
+      'google': 'حساب Google',
+      'phone': 'رقم الهاتف',
+      'other': '$method',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get ownSignupMethod => 'طريقة التسجيل';
+
+  @override
+  String get ownPhoneVerified => 'موثّق';
+
+  @override
+  String get ownPhoneUnverified => 'غير موثّق';
+
+  @override
+  String get ownName => 'الاسم';
+
+  @override
+  String get ownPhone => 'الهاتف';
+
+  @override
+  String get ownEmail => 'البريد';
+
+  @override
+  String get ownType => 'النوع';
+
+  @override
+  String get ownPlace => 'المدينة';
+
+  @override
+  String get ownAddress => 'العنوان';
+
+  @override
+  String ownInstStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'pending': 'بانتظار الموافقة',
+      'rejected': 'مرفوضة',
+      'active': 'فعّالة',
+      'suspended': 'موقوفة',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String ownSubscription(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'trial': 'تجريبي',
+      'active': 'مشترك',
+      'past_due': 'متأخر الدفع',
+      'suspended': 'اشتراك موقوف',
+      'expired': 'اشتراك منتهٍ',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get ownDecisionNote => 'ملاحظة القرار';
+
+  @override
+  String ownUserStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'active': 'فعّال',
+      'pending': 'بانتظار الموافقة',
+      'suspended': 'موقوف',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get ownAll => 'الكل';
+
+  @override
+  String get ownSchoolsFilter => 'مدارس';
+
+  @override
+  String get ownUniversitiesFilter => 'جامعات';
+
+  @override
+  String get ownSearchTeachers =>
+      'ابحث بالاسم أو البريد أو الهاتف أو الاختصاص أو المؤسسة';
+
+  @override
+  String get ownSearchInstitutions => 'ابحث بالاسم أو الرمز';
+
+  @override
+  String ownShowing(int shown, int total) {
+    return '$shown من $total';
+  }
+
+  @override
+  String get ownNoTeachers => 'لا يوجد أساتذة';
+
+  @override
+  String get ownNoInstitutions => 'لا توجد مؤسسات';
+
+  @override
+  String ownTeacherSummary(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'total': 'الأساتذة',
+      'professors': 'الدكاترة',
+      'active': 'فعّالون',
+      'pending': 'بانتظار الموافقة',
+      'active_7d': 'نشطون خلال 7 أيام',
+      'other': '$key',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String ownWork(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'weekly_periods': 'حصص أسبوعية',
+      'sections_count': 'الشعب',
+      'homework_30d': 'وظائف آخر 30 يوماً',
+      'absences_90d': 'غيابات آخر 90 يوماً',
+      'covers_90d': 'حصص بديلة آخر 90 يوماً',
+      'homework_total': 'الوظائف',
+      'exams_total': 'الامتحانات',
+      'grades_entered': 'درجات مُدخلة',
+      'attendance_records': 'سجلات حضور',
+      'ungraded_submissions': 'تسليمات بانتظار التصحيح',
+      'absence_requests_decided': 'طلبات غياب بتّ فيها',
+      'other': '$key',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get ownLastActive => 'آخر نشاط';
+
+  @override
+  String get ownLastLogin => 'آخر دخول';
+
+  @override
+  String get ownRegistered => 'تاريخ التسجيل';
+
+  @override
+  String get ownNever => 'أبداً';
+
+  @override
+  String get ownSpecialization => 'الاختصاص';
+
+  @override
+  String get ownMaxWeek => 'الحد الأسبوعي للحصص';
+
+  @override
+  String get ownWorkDays => 'أيام العمل';
+
+  @override
+  String get ownAllDays => 'كل الأيام';
+
+  @override
+  String get ownProfile => 'الملف';
+
+  @override
+  String get ownTeaching => 'المواد والشعب';
+
+  @override
+  String ownTeachingLine(String ppw, String hw, String exams) {
+    return '$ppw حصة/أسبوع • وظائف $hw • امتحانات $exams';
+  }
+
+  @override
+  String get ownTimetable => 'الجدول الأسبوعي';
+
+  @override
+  String ownPeriodN(String n) {
+    return 'الحصة $n';
+  }
+
+  @override
+  String get ownBlocked => 'غير متاح';
+
+  @override
+  String get ownAbsences => 'الغيابات';
+
+  @override
+  String ownCovered(int covered, int lessons) {
+    return 'غُطّي $covered من $lessons';
+  }
+
+  @override
+  String get ownCovers => 'الحصص البديلة';
+
+  @override
+  String ownInsteadOf(String name) {
+    return 'بدلاً من $name';
+  }
+
+  @override
+  String get ownLeaves => 'الإجازات';
+
+  @override
+  String get ownActivity => 'النشاط الأخير';
+
+  @override
+  String get ownNothing => 'لا يوجد';
+
+  @override
+  String get ownInstitutionTeachers => 'أساتذة هذه المؤسسة';
+
+  @override
+  String get ownOpenApplication => 'مراجعة الطلب';
+
+  @override
+  String get ownWebHint =>
+      'الاشتراكات والخطط والسجلّ وباقي الإدارة من لوحة التحكم على الويب.';
 }

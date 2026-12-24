@@ -47,6 +47,9 @@ class Me {
   String? get studentSectionName => (raw['student'] is Map) ? (raw['student'] as Map)['section_name'] as String? : null;
 
   bool has(String role) => roles.contains(role);
+
+  /// The platform owner. Only this role ever sees the owner section (home, routes, notifications).
+  bool get isSuperAdmin => has('super_admin');
   bool get isAdmin => roles.any(adminRoles.contains);
   bool get isTeacher => roles.any(teacherRoles.contains);
   bool get isParent => has('parent');

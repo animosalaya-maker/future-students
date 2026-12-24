@@ -926,6 +926,8 @@ class AppLocalizationsTr extends AppLocalizations {
       'account_approved': 'Hesap onaylandı',
       'parent_link_verified': 'Çocuk bağlantısı doğrulandı',
       'certificate_issued': 'Belgeler',
+      'institution_application': 'Yeni kurum başvuruları',
+      'institution_approved': 'Kurum onaylandı',
       'other': '$type',
     });
     return '$_temp0';
@@ -2141,4 +2143,362 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get errRequestNotPending =>
       'Talebin zaten sonuçlandı; belge eklenemez.';
+
+  @override
+  String get ownNavHome => 'Panom';
+
+  @override
+  String get ownNavApplications => 'Başvurular';
+
+  @override
+  String get ownNavTeachers => 'Öğretmenler';
+
+  @override
+  String get ownNavInstitutions => 'Kurumlar';
+
+  @override
+  String ownStat(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'pending_applications': 'Yeni kurum başvuruları',
+      'schools': 'Okullar',
+      'universities': 'Üniversiteler',
+      'teachers': 'Öğretmenler',
+      'students': 'Öğrenciler',
+      'parents': 'Veliler',
+      'active_today': 'Bugün aktif',
+      'active_7d': '7 günde aktif',
+      'pending_users': 'Onay bekleyen hesaplar',
+      'suspended_institutions': 'Askıya alınan kurumlar',
+      'revenue_this_month': 'Bu ayki gelir',
+      'revenue_total': 'Toplam gelir',
+      'active_subscriptions': 'Aktif abonelikler',
+      'subscriptions_ending_30d': '30 gün içinde biten abonelikler',
+      'open_errors': 'Açık hatalar',
+      'other': '$key',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String ownPendingBanner(int count) {
+    return '$count yeni kurum başvurusu sizi bekliyor';
+  }
+
+  @override
+  String get ownReviewNow => 'Şimdi incele';
+
+  @override
+  String get ownGrowth => 'Yeni kullanıcılar, son 12 ay';
+
+  @override
+  String get ownTopInstitutions => 'En aktif kurumlar';
+
+  @override
+  String get ownRecentActivity => 'Son etkinlikler';
+
+  @override
+  String ownInstitutionCounts(int students, int teachers, int active) {
+    return '$students öğrenci • $teachers öğretmen • bu hafta $active aktif';
+  }
+
+  @override
+  String get ownNoApplications => 'Yeni başvuru yok';
+
+  @override
+  String get ownApplicant => 'Başvuran';
+
+  @override
+  String get ownInstitutionData => 'Kurum bilgileri';
+
+  @override
+  String get ownTypedProof => 'Yazılı kanıt';
+
+  @override
+  String get ownNoTypedProof => 'Başvuran yazılı kanıt girmedi';
+
+  @override
+  String get ownDocuments => 'Yüklenen belgeler';
+
+  @override
+  String get ownNoDocuments =>
+      'Başvuran belge yüklemedi. Onaylamadan önce başka bir yolla doğrulayın.';
+
+  @override
+  String get ownLinksValid =>
+      'Belge bağlantıları 5 dakika geçerlidir — süresi dolduysa “Yenile”ye dokunun.';
+
+  @override
+  String get ownRefresh => 'Yenile';
+
+  @override
+  String get ownApprove => 'Onayla';
+
+  @override
+  String get ownReject => 'Reddet';
+
+  @override
+  String get ownApproveTitle => 'Başvuruyu onayla';
+
+  @override
+  String get ownApproveInfo =>
+      'Kurum ve müdürünün hesabı etkinleştirilir; müdüre kurum koduyla bildirim gider.';
+
+  @override
+  String get ownCode => 'Kurum kodu';
+
+  @override
+  String get ownCodeHint => 'Küçük harf, rakam ve tire (2–40)';
+
+  @override
+  String get ownCodeInvalid => 'Geçersiz kod';
+
+  @override
+  String get ownCodeTaken => 'Bu kod başka bir kurumda kullanılıyor';
+
+  @override
+  String get ownApproveNote => 'Not (isteğe bağlı)';
+
+  @override
+  String ownApproved(String name, String code) {
+    return '$name onaylandı — kod: $code';
+  }
+
+  @override
+  String get ownRejectTitle => 'Başvuruyu reddet';
+
+  @override
+  String get ownRejectReason => 'Ret nedeni';
+
+  @override
+  String get ownRejectTooShort => 'En az 3 karakterlik bir neden yazın';
+
+  @override
+  String ownRejected(String name) {
+    return '$name reddedildi';
+  }
+
+  @override
+  String get ownAlreadyDecided => 'Bu başvuru zaten karara bağlandı';
+
+  @override
+  String get ownNotFound => 'Başvuru bulunamadı';
+
+  @override
+  String get ownAppliedAt => 'Başvuru tarihi';
+
+  @override
+  String ownMethod(String method) {
+    String _temp0 = intl.Intl.selectLogic(method, {
+      'google': 'Google hesabı',
+      'phone': 'Telefon numarası',
+      'other': '$method',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get ownSignupMethod => 'Kayıt yöntemi';
+
+  @override
+  String get ownPhoneVerified => 'doğrulandı';
+
+  @override
+  String get ownPhoneUnverified => 'doğrulanmadı';
+
+  @override
+  String get ownName => 'Ad';
+
+  @override
+  String get ownPhone => 'Telefon';
+
+  @override
+  String get ownEmail => 'E-posta';
+
+  @override
+  String get ownType => 'Tür';
+
+  @override
+  String get ownPlace => 'Şehir';
+
+  @override
+  String get ownAddress => 'Adres';
+
+  @override
+  String ownInstStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'pending': 'Onay bekliyor',
+      'rejected': 'Reddedildi',
+      'active': 'Aktif',
+      'suspended': 'Askıda',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String ownSubscription(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'trial': 'Deneme',
+      'active': 'Abone',
+      'past_due': 'Ödeme gecikti',
+      'suspended': 'Abonelik askıda',
+      'expired': 'Abonelik bitti',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get ownDecisionNote => 'Karar notu';
+
+  @override
+  String ownUserStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'active': 'Aktif',
+      'pending': 'Onay bekliyor',
+      'suspended': 'Askıda',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get ownAll => 'Tümü';
+
+  @override
+  String get ownSchoolsFilter => 'Okullar';
+
+  @override
+  String get ownUniversitiesFilter => 'Üniversiteler';
+
+  @override
+  String get ownSearchTeachers =>
+      'Ad, e-posta, telefon, branş veya kurum ile ara';
+
+  @override
+  String get ownSearchInstitutions => 'Ad veya kod ile ara';
+
+  @override
+  String ownShowing(int shown, int total) {
+    return '$shown / $total';
+  }
+
+  @override
+  String get ownNoTeachers => 'Öğretmen yok';
+
+  @override
+  String get ownNoInstitutions => 'Kurum yok';
+
+  @override
+  String ownTeacherSummary(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'total': 'Öğretmenler',
+      'professors': 'Akademisyenler',
+      'active': 'Aktif',
+      'pending': 'Onay bekliyor',
+      'active_7d': '7 günde aktif',
+      'other': '$key',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String ownWork(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'weekly_periods': 'Haftalık ders',
+      'sections_count': 'Şubeler',
+      'homework_30d': 'Ödev, 30 gün',
+      'absences_90d': 'Devamsızlık, 90 gün',
+      'covers_90d': 'Yerine ders, 90 gün',
+      'homework_total': 'Ödevler',
+      'exams_total': 'Sınavlar',
+      'grades_entered': 'Girilen notlar',
+      'attendance_records': 'Yoklama kayıtları',
+      'ungraded_submissions': 'Notlanacak teslimler',
+      'absence_requests_decided': 'Karar verilen izin talepleri',
+      'other': '$key',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get ownLastActive => 'Son etkinlik';
+
+  @override
+  String get ownLastLogin => 'Son giriş';
+
+  @override
+  String get ownRegistered => 'Kayıt tarihi';
+
+  @override
+  String get ownNever => 'Hiç';
+
+  @override
+  String get ownSpecialization => 'Branş';
+
+  @override
+  String get ownMaxWeek => 'Haftalık azami ders';
+
+  @override
+  String get ownWorkDays => 'Çalışma günleri';
+
+  @override
+  String get ownAllDays => 'Her gün';
+
+  @override
+  String get ownProfile => 'Profil';
+
+  @override
+  String get ownTeaching => 'Dersler ve şubeler';
+
+  @override
+  String ownTeachingLine(String ppw, String hw, String exams) {
+    return 'Haftada $ppw ders • ödev $hw • sınav $exams';
+  }
+
+  @override
+  String get ownTimetable => 'Haftalık program';
+
+  @override
+  String ownPeriodN(String n) {
+    return '$n. ders';
+  }
+
+  @override
+  String get ownBlocked => 'Müsait değil';
+
+  @override
+  String get ownAbsences => 'Devamsızlıklar';
+
+  @override
+  String ownCovered(int covered, int lessons) {
+    return '$lessons dersten $covered karşılandı';
+  }
+
+  @override
+  String get ownCovers => 'Yerine dersler';
+
+  @override
+  String ownInsteadOf(String name) {
+    return '$name yerine';
+  }
+
+  @override
+  String get ownLeaves => 'İzinler';
+
+  @override
+  String get ownActivity => 'Son etkinlik';
+
+  @override
+  String get ownNothing => 'Yok';
+
+  @override
+  String get ownInstitutionTeachers => 'Bu kurumun öğretmenleri';
+
+  @override
+  String get ownOpenApplication => 'Başvuruyu incele';
+
+  @override
+  String get ownWebHint =>
+      'Abonelikler, planlar, denetim kaydı ve diğerleri web panelinde.';
 }

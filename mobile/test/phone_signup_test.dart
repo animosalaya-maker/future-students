@@ -30,6 +30,21 @@ void main() {
     ..password = 'Secret123'
     ..passwordConfirm = 'Secret123';
 
+  group('sign-up without an SMS code (server option)', () {
+    test('no code is needed or sent when the server turned the code step off', () {
+      final d = SignupDraft(role: SignupRole.teacher, fullName: 'Rami Haddad', locale: 'ar')
+        ..institution = school
+        ..phone = '0991 234 567'
+        ..password = 'Secret123'
+        ..passwordConfirm = 'Secret123'
+        ..codeRequired = false;
+      expect(d.validate(today: today), isEmpty);
+      expect(d.toPayload().containsKey('otp_code'), isFalse);
+      d.codeRequired = true;
+      expect(d.validate(today: today).map((i) => i.kind), contains(SignupIssueKind.codeNotSent));
+    });
+  });
+
   group('phone numbers', () {
     test('local Syrian numbers get +963; 00 becomes +; separators are removed', () {
       expect(normalizePhone('0991234567'), '+963991234567');

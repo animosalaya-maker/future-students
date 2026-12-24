@@ -926,6 +926,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'account_approved': 'Account approved',
       'parent_link_verified': 'Child link verified',
       'certificate_issued': 'Certificates',
+      'institution_application': 'New institution applications',
+      'institution_approved': 'Institution approved',
       'other': '$type',
     });
     return '$_temp0';
@@ -2159,4 +2161,368 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errRequestNotPending =>
       'Your request was already decided; documents can no longer be added.';
+
+  @override
+  String get ownNavHome => 'My dashboard';
+
+  @override
+  String get ownNavApplications => 'Applications';
+
+  @override
+  String get ownNavTeachers => 'Teachers';
+
+  @override
+  String get ownNavInstitutions => 'Institutions';
+
+  @override
+  String ownStat(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'pending_applications': 'New institution applications',
+      'schools': 'Schools',
+      'universities': 'Universities',
+      'teachers': 'Teachers',
+      'students': 'Students',
+      'parents': 'Parents',
+      'active_today': 'Active today',
+      'active_7d': 'Active in 7 days',
+      'pending_users': 'Accounts awaiting approval',
+      'suspended_institutions': 'Suspended institutions',
+      'revenue_this_month': 'Revenue this month',
+      'revenue_total': 'Total revenue',
+      'active_subscriptions': 'Active subscriptions',
+      'subscriptions_ending_30d': 'Subscriptions ending in 30 days',
+      'open_errors': 'Open errors',
+      'other': '$key',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String ownPendingBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new institution applications are waiting for you',
+      one: '1 new institution application is waiting for you',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ownReviewNow => 'Review now';
+
+  @override
+  String get ownGrowth => 'New users, last 12 months';
+
+  @override
+  String get ownTopInstitutions => 'Most active institutions';
+
+  @override
+  String get ownRecentActivity => 'Recent activity';
+
+  @override
+  String ownInstitutionCounts(int students, int teachers, int active) {
+    return '$students students • $teachers teachers • $active active this week';
+  }
+
+  @override
+  String get ownNoApplications => 'No new applications';
+
+  @override
+  String get ownApplicant => 'Applicant';
+
+  @override
+  String get ownInstitutionData => 'Institution details';
+
+  @override
+  String get ownTypedProof => 'Written proof';
+
+  @override
+  String get ownNoTypedProof => 'The applicant wrote no proof';
+
+  @override
+  String get ownDocuments => 'Uploaded documents';
+
+  @override
+  String get ownNoDocuments =>
+      'The applicant uploaded no documents. Verify them another way before approving.';
+
+  @override
+  String get ownLinksValid =>
+      'Document links are valid for 5 minutes — tap “Refresh” if they expired.';
+
+  @override
+  String get ownRefresh => 'Refresh';
+
+  @override
+  String get ownApprove => 'Approve';
+
+  @override
+  String get ownReject => 'Reject';
+
+  @override
+  String get ownApproveTitle => 'Approve the application';
+
+  @override
+  String get ownApproveInfo =>
+      'The institution and its principal\'s account will be activated, and they get a notification with the institution code.';
+
+  @override
+  String get ownCode => 'Institution code';
+
+  @override
+  String get ownCodeHint => 'Lowercase letters, digits and dashes (2–40)';
+
+  @override
+  String get ownCodeInvalid => 'Invalid code';
+
+  @override
+  String get ownCodeTaken => 'This code is used by another institution';
+
+  @override
+  String get ownApproveNote => 'Note (optional)';
+
+  @override
+  String ownApproved(String name, String code) {
+    return '$name approved — code: $code';
+  }
+
+  @override
+  String get ownRejectTitle => 'Reject the application';
+
+  @override
+  String get ownRejectReason => 'Reason';
+
+  @override
+  String get ownRejectTooShort => 'Write a reason of at least 3 characters';
+
+  @override
+  String ownRejected(String name) {
+    return '$name was rejected';
+  }
+
+  @override
+  String get ownAlreadyDecided => 'This application was already decided';
+
+  @override
+  String get ownNotFound => 'Application not found';
+
+  @override
+  String get ownAppliedAt => 'Applied on';
+
+  @override
+  String ownMethod(String method) {
+    String _temp0 = intl.Intl.selectLogic(method, {
+      'google': 'Google account',
+      'phone': 'Phone number',
+      'other': '$method',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get ownSignupMethod => 'Sign-up method';
+
+  @override
+  String get ownPhoneVerified => 'verified';
+
+  @override
+  String get ownPhoneUnverified => 'not verified';
+
+  @override
+  String get ownName => 'Name';
+
+  @override
+  String get ownPhone => 'Phone';
+
+  @override
+  String get ownEmail => 'Email';
+
+  @override
+  String get ownType => 'Type';
+
+  @override
+  String get ownPlace => 'City';
+
+  @override
+  String get ownAddress => 'Address';
+
+  @override
+  String ownInstStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'pending': 'Awaiting approval',
+      'rejected': 'Rejected',
+      'active': 'Active',
+      'suspended': 'Suspended',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String ownSubscription(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'trial': 'Trial',
+      'active': 'Subscribed',
+      'past_due': 'Payment overdue',
+      'suspended': 'Subscription suspended',
+      'expired': 'Subscription expired',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get ownDecisionNote => 'Decision note';
+
+  @override
+  String ownUserStatus(String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'active': 'Active',
+      'pending': 'Awaiting approval',
+      'suspended': 'Suspended',
+      'other': '$status',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get ownAll => 'All';
+
+  @override
+  String get ownSchoolsFilter => 'Schools';
+
+  @override
+  String get ownUniversitiesFilter => 'Universities';
+
+  @override
+  String get ownSearchTeachers =>
+      'Search by name, email, phone, subject or institution';
+
+  @override
+  String get ownSearchInstitutions => 'Search by name or code';
+
+  @override
+  String ownShowing(int shown, int total) {
+    return '$shown of $total';
+  }
+
+  @override
+  String get ownNoTeachers => 'No teachers';
+
+  @override
+  String get ownNoInstitutions => 'No institutions';
+
+  @override
+  String ownTeacherSummary(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'total': 'Teachers',
+      'professors': 'Professors',
+      'active': 'Active',
+      'pending': 'Awaiting approval',
+      'active_7d': 'Active in 7 days',
+      'other': '$key',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String ownWork(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'weekly_periods': 'Weekly periods',
+      'sections_count': 'Sections',
+      'homework_30d': 'Homework, 30 days',
+      'absences_90d': 'Absences, 90 days',
+      'covers_90d': 'Covers, 90 days',
+      'homework_total': 'Homework',
+      'exams_total': 'Exams',
+      'grades_entered': 'Grades entered',
+      'attendance_records': 'Attendance records',
+      'ungraded_submissions': 'Submissions to grade',
+      'absence_requests_decided': 'Absence requests decided',
+      'other': '$key',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get ownLastActive => 'Last active';
+
+  @override
+  String get ownLastLogin => 'Last sign-in';
+
+  @override
+  String get ownRegistered => 'Registered';
+
+  @override
+  String get ownNever => 'Never';
+
+  @override
+  String get ownSpecialization => 'Specialization';
+
+  @override
+  String get ownMaxWeek => 'Max periods per week';
+
+  @override
+  String get ownWorkDays => 'Work days';
+
+  @override
+  String get ownAllDays => 'Every day';
+
+  @override
+  String get ownProfile => 'Profile';
+
+  @override
+  String get ownTeaching => 'Subjects and sections';
+
+  @override
+  String ownTeachingLine(String ppw, String hw, String exams) {
+    return '$ppw periods/week • homework $hw • exams $exams';
+  }
+
+  @override
+  String get ownTimetable => 'Weekly timetable';
+
+  @override
+  String ownPeriodN(String n) {
+    return 'Period $n';
+  }
+
+  @override
+  String get ownBlocked => 'Unavailable';
+
+  @override
+  String get ownAbsences => 'Absences';
+
+  @override
+  String ownCovered(int covered, int lessons) {
+    return '$covered of $lessons covered';
+  }
+
+  @override
+  String get ownCovers => 'Covers';
+
+  @override
+  String ownInsteadOf(String name) {
+    return 'Instead of $name';
+  }
+
+  @override
+  String get ownLeaves => 'Leaves';
+
+  @override
+  String get ownActivity => 'Recent activity';
+
+  @override
+  String get ownNothing => 'None';
+
+  @override
+  String get ownInstitutionTeachers => 'Teachers of this institution';
+
+  @override
+  String get ownOpenApplication => 'Review the application';
+
+  @override
+  String get ownWebHint =>
+      'Subscriptions, plans, the audit log and the rest are in the web dashboard.';
 }
